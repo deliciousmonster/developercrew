@@ -2,6 +2,8 @@
 name = "developercrew"
 version = "0.2.0"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "crewai[anthropic]==1.15.28",
