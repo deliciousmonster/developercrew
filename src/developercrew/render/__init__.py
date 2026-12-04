@@ -4,7 +4,9 @@ import re
 
 import click
 
-from developercrew.render.agents import CONFIG, PREFIX, ROOT, describe, differences, load, render, role_name, tasks
+from crewkit import render as ck
+
+from developercrew.render.agents import AGENTS, COMMAND, CONFIG, PREFIX, ROLES, ROOT, describe, load, render, role_name, tasks
 
 
 def task_block(text, name):
@@ -58,22 +60,9 @@ def cli(ctx):
 @click.option("--check", is_flag=True, help="Write nothing; exit 1 when a rendered file is out of date.")
 def run(check=False):
     """Write skills/developer/roles/, .claude/agents/, .claude/roles.json, .claude/settings.json and INDEX.md."""
-    files = render(load())
-    stale, extra = differences(files)
+    code = ck.sync(render(load()), ROOT, [AGENTS, ROLES], COMMAND, check=check, echo=click.echo)
     if check:
-        for p in stale:
-            click.echo(f"stale: {p}")
-        for p in extra:
-            click.echo(f"not rendered: {p}")
-        click.echo("render: out of date; run developer render" if stale or extra else f"render: {len(files)} files current")
-        raise SystemExit(1 if stale or extra else 0)
-    for p in stale:
-        (ROOT / p).parent.mkdir(parents=True, exist_ok=True)
-        (ROOT / p).write_text(files[p])
-        click.echo(f"wrote {p}")
-    for p in extra:
-        click.echo(f"not rendered, left in place: {p}")
-    click.echo(f"render: {len(files)} files, {len(stale)} written")
+        raise SystemExit(code)
 
 
 @cli.command()
