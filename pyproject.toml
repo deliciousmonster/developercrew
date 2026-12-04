@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.3.0"
+version = "0.4.0"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.24.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.25.0" }
 
 [build-system]
 requires = ["hatchling"]

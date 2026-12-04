@@ -9,6 +9,7 @@ from types import SimpleNamespace
 import click
 import yaml
 from crewkit import agents as kit
+from crewkit import models as model_refs
 from crewkit import render as ck
 
 from developercrew.tools import layout
@@ -94,6 +95,18 @@ def describe(c, name, path=None):
     return f"{path or f'`<crew>/knowledge/{name}.md`'}: {clean(meta['summary'])} Read it when {clean(meta['load_when'])}."
 
 
+def task_model(c, name, role, tier, own):
+    """'' when a task runs on its role's model; else what the Lead passes, or the model the role hands it to."""
+    task = c.tasks[name]
+    if task.get("model"):
+        choice = model_refs.for_task(c.models, c.agents, c.tasks, name)
+        if choice.text == model_refs.for_role(c.models, c.agents, role).text:
+            return ""
+        alias = model_refs.claude_code(c.models, choice)
+        return f' (`model: "{alias}"`)' if alias else f" (on `{choice.text}`, through `crewkit model run`)"
+    return "" if tier == own else f' (`model: "{c.models["runtimes"]["claude_code"]["aliases"][tier]}"`)'
+
+
 def task_section(c, role):
     own = c.agents[role]["tier"]
     rows = ["Each brief carries its task in full, from `uv run --project <crew> developer render task <task>`; work from"
@@ -101,7 +114,7 @@ def task_section(c, role):
             "| Task | Track | Tier | Takes the output of |", "|---|---|---|---|"]
     for name, task, r, tier in tasks(c):
         if r == role:
-            alias = "" if tier == own else f' (`model: "{c.models["runtimes"]["claude_code"]["aliases"][tier]}"`)'
+            alias = task_model(c, name, role, tier, own)
             context = ", ".join(f"`{n}`" for n in task.get("context") or [])
             rows.append(f"| `{name}` | {task.get('track') or 'both'} | {tier}{alias} | {context} |")
     return "\n".join(rows)
@@ -185,7 +198,10 @@ def role_file(c, role, language=None):
     lines += [lead_rules(config["standing_rules"])] if config.get("standing_rules") else []
     lines += [lead_section(c), ""] if role == c.crew["manager"] else ["## Context and the Lead", "", HIERARCHY.format(
         name=role_name(role)), ""]
-    lines += ["## Your tasks", "", task_section(c, role), "", *ck.capabilities_section(c.tools, role), "",
+    choice = model_refs.for_role(c.models, c.agents, role)
+    lines += ["## Your tasks", "", task_section(c, role), "",
+              *([model_refs.bridge(choice), ""] if choice.provider != "anthropic" else []),
+              *ck.capabilities_section(c.tools, role), "",
               "## Knowledge", "", knowledge_section(c, role, language), ""]
     return "\n".join(lines)
 
@@ -194,7 +210,9 @@ def pointer_file(c, role, language=None):
     """The thin agent Claude Code caches per session, pointing at the prompt it never caches."""
     description = re.sub(r"\s+", " ", clean(c.crew["roles"][role]["claude_code"]["description"]))
     description += f" This one works in {c.languages[language][0]['name']}." if language else ""
-    return ck.pointer(PREFIX + role_name(role, language), description, model(c, c.agents[role]["tier"]),
+    choice = model_refs.for_role(c.models, c.agents, role)
+    claude = choice.model if choice.provider == "anthropic" else model(c, c.agents[role]["tier"])
+    return ck.pointer(PREFIX + role_name(role, language), description, claude,
                       f"{{crew_path}}/{ROLES}/{role_name(role, language)}.md", NOTICE, kind="role prompt",
                       holds="your tasks, capabilities, rules and knowledge")
 

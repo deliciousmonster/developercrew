@@ -20,8 +20,21 @@ Claude Code subagents; CrewAI reads the same YAML.
 
 ## Quickstart
 
-Needs macOS or Linux, [uv](https://docs.astral.sh/uv/) and git; uv fetches `deliciousmonster/crewkit`,
-which is public, on first run.
+developercrew is built on [crewkit](https://github.com/deliciousmonster/crewkit), which installs and upgrades it and supplies its renderer and guard.
+Once crewkit is installed (it's one `curl`, then `crewkit` in your agent; see [Getting started](https://github.com/deliciousmonster/crewkit#getting-started)),
+type this in Claude Code:
+
+```
+/crewkit install deliciousmonster/developercrew
+```
+
+crewkit clones the crew at its newest release and shows you everything it would add to your agent. It installs
+only on your yes, after the crew's tests pass. Restart Claude Code, then run `/developer <folder>`.
+`/crewkit upgrade developercrew` and `/crewkit uninstall developercrew` manage it from there. It's built and tested
+on Claude Code; on Codex, Cursor, opencode or Gemini CLI it installs with its guard advisory (crewkit's
+[Agents](https://github.com/deliciousmonster/crewkit#agents)).
+
+It needs macOS or Linux, with git and [uv](https://docs.astral.sh/uv/). Without crewkit, install it from a clone.
 
 1. Clone it anywhere and install the skill:
    ```bash
@@ -78,6 +91,21 @@ fresh `claude -p` process sent the whole transcript again, 4.9M prompt character
 crewkit 0.5.0 keeps one process per conversation and sends it only the new turns, which cut process
 startup from 1.24 s to 0.14 s a call on a small benchmark; the crew-scale baseline has not been rerun.
 Keep it for running the crew where Claude Code is not.
+
+## Models and billing
+
+Each role runs at a tier, and a task in `tasks.yaml` may set its own. It's `deep` (Opus) for the Lead, the Engineer,
+the Maintainer proxy, the Editor, the Correspondent and the deployments roles; `chore` (Haiku) for the Janitor and the
+Clerk; and `standard` (Sonnet) for the rest. `src/developercrew/config/models.yaml` maps each tier to a model.
+To move a role or one task to another model or provider, give it a `model:` in `agents.yaml` or `tasks.yaml`
+(`deep`, `openai:standard`, `openai/<model id>`; crewkit's [Models and billing](https://github.com/deliciousmonster/crewkit#models-and-billing)), then
+run `developer render run` and the tests. A role at another provider still runs as a Claude subagent, so the guard
+checks its tools, and hands its drafting and judging to its model through `crewkit model run`. `crewkit model show
+<clone>` lists every role's and task's model.
+
+Run as `/developer`, the crew bills whatever Claude Code is signed in with, which is your Claude plan unless it
+uses an API key. The CrewAI path bills `CREW_LLM_BACKEND`, with `plan` going through `claude -p` and `api` through
+`ANTHROPIC_API_KEY`.
 
 ## Layout
 
@@ -214,7 +242,7 @@ Gmail server changes the prefix in `src/developercrew/config/tools.yaml`.
 
 `pyproject.toml` makes this repository a CrewAI project (`[tool.crewai] type = "crew"`), pinned to
 CrewAI 1.15.28. `src/developercrew/crew.py` points the shared `crewkit` package
-(`deliciousmonster/crewkit` at `v0.5.0`, a git dependency) at `src/developercrew/config/` and `knowledge/`, and `crewkit` builds a
+(`deliciousmonster/crewkit`, a git dependency pinned to a release tag) at `src/developercrew/config/` and `knowledge/`, and `crewkit` builds a
 hierarchical crew for any run of tasks, with the Lead as `manager_agent`. Each role's knowledge is
 inlined into its backstory as an input, frontmatter stripped, since CrewAI's knowledge store embeds
 documents and the crew runs on Anthropic models alone. CrewAI refuses a manager that holds tools, so
