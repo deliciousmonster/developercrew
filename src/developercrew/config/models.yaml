@@ -1,0 +1,38 @@
+# Model tiers. An agent in agents.yaml names a tier, and a task in tasks.yaml may override it.
+# A runtime reads its provider's id for the tier; another provider goes under providers.
+
+tiers:
+  deep: >
+    Judgment that is expensive to get wrong: integration, protocol, concurrency and design work,
+    framing and parity reviews, filed prose, maintainer replies.
+  standard: >
+    Procedure with a known shape: intake reading, baselines, reproductions and their confirmation,
+    the Reviewer's lenses and rounds, soak runs, packaging, product documentation drafts, and the
+    watchers that poll threads and upstream. The operator set reviewers, confirm_reproduction and
+    watchers here on 2026-10-07.
+  fast: >
+    Triage whose output a deeper tier or a person reads before anything acts on it; no task uses it
+    since 2026-10-07.
+  chore: >
+    Mechanical work whose every decision is a check with a yes or a no, such as the Janitor's
+    cleanup of a shared build box. Added on 2026-10-14.
+
+providers:
+  anthropic:
+    deep: claude-opus-5-5
+    standard: claude-sonnet-5-5
+    fast: claude-haiku-5-5
+    chore: claude-haiku-5-5
+
+runtimes:
+  claude_code:
+    provider: anthropic
+    # The Agent tool's per-call model parameter takes an alias, not an id.
+    aliases:
+      deep: opus
+      standard: sonnet
+      fast: haiku
+      chore: haiku
+  crewai:
+    provider: anthropic
+    prefix: "anthropic/"

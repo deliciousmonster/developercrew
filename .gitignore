@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+.venv/
+__pycache__/
+.env

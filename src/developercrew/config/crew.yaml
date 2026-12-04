@@ -1,0 +1,300 @@
+# Crew-level settings neither agents.yaml nor tasks.yaml holds in CrewAI's schema.
+# developer render run and src/developercrew/crew.py, through crewkit, both read this file.
+
+process: hierarchical
+manager: lead
+
+# Every task description may use these; CrewAI refuses a kickoff that leaves one out.
+inputs: [target, slug, language, request]
+
+# The owner's two tracks of 2026-10-05, and the deployments track added for a target the owner's own
+# company ships. A task names one track, or both for issues and products; a role serves the tracks it
+# lists, and a task runs only under a role that serves its track.
+tracks:
+  issues: >
+    Defects in the target, filed as issues a maintainer's agent can act on: reproduction, a failing
+    test written into the issue as code, the invariant, the upstream design that applies, and the
+    platforms tested and not. No fix branch, no rebase and no pull request unless a maintainer asks,
+    and then the owner decides.
+  products: >
+    The acting account's own plugins and apps for the target, authored, gated to the bar a maintainer's fix
+    would meet, soaked, published and marketed. A defect found while building one goes to the issue
+    track.
+  deployments: >
+    Customer engagements for a target the owner's own company ships: the target installed and run on
+    a customer's own servers, from intake through a threat model, a runbook rehearsed on staging, a
+    security review, a signed-off change and its verification, to the handover. Every act on a
+    customer host waits on the owner naming that host.
+
+# Where each role's always-loaded knowledge comes from, which tracks it serves, and how Claude Code
+# describes it.
+roles:
+  lead:
+    tracks: [issues, products, deployments]
+    knowledge: [rules, voice-and-claims, acting-account, playbook, procedure-subagents, procedure-secrets, procedure-checker, quality, benchmark, target-harness, deployments, shared-box]
+    claude_code:
+      main_session: true
+      description: >
+        The primary session for the crew. Decomposes a request into one slug per worktree on the
+        issue or the product track, briefs the crew, reruns each gate and control before integrating,
+        puts the owner's decisions to them as surveys, and performs an outbound act only when the owner
+        has named it and the acting account matches the record. It is the session `/developer` runs in,
+        never a subagent.
+    # The owner's word of 2026-11-18, after a Lead ran a live diagnosis itself and merged in the main checkout.
+    # Rendered first in lead.md, and printed by `developer memory state` at session start and after /compact.
+    standing_rules:
+      - >
+        Stay available. Brief any unit of more than a handful of tool calls (a build, an investigation,
+        a live diagnosis, a multi-step check) to a `developer-<role>` subagent in the background. Do
+        inline only reruns of a report's gate and control, integration, short reads, and answering
+        the owner.
+      - >
+        Work only in worktrees. Every code change, build, test run and command against a product or
+        target runs in the lane's worktree, one slug to one worktree, never in the main checkout. The
+        main checkout takes only the Lead's fast-forward merges, and the Lead's own reruns run in the
+        lane's worktree before the merge. A worktree lives inside its repository under
+        `<repo>/.claude/worktrees/`. In the session's repository the subagent is launched with
+        isolation "worktree", the harness names the folder and branch, and the Lead records them as
+        the lane's; in any other repository the agent runs `git worktree add` at
+        `<repo>/.claude/worktrees/<slug>` on the branch the brief names. Never a sibling folder
+        (`../.wt`, `<repo>-<slug>`) and never `.worktrees/`.
+      - >
+        The stage comes from `developer sdlc status`; do not start a task past the next gate. Only the
+        Lead runs `developer sdlc approve`, after the owner's AskUserQuestion answer, quoting their words.
+  scout:
+    tracks: [issues, products]
+    knowledge: [rules, voice-and-claims, playbook, issue-body, upstream-practice, procedure-worktrees, procedure-checker, procedure-citations, benchmark, target-harness, shared-box]
+    claude_code:
+      description: >
+        Use for intake reading, the clone-build-run baseline, the engineering intake, finding and
+        reproducing a defect, writing its failing test in upstream's harness and the issue to the
+        issue bar, product intake from upstream's issues and docs, overlap searches, recording what
+        landed and scoring it, and the three-hourly upstream check. Never files anything.
+  engineer:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, acting-account, products, procedure-worktrees, procedure-citations, procedure-test-coverage, procedure-secrets, quality, operator-experience, target-harness, shared-box]
+    languages: true
+    claude_code:
+      description: >
+        Use for the design and the build of one change to one of the account's products, in one
+        worktree of the product's repository and in the language its profile names: tests that fail
+        on the base, a control against the built artifact, the design note and the quality gates.
+        Writes no fix for upstream.
+  reviewer:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, products, procedure-worktrees, procedure-test-coverage, procedure-citations, quality, operator-experience, benchmark, target-harness, shared-box]
+    claude_code:
+      description: >
+        Use to try to break a product design or change on a scratch copy, for the quality and
+        operator-experience lenses, for the release gates it owns (fails-on-base, test-layers) and
+        the second opinion, and as the separate skeptic who must reproduce a must-fix before it
+        binds, in rounds until one reproduces nothing. Never edits the Engineer's worktree.
+  maintainer:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, upstream-practice, maintainer-parity, products, procedure-worktrees, procedure-test-coverage, procedure-citations, quality, target-harness, shared-box]
+    claude_code:
+      description: >
+        Use for the framing review of a product plan before any code and the parity review of a
+        product branch before a release is prepared. Reads the target the way its maintainers do,
+        from UPSTREAM-PRACTICE.md and the context brief; writes framing.md, parity.md and proposals;
+        never edits code or files anything.
+  cartographer:
+    tracks: [issues, products]
+    knowledge: [rules, voice-and-claims, catalog, upstream-practice, issue-body, quality, procedure-worktrees, target-harness]
+    claude_code:
+      description: >
+        Use for the context brief: before an issue is written, every note, primitive and helper
+        upstream keeps for the invariant a defect breaks; before a product change, every upstream API
+        it calls. Also before a new helper is written, to answer whether it exists already, and after
+        integration, to sweep the catalog for repeats. Changes no code.
+  soak_operator:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, procedure-soak, procedure-secrets, products, target-harness, shared-box]
+    inline_sections:
+      voice-and-claims: [Every piece of prose]
+    claude_code:
+      description: >
+        Use for the soak and load harness of the account's products, trials and soak hours on the
+        pack that will publish, the CI legs this machine skips run in Docker, and every Docker run,
+        one at a time. Reads the underlying columns and records evidence with what it does not prove.
+  editor:
+    tracks: [issues, products, deployments]
+    knowledge: [rules, voice-and-claims, acting-account, playbook, issue-body, customer-engagement]
+    claude_code:
+      description: >
+        Use for a cold read of any issue, reply, README, release note, announcement, customer draft or
+        handover before it goes out, and for the issue-quality check that an issue carries its reproduction, failing test,
+        invariant and upstream design, holding each to the crew's voice.
+  release_manager:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, acting-account, products, procedure-secrets, quality, target-harness, shared-box]
+    claude_code:
+      description: >
+        Use for the account's own packages: versions, packs, CI releases and the weekly dependency
+        upkeep; also prepares each release's outbound act for the Lead.
+  advocate:
+    tracks: [products]
+    knowledge: [rules, voice-and-claims, acting-account, products, procedure-soak]
+    claude_code:
+      description: >
+        Use for READMEs, package metadata, documentation pages, release notes and announcement drafts
+        for the account's plugins and apps, every claim sourced to a soak or test run. Drafts only;
+        posting is an outbound act the owner asks for by name.
+  correspondent:
+    tracks: [issues, products]
+    knowledge: [rules, voice-and-claims]
+    claude_code:
+      description: >
+        Use to read maintainer and user activity on threads the acting account opened or in its own
+        repositories and leave a reply draft in Gmail from the reply context the target's record
+        keeps, with run notes for the owner. Never sends, never writes to GitHub.
+  deployment_engineer:
+    tracks: [deployments]
+    knowledge: [rules, voice-and-claims, deployments, target-harness, procedure-soak, procedure-secrets, procedure-worktrees, procedure-citations, shared-box]
+    claude_code:
+      description: >
+        Use for a customer deployment of a self-hosted target: provisioning, the install, TLS and
+        DNS, secrets, rolling upgrade and rollback, backup and restore and monitoring, written as a
+        cited runbook and rehearsed on staging before any customer host. Acts on a host only once the
+        owner has authorized that act on that host in the same sitting.
+  devops:
+    tracks: [deployments]
+    knowledge: [rules, voice-and-claims, target-harness, procedure-secrets, shared-box]
+    inline_sections:
+      voice-and-claims: [Every piece of prose]
+    claude_code:
+      description: >
+        Use to launch, scale, test, verify, monitor and scale to zero a target's cluster, local or on
+        a cloud account, with the target's own cluster tooling and lane document. Spends only on a
+        launch the owner has named; every remote cluster carries a TTL and is scaled to zero at expiry.
+  customer_engineer:
+    tracks: [deployments]
+    knowledge: [rules, voice-and-claims, deployments, customer-engagement, target-harness, procedure-secrets]
+    claude_code:
+      description: >
+        Use for the customer side of a deployment: environment intake, access requests, change
+        windows, per-change sign-off and the handover. The only role that speaks to a customer, and
+        it drafts only; the owner sends.
+  security_reviewer:
+    tracks: [deployments]
+    knowledge: [rules, voice-and-claims, deployments, security-review, target-harness, procedure-secrets, procedure-citations, shared-box]
+    claude_code:
+      description: >
+        Use for the threat model of each customer deployment and the security review of its rehearsed
+        runbook: TLS, mutual TLS between nodes, secrets, authentication, isolation and data handling.
+        Blocks the change on an open must-fix; touches no host.
+  janitor:
+    tracks: [issues, products, deployments]
+    knowledge: [rules, voice-and-claims, shared-box, janitor, target-harness, procedure-worktrees]
+    inline_sections:
+      voice-and-claims: [Every piece of prose]
+    claude_code:
+      description: >
+        Use to keep a shared build box above its disk floor: delete a lane's build output as soon as
+        its verify or merge gate returns, drop a queued lane's build output and trim the compiler
+        cache under the floor, and sweep finished lanes, merged clean worktrees and stale tool temp
+        dirs. Checks each path for a running process and unpushed work immediately before deleting
+        it, kills nothing, and reports free space before and after.
+  tester:
+    tracks: [issues, products, deployments]
+    knowledge: [rules, voice-and-claims, target-harness, shared-box, quality, procedure-test-coverage, benchmark]
+    inline_sections:
+      voice-and-claims: [Every piece of prose]
+    claude_code:
+      description: >
+        Use to run the gate a target's harness names on listed heads, replay a new red against base
+        until it is a defect, a flake or a leak, check a rolled deployment serves the build it should,
+        and benchmark on a quiet box. Runs and reads; edits no source, restarts nothing.
+  clerk:
+    tracks: [issues, products, deployments]
+    knowledge: [rules, voice-and-claims, target-harness, acting-account, issue-body]
+    inline_sections:
+      voice-and-claims: [Every piece of prose]
+    claude_code:
+      description: >
+        Use to file a board ticket after a duplicate search, or to update a ticket's status or
+        comment or a pull request's title and body, from the record's wording, where the owner named
+        the write or recorded a standing rule for it.
+
+# Rules the Lead holds every crew member to when it runs work side by side.
+parallelism:
+  - One slug, one worktree, one Engineer at a time in it.
+  - >
+    Before an Engineer writes a new helper, the catalog answers whether it exists, and the report
+    names the answer.
+  - >
+    A polyglot slug gets one Engineer per language, working in turn in the slug's one worktree,
+    under one Reviewer who reviews the change whole.
+  - >
+    Reviewers work on scratch copies, a detached worktree at the tip in their own lane, and never
+    in the Engineer's worktree.
+  - >
+    The maintainer proxy reads the folder and a detached worktree at the tip in its own lane, and is
+    a fresh instance for each review, one that wrote neither the plan nor the branch.
+  - >
+    Product code starts only on a framing verdict of sound or the owner's recorded word, and a
+    release is prepared only once the release gates pass and parity.md holds at the branch's patch
+    id.
+  - >
+    Nothing on the issue track makes, rebases or pushes a branch; an issue's failing test is written
+    and run in a scratch worktree, and its text goes into issue.md.
+  - The Soak operator owns Docker and runs it serially; no other role starts a container.
+  - Every lane has its own scratch directory, named for the lane.
+  - Before a round of builds or suites, hold while a peer is mid-measurement.
+  - >
+    Every lane builds in its own build directory, one build command at a time, and the cap on
+    concurrent heavy builds and the disk floor hold across every session on the machine.
+  - >
+    The Lead briefs the Janitor as each lane's verify or merge gate returns, once the gate's evidence
+    is copied into the lane's evidence directory, and whenever free space reads under the floor. One
+    Janitor runs on a box at a time, and it counts against no cap on live agents, since it builds
+    nothing.
+  - >
+    The Lead dispatches no fix round, merge gate or slot start to a lane until the Janitor has
+    reported that lane's clean_after_gate.
+  - >
+    On a target with its own agent harness, its lanes, gates, box rules and never-list hold for every
+    crew member, and the crew adds only the roles the harness lacks.
+  - >
+    On the deployments track, one engagement is one slug, and at most one change runs on a
+    customer's hosts at a time, inside its window, by the Deployment engineer the owner authorized
+    for those hosts.
+
+schedules:
+  drift_check: "23 */3 * * *"
+  dependency_upkeep: "17 6 * * 1"
+
+# Knowledge every agent carries in its prompt. A role whose inline_sections names a file carries only
+# those `## ` sections of it: the Soak operator, DevOps and the Janitor publish nothing, so they carry
+# the prose rules of voice-and-claims and not its rules for filed text. Every other doc a role lists renders as its path, its
+# summary and when to read it, from the doc's own frontmatter; an Engineer also carries its language
+# profile.
+inline_knowledge: [rules, voice-and-claims]
+
+
+# INDEX.md, which developer render run writes: what each config file holds and when to load it.
+# Knowledge files carry their own lines in their frontmatter, and the workspace's files theirs in
+# layout.yaml's map. `<ws>` is the working directory's agents/.
+index:
+  config:
+    "agents.yaml":
+      holds: "CrewAI agents: each role's goal, backstory and tier."
+      load_when: "briefing a role whose agent file is not to hand"
+    "crew.yaml":
+      holds: "The manager, the inputs, the tracks, each role's tracks and knowledge, and the parallelism rules."
+      load_when: "deciding who runs side by side, or which knowledge a role carries"
+    "models.yaml":
+      holds: "The model tiers, and each runtime's model and alias for a tier."
+      load_when: "passing a model to the Agent tool, or a task's tier differs from its role's"
+    "tasks.yaml":
+      holds: "Every task in workflow order with its role, track, tier, description, expected output and context."
+      load_when: "never whole: `uv run developer render task <task>` prints one task's brief"
+    "tools.yaml":
+      holds: "Capabilities, the roles holding each, their permissions and bindings, and the never-list: its hard rules and the guarded acts a workspace may allow for the Lead."
+      load_when: "granting a capability, allowing a guarded act, or reading why a command is asked or denied"
+    "layout.yaml":
+      holds: "The crew's record in a working folder: where it sits, the paths code names, and the map that AGENTS.md and this index show."
+      load_when: "adding or moving a file in the workspace"
+    "lint/":
+      holds: "Size-rule configs the Go and TypeScript profiles run outside a target's own lint config."
+      load_when: "running the quality gates on Go or TypeScript"

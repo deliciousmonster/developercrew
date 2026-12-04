@@ -1,0 +1,31 @@
+# The Go profile's size limits for golangci-lint v2, run from outside the repository:
+# golangci-lint run -c <crew>/src/developercrew/config/lint/go-size.yml --new-from-merge-base=origin/main ./...
+version: "2"
+linters:
+  default: none
+  enable:
+    - revive
+    - funlen
+    - nestif
+    - gocognit
+  settings:
+    funlen:
+      lines: 60
+      statements: 40
+    nestif:
+      min-complexity: 4
+    gocognit:
+      min-complexity: 15
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments:
+            - max: 500
+              skip-comments: true
+              skip-blank-lines: true
+        - name: argument-limit
+          arguments: [5]
+        - name: function-result-limit
+          arguments: [3]
+        - name: max-control-nesting
+          arguments: [3]

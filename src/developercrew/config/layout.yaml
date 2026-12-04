@@ -1,0 +1,101 @@
+# The crew's record in a working folder: one layout every workspace keeps. The record is `root` inside
+# the folder it serves, since a repository's own root belongs to its project, and the crew is the
+# folder's only one, so `root` is agents/ itself, in the employment crew's shape: AGENTS.md (the map)
+# and CLAUDE.md (@AGENTS.md) at its root and everything else in the folders below.
+# tools/workspace.py and tools/state.py read this file and nothing else spells the paths out:
+# `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
+# load it, rendered into AGENTS.md (between its <!-- map --> markers, by `developer workspace init`
+# and `migrate`) and into INDEX.md's workspace section (by `developer render`); `legacy` is the
+# older agents/developer/ layout `developer workspace migrate` lifts from.
+# templates/workspace/ seeds a new record with the files this names. The SDLC deliverables (brief.md,
+# interview.md, requirements.md, design/, development.md) come from crewkit's templates and their map
+# lines from crewkit.sdlc.SDLC_MAP, merged after `map` with `sdlc.load_when`; `sdlc.sources` are the
+# legacy files `migrate --sdlc` lists as draft sources (`crewkit sdlc guide` has the process).
+
+root: agents
+
+paths:
+  map: AGENTS.md
+  claude: CLAUDE.md
+  state: state/state.md
+  settings: state/workspace.yaml
+  decisions: state/decisions.md
+  findings: state/findings.md
+  journal: journal
+  knowledge: knowledge
+  targets: targets
+  evidence: evidence
+  tools: tools
+  archive: archive
+  brief: brief.md
+  interview: interview.md
+  requirements: requirements.md
+  design: design
+  development: development.md
+
+sdlc:
+  load_when: "`developer sdlc status` names its stage, or a task cites it"
+  sources:
+    "**/PLAN.md": design/index.md
+    "**/plan-*.md": design/index.md
+
+map:
+  "state/state.md":
+    holds: "The working directory's current truth, under about 8 KB, its Now naming work by TASK id; the SessionStart hook prints it."
+    load_when: "always, at the start"
+  "state/workspace.yaml":
+    holds: "The account the crew acts as here, how the folder's changes are kept (vcs kind, commit and push), and the roles the guard reads, with the guarded acts the owner allowed."
+    load_when: "always, at the start; before committing or pushing anything in the workspace"
+  "state/decisions.md":
+    holds: "The owner's dated rulings for this folder, under Owner decisions of <date> headings."
+    load_when: "a choice the owner may already have made"
+  "state/findings.md":
+    holds: "Defects found here, filed or not, with their evidence paths."
+    load_when: "before filing, or when a defect may already be known"
+  "journal/":
+    holds: "The dated history, appended and never rewritten."
+    load_when: "a claim's history is disputed, or older text cites a dated entry"
+  "knowledge/":
+    holds: "Durable facts about this folder, one file each."
+    load_when: "a fact about this folder may already be known"
+  "evidence/<date>/":
+    holds: "Raw output, logs and pages read, one folder a day."
+    load_when: "a claim cites raw output, or a run's output needs keeping"
+  "tools/":
+    holds: "Scripts the crew wrote for this folder's work and keeps using."
+    load_when: "about to write a script for this folder's work"
+  "targets/<target>/AGENTS.md":
+    holds: "Another repository's current state, its folders, where its code is, and its journal."
+    load_when: "always, when working that target"
+  "targets/<target>/INTAKE.md":
+    holds: "Upstream's answers to the intake sheet, each with its source."
+    load_when: "always, when working that target"
+  "targets/<target>/<slug>/AGENTS.md":
+    holds: "One issue's or product change's current state, in about 8 KB."
+    load_when: "that folder is handed to you"
+  "targets/<target>/UPSTREAM-PRACTICE.md":
+    holds: "How upstream builds and tests a change, with the JSON the placement gate reads."
+    load_when: "designing or reviewing a product change"
+  "archive/":
+    holds: "Retired copies, and each migration's list of moves: path-moves.md maps an old path to its new one."
+    load_when: "a journal or evidence entry names a path that is no longer there"
+
+# The layout before 2026-10-28: the record in agents/developer/ with its files at its root. `moves`
+# names where each root entry goes (any other folder keeps its name, a root file the template lacks
+# goes to archive/, each evidence-<date>/ folds into evidence/<date>/, and a folder placed inside
+# another, procedures/ into knowledge/procedures/, folds in file by file); `history` is what keeps the
+# old paths in its text, as it was written. Until every checkout has moved, the guard and the
+# SessionStart hook find a record in this layout too (layout.LAYOUTS), so the crew and the move land
+# in either order.
+legacy:
+  root: agents/developer
+  moves:
+    README.md: AGENTS.md
+    state.md: state/state.md
+    workspace.yaml: state/workspace.yaml
+    decisions.md: state/decisions.md
+    findings.md: state/findings.md
+    MIGRATION.md: archive/MIGRATION.md
+    manifest.json: archive/manifest.json
+    procedures: knowledge/procedures
+  history: [journal, evidence, archive, state/decisions.md]

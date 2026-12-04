@@ -1,0 +1,650 @@
+# Capabilities, who holds each, and how each binds per runtime. A permission pattern matches the
+# command as written, so the rules in knowledge/ bind and a pattern is only a backstop.
+
+capabilities:
+  read-local:
+    summary: Read and search files on this machine.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, cartographer, soak_operator, editor, release_manager, advocate, correspondent, deployment_engineer, devops, customer_engineer, security_reviewer, janitor, tester, clerk]
+    claude_code:
+      tools: [Read, Grep, Glob]
+    crewai:
+      - class: ReadFileTool
+        custom: >
+          Reads a text file under the crew's roots (the working directory, the clone root, the crew
+          repository and DEVELOPER_ROOTS) by line range; refuses binary and secret files.
+      - class: ListDirectoryTool
+        custom: >
+          Lists a directory under the crew's roots to a depth of 4 at most, skipping .git,
+          node_modules, .venv and build output, and stops at 400 entries. crewai_tools'
+          FileReadTool and DirectoryReadTool are confined to the process's working directory, and
+          DirectoryReadTool walks a tree with no limit: a run listing the crew repository passed the
+          model's 1M-token prompt limit on 2026-10-15.
+
+  write-local:
+    summary: Create and edit files in the role's own worktree or lane.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, cartographer, soak_operator, editor, release_manager, advocate, deployment_engineer, devops, customer_engineer, security_reviewer]
+    claude_code:
+      tools: [Edit, Write]
+    crewai:
+      - class: WriteFileTool
+        custom: >
+          Writes a text file under the crew's roots, creating its directory; refuses .git internals
+          and secret files.
+
+  git-local:
+    summary: >
+      Local git: status, log, diff, show, fetch, worktrees, rebase, and commits staged by path with
+      TZ=UTC, under the recorded author, or the one a target's folder names, set per command.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, cartographer, soak_operator, editor, release_manager, advocate, deployment_engineer, devops, customer_engineer, security_reviewer, janitor, tester]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(git status *)"
+        - "Bash(git log *)"
+        - "Bash(git diff *)"
+        - "Bash(git show *)"
+        - "Bash(git fetch *)"
+        - "Bash(git worktree list *)"
+        - "Bash(git -C * status *)"
+        - "Bash(git -C * log *)"
+        - "Bash(git -C * diff *)"
+        - "Bash(git -C * show *)"
+        - "Bash(git -C * fetch *)"
+        - "Bash(uv run --project * developer workspace resolve)"
+        - "Bash(uv run --project * developer workspace resolve *)"
+    crewai:
+      - class: GitLocalTool
+        custom: >
+          Runs git with an argument list, never a shell string. Refuses push, add -A, add --all,
+          add . and commit -a, and sets TZ=UTC for commit, rebase and tag. The only options taken
+          before the subcommand are -c user.name, user.email, commit.gpgsign and tag.gpgsign, the
+          author per command that target-harness.md names; the Lead holds no tools under CrewAI,
+          so it cannot set a checkout's author, and a go Engineer's commit was refused on 2026-10-15.
+
+  shell:
+    summary: Build, test and run commands from the language profile, in the role's own lane.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, soak_operator, release_manager, deployment_engineer, devops, security_reviewer, tester]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(date *)"
+    crewai:
+      - class: ProfileCommandTool
+        custom: >
+          Runs a command the language profile names, from an argument list in the lane's directory,
+          with no secret in argv, and returns the exit code and the tail of the output.
+
+  gates:
+    summary: The quality gates in gates/, run with the slug's language profile.
+    outbound: false
+    roles: [lead, engineer, reviewer, maintainer, release_manager]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(uv run --project * developer gates *)"
+    crewai:
+      - class: QualityGatesTool
+        custom: >
+          Runs uv run developer gates with a profile, a directory and a base ref, and returns its
+          findings and exit code.
+
+  # The two release gates and the second opinion, bound by their Bash patterns.
+  gate-fails-on-base:
+    summary: >
+      The fails-on-base release gate, uv run developer gates fails-on-base: each test a product branch
+      adds fails on the product's main. The Reviewer owns it, and a product branch passes it before
+      release.
+    outbound: false
+    owner: reviewer
+    required_on: product branches, before release
+    roles: [reviewer]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(node */developer gates fails-on-base *)"
+    crewai:
+      - class: QualityGatesTool
+        custom: >
+          The same runner as the gates capability, called with the fails-on-base gate name.
+
+  gate-test-layers:
+    summary: >
+      The test-layers release gate, uv run developer gates test-layers: the test layers a product
+      branch's plan names are present in the branch. The Reviewer owns it, and a product branch
+      passes it before release.
+    outbound: false
+    owner: reviewer
+    required_on: product branches, before release
+    roles: [reviewer]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(node */developer gates test-layers *)"
+    crewai:
+      - class: QualityGatesTool
+        custom: >
+          The same runner as the gates capability, called with the test-layers gate name.
+
+  second-opinion:
+    summary: >
+      A review of a design or a branch on a second model provider, uv run developer second-opinion. It
+      runs only when its key file exists under ~/.config/developercrew/, read at the point of
+      use and never into argv, a log or a brief, and otherwise reports that it did not run.
+    outbound: false
+    command: developer second-opinion
+    roles: [reviewer, maintainer]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(uv run --project * developer second-opinion *)"
+    crewai:
+      - class: SecondOpinionTool
+        custom: >
+          Runs uv run developer second-opinion from an argument list and returns its review, or its
+          line saying it did not run.
+
+  code-catalog:
+    summary: >
+      Build, search and read the catalog of files, symbols and clone clusters, with the indexers
+      installed here: Universal Ctags, an LSP, jscpd, PMD CPD, Semgrep with metrics off, or the
+      catalog script's own scan.
+    outbound: false
+    roles: [lead, engineer, reviewer, maintainer, cartographer]
+    claude_code:
+      tools: [Bash, Read, Grep, LSP]
+      allow:
+        - "Bash(uv run --project * developer catalog *)"
+        - "Bash(ctags *)"
+        - "Bash(jscpd *)"
+        - "Bash(pmd cpd *)"
+        - "Bash(semgrep --metrics=off *)"
+    crewai:
+      - class: CodeCatalogTool
+        custom: >
+          Runs uv run developer catalog build or find from an argument list, returns its summary or
+          matches, and reads a symbol or cluster from the catalog JSON by id.
+
+  github-read:
+    summary: >
+      Read issues, pull requests, comments, reviews, CI runs and code on GitHub, without writing
+      anything. The Correspondent reads the public API without credentials.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, cartographer, editor, release_manager, advocate, correspondent, deployment_engineer, security_reviewer, tester, clerk]
+    claude_code:
+      tools: [WebFetch, Bash]
+      allow:
+        - "WebFetch(domain:api.github.com)"
+        - "WebFetch(domain:github.com)"
+        - "Bash(gh issue view *)"
+        - "Bash(gh issue list *)"
+        - "Bash(gh pr view *)"
+        - "Bash(gh pr list *)"
+        - "Bash(gh pr diff *)"
+        - "Bash(gh pr checks *)"
+        - "Bash(gh run view *)"
+        - "Bash(gh search *)"
+        - "Bash(gh repo view *)"
+        - "Bash(gh api *)"
+    crewai:
+      - class: GitHubReadTool
+        custom: >
+          GET requests to api.github.com only, with no Authorization header. crewai_tools'
+          GithubSearchTool is semantic search that needs a token, not the API, so it is not used.
+
+  github-write:
+    summary: >
+      Push to a fork, file and comment on issues, close, call the API's writes, and delete refs or
+      repositories the owner names, as the acting account. Lane pushes and pull request text are
+      lane-push and pr-text.
+    outbound: true
+    roles: [lead]
+    credential: >
+      Whatever the working directory's own gh login or token acts as; the crew never switches it.
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(gh api -X *)"
+        - "Bash(gh api * -X *)"
+        - "Bash(gh api --method *)"
+        - "Bash(gh api * --method *)"
+        - "Bash(gh api -f *)"
+        - "Bash(gh api * -f *)"
+        - "Bash(gh api -F *)"
+        - "Bash(gh api * -F *)"
+        - "Bash(gh api --field *)"
+        - "Bash(gh api * --field *)"
+        - "Bash(gh api --raw-field *)"
+        - "Bash(gh api * --raw-field *)"
+        - "Bash(gh api --input *)"
+        - "Bash(gh api * --input *)"
+        - "Bash(gh issue create *)"
+        - "Bash(gh issue comment *)"
+        - "Bash(gh issue edit *)"
+        - "Bash(gh issue close *)"
+        - "Bash(gh pr close *)"
+        - "Bash(gh repo delete *)"
+    crewai: []
+    crewai_note: >
+      No binding. CrewAI's hierarchical process refuses a manager that holds tools (crew.py,
+      _create_manager_agent, "Manager agent should not have tools"), so the crew prepares the act
+      and the owner, or the Lead under Claude Code, performs it once the owner has asked.
+
+  lane-push:
+    summary: >
+      Push the role's own lane branch and open its pull request, where the workspace records the
+      owner's standing word for it; a push to a protected branch, a force push and a deleted ref stay
+      on the never-lists. A workspace grants it to its Engineers.
+    outbound: true
+    roles: [lead]
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(git push *)"
+        - "Bash(git -C * push *)"
+        - "Bash(gh pr create *)"
+    crewai: []
+    crewai_note: No binding, for the same reason as github-write.
+
+  pr-text:
+    summary: >
+      Edit a pull request's title and body and comment on it, under the acting account, where the owner
+      has named the change or recorded a standing rule for it.
+    outbound: true
+    roles: [lead, clerk]
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(gh pr edit *)"
+        - "Bash(gh pr comment *)"
+    crewai: []
+    crewai_note: No binding, for the same reason as github-write.
+
+  npm-read:
+    summary: Read the registry, pack without publishing, list outdated and vulnerable dependencies.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, release_manager, advocate]
+    claude_code:
+      tools: [Bash, WebFetch]
+      allow:
+        - "WebFetch(domain:registry.npmjs.org)"
+        - "Bash(npm view *)"
+        - "Bash(npm pack --dry-run *)"
+        - "Bash(npm outdated *)"
+        - "Bash(npm audit --json *)"
+    crewai:
+      - class: NpmRegistryReadTool
+        custom: >
+          GET requests to registry.npmjs.org, plus npm view, npm outdated and npm pack --dry-run run
+          from an argument list.
+
+  npm-publish-ci:
+    summary: >
+      Release the account's packages: the tag push that makes CI publish, and any dist-tag, owner,
+      deprecate or unpublish change the owner names.
+    outbound: true
+    roles: [lead]
+    credential: >
+      Publishing runs in CI through trusted publishing. A local npm command that writes reads an
+      npmrc referencing NPM_TOKEN, set in that one command's environment.
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(npm publish *)"
+        - "Bash(npm unpublish *)"
+        - "Bash(npm deprecate *)"
+        - "Bash(npm dist-tag *)"
+        - "Bash(npm owner *)"
+        - "Bash(npm access *)"
+        - "Bash(gh release create *)"
+        - "Bash(gh workflow run *)"
+    crewai: []
+    crewai_note: >
+      No binding, for the same reason as github-write; the Release manager prepares the
+      command and the Lead runs it once the owner has asked.
+
+  docker-local:
+    summary: Build and run containers for the harness, one workload at a time.
+    outbound: false
+    roles: [soak_operator]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(docker ps *)"
+        - "Bash(docker logs *)"
+        - "Bash(docker inspect *)"
+        - "Bash(docker images *)"
+    crewai:
+      - class: DockerLocalTool
+        custom: >
+          Runs docker from an argument list, refuses push and login, and refuses to start a run
+          while another container the harness owns is up.
+    crewai_note: >
+      Not built yet. Refusing a run while another harness container is up needs a label the
+      harness puts on its containers, which no harness defines yet; Docker runs stay with the Soak
+      Operator under Claude Code.
+
+  gmail-read:
+    summary: Search the account's mail and read whole threads and drafts.
+    outbound: false
+    roles: [correspondent]
+    claude_code:
+      tools:
+        - mcp__claude_ai_Gmail__search_threads
+        - mcp__claude_ai_Gmail__get_thread
+        - mcp__claude_ai_Gmail__get_message
+        - mcp__claude_ai_Gmail__list_drafts
+        - mcp__claude_ai_Gmail__get_draft
+      allow:
+        - mcp__claude_ai_Gmail__search_threads
+        - mcp__claude_ai_Gmail__get_thread
+        - mcp__claude_ai_Gmail__get_message
+        - mcp__claude_ai_Gmail__list_drafts
+        - mcp__claude_ai_Gmail__get_draft
+    crewai:
+      - class: MCPServerAdapter
+        from: crewai_tools
+        tools: [search_threads, get_thread, get_message, list_drafts, get_draft]
+        custom: >
+          Filtered to these tool names on a Gmail MCP server signed in as the acting account. The names
+          are the claude.ai connector's; another server's names differ.
+
+  gmail-draft:
+    summary: >
+      Create a reply draft in the account's mailbox. It reaches no one until the owner sends it, and
+      it is the one outbound capability outside the Lead.
+    outbound: true
+    roles: [correspondent]
+    claude_code:
+      tools: [mcp__claude_ai_Gmail__create_draft]
+      ask:
+        - mcp__claude_ai_Gmail__create_draft
+    crewai:
+      - class: MCPServerAdapter
+        from: crewai_tools
+        tools: [create_draft]
+        custom: Filtered to create_draft alone, on the same server as gmail-read.
+
+  web-read:
+    summary: Read public web pages and search the web.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, cartographer, editor, release_manager, advocate, deployment_engineer, customer_engineer, security_reviewer]
+    claude_code:
+      tools: [WebFetch, WebSearch]
+    crewai:
+      - class: ScrapeWebsiteTool
+        from: crewai_tools
+
+  delegate:
+    summary: Brief a crew member with one unit of work, or fan several out as a Workflow.
+    outbound: false
+    roles: [lead]
+    claude_code:
+      tools: [Agent, Workflow]
+    crewai: []
+    crewai_note: >
+      The hierarchical process gives the manager its delegation tools itself; the Lead's
+      allow_delegation is true.
+
+  ask-owner:
+    summary: Put a decision to the owner as a survey with concrete options, recommended first.
+    outbound: false
+    roles: [lead]
+    claude_code:
+      tools: [AskUserQuestion]
+    crewai: []
+    crewai_note: Set human_input on the task whose output the owner decides on.
+
+  sdlc-approve:
+    summary: >
+      Record the owner's approval of a gate or a change request with `developer sdlc approve`, only
+      after the owner's AskUserQuestion answer, quoting their words.
+    outbound: false
+    roles: [lead]
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(* sdlc approve*)"
+        - "Bash(* sdlc * approve*)"
+        - "Bash(* crewkit.sdlc approve*)"
+        - "Bash(* crewkit.sdlc * approve*)"
+    crewai: []
+    crewai_note: >
+      No binding. An approval is the owner's word, which the Lead alone relays under Claude Code.
+
+  timer:
+    summary: >
+      Keep the three-hourly drift check and the wake check (crewkit.wake) scheduled while background
+      work is in flight, and stop a background task past its deadline.
+    outbound: false
+    roles: [lead]
+    claude_code:
+      tools: [CronCreate, CronList, CronDelete, TaskStop]
+      allow:
+        - "Bash(developer wake *)"
+        - "Bash(uv run --project * developer wake *)"
+    crewai: []
+    crewai_note: Schedule the crew run from the platform's own scheduler; CrewAI keeps no timer.
+
+  usage:
+    summary: >
+      Tokens and API list price per ticket across a folder's Claude Code sessions, and the cycle's
+      total line, uv run developer usage.
+    outbound: false
+    command: developer usage
+    roles: [lead]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(uv run --project * developer usage*)"
+    crewai: []
+    crewai_note: A CrewAI run writes no Claude Code transcript, so there is nothing for it to count.
+
+  # A target with its own board and its own sessions on this machine (knowledge/target-harness.md,
+  # knowledge/shared-box.md). The board's tools are the Linear connector's names; another tracker's go
+  # beside them.
+  board-read:
+    summary: >
+      Read a target's own board: tickets, acceptance criteria, children, statuses and comments, filtered
+      to the team or project the target's folder names. Writes nothing.
+    outbound: false
+    binding: the tracker's read tools, as the target's folder names them
+    roles: [lead, scout, engineer, reviewer, maintainer, release_manager, deployment_engineer, devops, security_reviewer, tester, clerk]
+    claude_code:
+      tools: [mcp__linear__get_*, mcp__linear__list_*]
+    crewai:
+      - class: BoardReadTool
+        custom: >
+          Read calls only, on the tracker connector the target's folder names, with the team filter
+          applied to every listing.
+    crewai_note: >
+      Not built yet. The tracker is a connector the target's folder names, so the binding is
+      an MCPServerAdapter per target with the team filter; none is written until a target names one.
+
+  board-write:
+    summary: >
+      Write to a target's own board: claim, a status the board's automation does not own, a comment
+      such as a definition-of-done proof, a link to a change, a new ticket under its parent. Under the
+      account the target's folder names for the board.
+    outbound: true
+    binding: the tracker's write tools, as the target's folder names them
+    roles: [lead, clerk]
+    claude_code:
+      tools: [mcp__linear__save_*]
+    crewai: []
+    crewai_note: >
+      No binding, as for the other outbound capabilities; the crew drafts the write and the Lead makes
+      it once the owner has named it.
+
+  peer-sessions:
+    summary: >
+      List the other sessions on this machine and message one: what the crew will build or run there,
+      a quiet-box hold, or a finding for a target's own session to verify and file.
+    outbound: false
+    roles: [lead]
+    claude_code:
+      tools: [ListAgents, SendMessage]
+    crewai: []
+    crewai_note: No binding; CrewAI sees no other session.
+
+  box-check:
+    summary: >
+      Read the shared machine before a build or a run: free space on the data volume, running builds
+      and processes, listening ports, the size of the crew's own build output, and the platform a
+      baseline records.
+    outbound: false
+    roles: [lead, scout, engineer, reviewer, maintainer, soak_operator, release_manager, deployment_engineer, devops, security_reviewer, janitor, tester]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(df *)"
+        - "Bash(du -sh *)"
+        - "Bash(ps *)"
+        - "Bash(lsof -iTCP *)"
+        - "Bash(uname *)"
+        - "Bash(sw_vers)"
+    crewai:
+      - class: ProfileCommandTool
+        custom: >
+          The same runner as the shell capability, limited to df, du -sh, ps, lsof -iTCP, uname and
+          sw_vers.
+
+  box-cleanup:
+    summary: >
+      Reclaim disk on a shared build box: a lane's build output, a finished lane's node_modules, a
+      merged clean worktree removed without --force, the oldest entries of the shared compiler cache
+      and stale tool temp dirs, each checked for a running process and for uncommitted or unpushed
+      work immediately before it is deleted. Kills no process; on a target with its own harness,
+      that harness's disk command and floor bind.
+    outbound: false
+    roles: [janitor]
+    claude_code:
+      tools: [Bash]
+      allow:
+        - "Bash(sccache --show-stats *)"
+        - "Bash(lsof +D *)"
+        - "Bash(lsof -nP *)"
+    crewai:
+      - class: BoxCleanupTool
+        custom: >
+          Deletes one path from an argument list after running the process, worktree and never-touch
+          checks on it in the same call, and returns its size, or the check that refused it.
+    crewai_note: >
+      Not built. It deletes, and its checks bind only in the same call as the delete; the
+      Janitor runs it under Claude Code, where each deletion is visible before it happens.
+
+  # The deployments track. A host other than this machine is reached only through remote-host, which
+  # is bound to no host: the owner authorizes each act on each host by name, in the same sitting.
+  remote-host:
+    summary: >
+      Act on a host other than this machine: a login, a copy, a command, a service restart, a DNS or
+      certificate change, a probe. Bound to no host until the owner authorizes that act on that host
+      by name in the same sitting; a target's own rule against touching a host outranks the owner.
+    outbound: true
+    authorization: the owner, per act and per host, in the same sitting
+    roles: [lead, deployment_engineer, devops]
+    claude_code:
+      tools: [Bash]
+      ask:
+        - "Bash(ssh *)"
+        - "Bash(scp *)"
+        - "Bash(sftp *)"
+        - "Bash(rsync *)"
+    crewai: []
+    crewai_note: >
+      No binding. A remote act is prepared as the exact command and performed under Claude Code once
+      the owner has authorized it for that host.
+
+  secrets-store:
+    summary: >
+      Read one secret by name from the store the target names, at the point of use, into the
+      environment of the one command that needs it. Never printed, logged, written to a file or put
+      in argv or a brief.
+    outbound: false
+    roles: [lead, deployment_engineer, devops]
+    claude_code:
+      tools: [Bash]
+    crewai:
+      - class: SecretsStoreTool
+        custom: >
+          Runs one command from an argument list with one named secret in its environment, and
+          returns the exit code and the output's tail with the value masked; never returns the value.
+    crewai_note: >
+      Not built. A model-chosen command with a secret in its environment is an act this
+      file keeps behind a person; the Lead runs it under Claude Code.
+
+# Denied to every role on every runtime that reads patterns; `subagents` binds any call made inside a subagent,
+# a crew role or not, anywhere (the guard alone reads it, since settings.json cannot tell a subagent apart).
+# `claude_code.deny` holds the hard rules no workspace lifts; `guarded` holds outward acts that bind the same way
+# until a workspace's `roles: allow:` lifts one by id for the Lead alone, on the owner's recorded words.
+never:
+  subagents:
+    - "Bash(* sdlc approve*)"
+    - "Bash(* sdlc * approve*)"
+    - "Bash(* crewkit.sdlc approve*)"
+    - "Bash(* crewkit.sdlc * approve*)"
+  claude_code:
+    deny:
+      - "Bash(git add -A *)"
+      - "Bash(git add --all *)"
+      - "Bash(git add .)"
+      - "Bash(git add . *)"
+      - "Bash(git add * -A *)"
+      - "Bash(git add * --all *)"
+      - "Bash(git add -- .)"
+      - "Bash(git commit -a *)"
+      - "Bash(git commit -am *)"
+      - "Bash(git commit * -a *)"
+      - "Bash(git commit --all *)"
+      - "Bash(git commit * --all *)"
+      # settings.json reads a command as typed, and Claude Code does not peel `-C <dir>` or split `-am`; the
+      # guard peels both, so inside a workspace these are belt and braces, but a session opened in the crew's own
+      # clone has no workspace and only this deny list stops them.
+      - "Bash(git -C * add -A *)"
+      - "Bash(git -C * add --all *)"
+      - "Bash(git -C * add .)"
+      - "Bash(git -C * commit -a *)"
+      - "Bash(git -C * stash *)"
+      - "Bash(git -C * checkout * -- *)"
+      - "Bash(git -C * push upstream *)"
+      - "Bash(git stash)"
+      - "Bash(git stash -*)"
+      - "Bash(git stash push *)"
+      - "Bash(git stash save *)"
+      - "Bash(git stash pop *)"
+      - "Bash(git stash apply *)"
+      - "Bash(git stash drop *)"
+      - "Bash(git stash clear *)"
+      - "Bash(git stash branch *)"
+      - "Bash(git stash store *)"
+      - "Bash(git checkout * -- *)"
+      - "Bash(git checkout -- .)"
+      - "Bash(git checkout .)"
+      - "Bash(git push upstream *)"
+      - mcp__claude_ai_Gmail__send_message
+      - mcp__claude_ai_Gmail__reply
+      - mcp__claude_ai_Gmail__forward
+      - mcp__claude_ai_Gmail__delete_draft
+      - mcp__claude_ai_Gmail__trash_message
+      - mcp__claude_ai_Gmail__trash_thread
+  # Outward acts whose fit depends on the project: a brand-new one usually creates its repository, an
+  # established one does none of these. The Lead asks at project start (modes/setup.md) and records the answer.
+  guarded:
+    repo-create:
+      description: Create a repository on GitHub, for a new project with no remote yet.
+      rules: ["Bash(gh repo create *)"]
+    repo-fork:
+      description: Fork a repository into the acting account, for a contribution branch.
+      rules: ["Bash(gh repo fork *)"]
+    image-push:
+      description: Push a container image to a registry.
+      rules: ["Bash(docker push *)"]
+    registry-login:
+      description: Log in to a container registry, which stores its credential on this machine.
+      rules: ["Bash(docker login *)"]
+    pr-review:
+      description: Review a pull request on GitHub, approving, commenting or requesting changes.
+      rules: ["Bash(gh pr review *)"]

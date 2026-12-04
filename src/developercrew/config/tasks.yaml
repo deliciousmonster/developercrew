@@ -1,0 +1,994 @@
+# CrewAI tasks: the shared intake, then the issue track, the product track and the deployments track
+# for a target the owner's company ships. A task with no agent is the Lead's; `tier` overrides the
+# agent's tier; `track` is this repository's addition, which CrewAI 1.15.23 ignores in a task's config (measured 2026-10-05).
+
+intake:
+  description: >
+    Take {request} for {target}. Confirm the target fits: the product is the software, the software
+    is open source, and customers pay for something beside it. Have the Scout answer the intake
+    sheet in {target}/INTAKE.md, each answer from a file and line at a named commit or an issue or
+    pull request number, and check each answer against its source. Select the language profile
+    from the target's manifests and record it in the target's guide as {language}. Say which track
+    the request is on, issues or products, and name the slugs it needs, one worktree each. Put the
+    choice of target, and anything else that is the owner's, to them as a survey. For a goal or a
+    product, draft the workspace's brief.md from the answers (`developer sdlc guide`).
+  expected_output: >
+    The target folder with its CLAUDE.md, AGENTS.md and INTAKE.md, every intake answer sourced or
+    marked unknown, the language profile named, the track, and the slugs listed; for a goal or a
+    product, brief.md drafted. Exit (playbook,
+    Identify): the target folder has its CLAUDE.md, AGENTS.md and sourced INTAKE.md.
+  track: both
+
+baseline:
+  description: >
+    Clone the upstream repository that {target}'s guide names into the worktree it names, with
+    upstream as a fetch-only remote whose push URL cannot resolve; no fork is needed, since nothing
+    on the issue track is pushed. Using the install, build and test commands of the {language}
+    profile, knowledge/languages/{language}.md in the crew repository, build untouched upstream and
+    run the area suites and the target's own lint and typecheck gates. Record the commit, the date,
+    the platform and each command with its result.
+  expected_output: >
+    The baseline written into the target's guide: commit, date, platform, and each command with its
+    counts, failures on untouched upstream named as such. Exit (playbook, Fork): the upstream push
+    URL prints the placeholder and the baseline is written down.
+  agent: scout
+  track: both
+  context: [intake]
+
+engineering_intake:
+  description: >
+    Write {target}/UPSTREAM-PRACTICE.md and {target}/upstream-practice.json in the workspace, as knowledge/upstream-practice.md in the crew repository lays them out: where
+    upstream keeps agent and design knowledge and how that routes a reader, with its faults; the
+    rules for a design note; the primitives upstream keeps for an invariant it guards in more than
+    one place; the test layers and their helpers; every CI leg with its operating system, runtime,
+    selector, skips, whether it is required and whether this machine runs it; and the checks its
+    pinned review prompts make, as rows. Cite each by heading or symbol at the named commit. Both
+    tracks read it: an issue names the notes and primitives that apply, and a product change is held
+    to what upstream's own engineering would carry.
+  expected_output: >
+    Both files, every row sourced or marked unknown, the commit read, and the routing faults found.
+    Exit (playbook, Fork, The engineering intake): UPSTREAM-PRACTICE.md and its JSON are written and
+    sourced, and the checker reads the JSON as a row.
+  agent: scout
+  track: both
+  context: [baseline]
+
+identify_and_reproduce:
+  description: >
+    On the path a paying customer walks in {target}, or in what one of the account's products ran
+    into, find the defect behind {request}. Rank by blast radius and by silence, and prefer one with
+    a measurement. Reproduce it on untouched upstream at the tip with a command anyone can rerun, and
+    record the platforms it ran on. Search upstream by behaviour for the same finding, in merged pull
+    requests and upstream's log as well as open issues. Classify it by the target's security policy;
+    a vulnerability goes to the Lead and nowhere else.
+  expected_output: >
+    The finding in two or three sentences, the reproduction command with its output, the commit and
+    platforms it ran on, the overlap search with every related number, and the security
+    classification.
+  agent: scout
+  track: issues
+  context: [baseline]
+
+confirm_reproduction:
+  description: >
+    You did not write this finding. On a scratch copy in your own lane, rerun the reproduction for
+    {slug} from its command alone, at the commit it names. Do not read the explanation first.
+  expected_output: >
+    Reproduced or not reproduced, with the command, its output, the commit and the platform. A
+    finding that does not reproduce stops here and goes to the Lead.
+  agent: scout
+  track: issues
+  context: [identify_and_reproduce]
+
+open_issue_folder:
+  description: >
+    Open the issue folder {target}/{slug}/ in the workspace: check.json with slug, title,
+    watch, search and related filled, and no branch; an AGENTS.md that picks the folder up cold; an
+    evidence directory for the reproduction, read for secrets and home paths before it is
+    tracked; and a first issue.md stating the defect and its reproduction.
+  expected_output: >
+    The folder, with its files listed. Exit (playbook, Reproduce, recorded): a folder per finding
+    with its check.json, and a row in the target's guide.
+  agent: scout
+  track: issues
+  context: [identify_and_reproduce, confirm_reproduction]
+
+context_brief:
+  description: >
+    Write context.md as knowledge/catalog.md, The context brief, describes: for an issue, in
+    {target}/{slug}/, the invariant the defect breaks and every note, primitive and helper upstream
+    keeps for it, read from the target's own note index by meaning across every directory, with each
+    clause of a matching note; for a product change, in {target}/products/{slug}/, every upstream API
+    the change calls, by symbol at the tip, and the notes behind them. Add each rule a sibling pull
+    request the folder cites already states, the test layers, CI legs and review checks
+    UPSTREAM-PRACTICE.md records for this kind of change, and what the target's other folders cite
+    about the same files or invariant.
+  expected_output: >
+    context.md, every entry a path at the tip or a none that names the search, and the commit read.
+  agent: cartographer
+  tier: deep
+  track: both
+  context: [engineering_intake, open_issue_folder]
+
+write_failing_test:
+  description: >
+    In a scratch worktree of {target} at the tip, write the test that fails because of the defect
+    in {slug}, in upstream's own harness and style, at the path where every CI leg that runs the
+    code collects it (UPSTREAM-PRACTICE.md, CI legs). Exercise the mechanism the defect claims: a
+    race needs more than one worker or process, and a synchronous test cannot show it. Run it at the
+    tip N times and record how many fail; make a race deterministic or give its rate. Commit
+    nothing: the test's text goes into issue.md, and the worktree is removed.
+  expected_output: >
+    The test as code with its path, the leg or legs that collect that path, the runs with N and the
+    count that failed, the commit and the platforms, in the folder's evidence directory.
+  agent: scout
+  track: issues
+  context: [open_issue_folder, context_brief]
+
+write_issue:
+  description: >
+    Bring {target}/{slug}/issue.md to the issue bar in knowledge/issue-body.md: the reproduction,
+    the failing test as code with its runs, the invariant and every place the folder found the code
+    breaking it, the upstream design that applies from context.md, the failure semantics where a
+    probe or a destructive act is involved, and the platforms tested and not. It places itself
+    against what is filed and merged, names its siblings under any epic, fills the target's form as
+    INTAKE.md records it, ends on the footer INTAKE.md specifies, and offers no patch, branch or pull
+    request.
+  expected_output: >
+    issue.md ready for the Editor, and the list of claims with the record behind each.
+  agent: scout
+  track: issues
+  context: [context_brief, write_failing_test]
+
+issue_quality:
+  description: >
+    Read {target}/{slug}/ cold, as a maintainer's agent that has only the issue. Check that issue.md
+    carries each part knowledge/issue-body.md requires, the failing test as runnable code at a path a
+    CI leg collects included, and that every claim points at a record in the folder. The draft
+    carries no first-person plural, no customer, no production claim, no product-pointing fixture
+    name and nothing that sells. Return each missing part and each sentence to fix, with the reason.
+  expected_output: >
+    Each required part marked present or missing, then the sentences to change with reasons; or a
+    statement that the issue meets the bar and the voice and claims rules.
+  agent: editor
+  track: issues
+  context: [write_issue]
+
+prepare_issue_filing:
+  description: >
+    Prepare the filing of {slug} for the Lead, in one sitting. Run the target's checker and read
+    Since the last check. Rerun the failing test at the tip; if it passes, the defect may be fixed,
+    so stop and report. Search again for a duplicate by behaviour, in merged pull requests and
+    upstream's log as well. Re-read the acting account and check it against state/workspace.yaml's record.
+    Assemble the exact command the Lead will run, through the target's form route where INTAKE.md
+    names one, and say what the act makes public.
+  expected_output: >
+    The command, the acting account read in this sitting, the failing test's rerun, the checker's
+    delta and the duplicate search. Nothing is filed.
+  agent: scout
+  track: issues
+  context: [issue_quality]
+
+submit_issue:
+  description: >
+    Only once the owner has asked for this filing by name: confirm the preparation is from this
+    sitting, re-read the acting account, and file issue.md for {slug}. Then
+    set issue in check.json and add a dated row to the folder guide.
+  expected_output: >
+    The issue URL, the commit checked and the acting account, or a statement that the owner has not
+    asked. Exit (playbook, File the issue): the issue is open.
+  track: issues
+  context: [prepare_issue_filing]
+
+monitor_mail:
+  description: >
+    Search the account's mail for GitHub notifications about threads the account opened in
+    {target}'s repositories, and about its own repositories, since the last poll. Skip a thread whose
+    latest message is the account's own and a thread that already has a draft. For each remaining
+    thread, read the whole mail thread and the whole GitHub thread through the public API without
+    credentials.
+  expected_output: >
+    For each thread: the repository and number, whether the account opened it, what is new since the
+    account last wrote, and whether it needs a draft or only a run note.
+  agent: correspondent
+  tier: standard
+  track: both
+  context: [submit_issue]
+
+draft_response:
+  description: >
+    For each thread that needs a draft, draft the reply from the reply context alone, under the
+    Editor's voice and claims rules, as a Gmail draft replying to the notification. Never send.
+    Put every flag in the run notes: scope, licensing or maintainership, a request for a
+    pull request or a rebase, a request for a new measurement, a claim the context contradicts,
+    anything touching a pending item.
+  expected_output: >
+    Run notes for the owner: per thread, the comment answered, what it asked, the facts used, each
+    flag with its reason, and the draft or the reason there is none. Exit (playbook, Watch): every
+    comment has a draft or a note.
+  agent: correspondent
+  tier: deep
+  track: both
+  context: [monitor_mail]
+
+record_landing:
+  description: >
+    Upstream fixed or closed the issue behind {slug}. Fetch upstream and record the landed commit,
+    its pull request, its author as landed and any milestone, and whether the reproduction and the
+    failing test now pass at that commit.
+  expected_output: >
+    The landed commit, the pull request, the author and the reruns with output. Exit (playbook,
+    Watch): the issue is closed.
+  agent: scout
+  track: issues
+  context: [draft_response]
+
+benchmark_issue:
+  description: >
+    Score the fix upstream landed for {slug} against the issue, as knowledge/benchmark.md lays out:
+    whether it used the issue's reproduction, its failing test or the test's path, and its invariant,
+    and what the fix carried that the issue did not name, each with the line of the fix's diff or
+    body that shows it. Propose edits to {target}/UPSTREAM-PRACTICE.md and to the crew's knowledge,
+    each tied to the miss it answers. Internal only: nothing is posted about it, and the account
+    reviews no one else's pull request.
+  expected_output: >
+    One benchmark row with its evidence, as a dated section in the folder guide, and the proposed
+    edits for the Lead to integrate.
+  agent: scout
+  tier: deep
+  track: issues
+  context: [record_landing]
+
+retest_on_release:
+  description: >
+    On the first release of {target} that carries the fix for {slug}, rerun the reproduction and the
+    failing test on a scratch copy. The Lead comments only if the defect still reproduces, and closes
+    on the owner's word. A workaround one of the account's products carries for it is named for the
+    Engineer to drop.
+  expected_output: >
+    The release, the commands and their output, and any workaround to drop. Exit (playbook, Close):
+    the folder guide's last row holds the release, the retest and the date.
+  agent: scout
+  track: issues
+  context: [record_landing]
+
+drift_check:
+  description: >
+    Every three hours: run {target}'s checker and report only what appears under Since the last
+    check that matters now: issue state changes, new upstream issues or commits relevant to the
+    filed issues, and upstream changes that touch the APIs the account's own plugins and apps use,
+    from the target's product-apis.json. If nothing matters, say so in one line. Issue branches are
+    frozen: rebase nothing, re-read no citation and restamp no check.json. A move in a file
+    UPSTREAM-PRACTICE.md cites goes to the Scout to re-read the rows that cite it; a change to a
+    product API goes to the Lead to brief a product retest. Nothing is filed, commented, opened or
+    pushed.
+  expected_output: >
+    The delta in a few lines, or one line saying nothing matters.
+  agent: scout
+  track: both
+
+product_intake:
+  description: >
+    Read what users of {target} need that a plugin or app from the account could give them: open and
+    closed upstream issues and discussions, the target's documentation and its gaps, and what the
+    account's own soaks and products ran into. For each need, give its sources, who it serves, the
+    upstream APIs a product would call, the licence of anything it would ship, what exists already,
+    and a rough size marked as an estimate. A defect found on the way goes to identify_and_reproduce.
+  expected_output: >
+    Draft Q-n entries for interview.md, one per need, each with its sources and a proposed answer
+    marked unverified, the pages read kept under evidence/<date>/. No question goes to the owner
+    from here; the Lead runs the interview in draft_requirements. Exit (playbook, Product intake):
+    the owner has chosen what to build, in order, as answers in interview.md.
+  agent: scout
+  track: products
+  context: [engineering_intake]
+
+draft_requirements:
+  description: >
+    Run the interview for the project brief.md describes: put each open Q-n in interview.md to the
+    owner as a survey with concrete options, recommended first, and its proposed answer, and record
+    their words quoted with the date. Once no question is open and the interview is complete, draft
+    requirements.md: REQ-n entries each with a Source, a Priority, a measurable Success and an
+    Acceptance check, and every inference marked `assumed` and listed under Assumptions and open
+    items. Run `developer sdlc lint`.
+  expected_output: >
+    interview.md complete, requirements.md drafted with lint clean, and G1 put to the owner as a
+    survey; on their answer the Lead records `developer sdlc approve requirements` with their words.
+  tier: deep
+  track: both
+  context: [intake, product_intake]
+
+solution_design:
+  description: >
+    From the approved requirements and the Cartographer's context brief, write design/index.md and
+    one design/<component>.md per component, each serving REQ ids: how the components meet, the
+    data contracts, the infrastructure, the order of development, how each requirement is verified
+    and where its tests live. Cite knowledge/, UPSTREAM-PRACTICE.md and context.md; do not restate
+    them. Each review round goes into design/feedback.md as FB-n entries.
+  expected_output: >
+    design/ with every required heading, lint clean, its feedback rounds disposed, and G2 put to
+    the owner as a survey; on their answer the Lead records `developer sdlc approve design`.
+  tier: deep
+  track: both
+  context: [draft_requirements, context_brief]
+
+plan_development:
+  description: >
+    Turn the approved design's order of development into development.md: waves, then TASK-n rows
+    each serving REQ ids with a role, a status, its slug or branch and, when `tracker` is set, its
+    ticket; and one Acceptance row per must requirement. A product slug's plan.md is then the
+    change-level plan for its task.
+  expected_output: >
+    development.md with every must requirement cited by a task and an Acceptance row, lint clean;
+    state.md's Now names the work by TASK id.
+  tier: deep
+  track: both
+  context: [solution_design]
+
+soak_harness:
+  description: >
+    Build or adapt the soak and load harness for the account's products on {target} in the
+    configuration a user deploys: stock upstream with the product installed the way a user installs
+    it. Its setup is a script, committed the day it is built. It checks before a run and in the rows
+    after that the thing it measures is present, holds scaffolding failures, stops what earlier runs
+    left up by reading live state, and refuses to start beside another driver. Run one short trial.
+  expected_output: >
+    The harness committed, and a trial whose recorded duration, build and configuration are named,
+    with the underlying columns read and a tracked evidence directory. What the trial does not
+    prove is written beside what it does.
+  agent: soak_operator
+  track: products
+  context: [baseline, product_intake]
+
+design:
+  description: >
+    Write {target}/products/{slug}/plan.md before any code, for a change to one of the account's
+    products: the invariant, established wherever the code breaks it; a failure-semantics row for
+    every probe, read and destructive act with its outcome on yes, no and unknown, under the lens in
+    knowledge/quality.md; the alternatives, doing less and reusing an upstream primitive or API
+    among them, each copied rule's premise checked; what it does not do; the product's design note;
+    and the verification as commands. The test table names each test's layer, path, the CI legs that
+    collect it and the mechanism it exercises, with an integration test against a running target
+    where the change crosses threads, processes or a deployed configuration, and a tests block in
+    the front matter listing each test with ci, the systems whose legs must collect it. New logic
+    lives in its own module taking its input as an argument where the layout allows; size breaks
+    ties between designs and never sets the bar.
+  expected_output: >
+    plan.md with its sections and front matter, citing context.md, the parity items by number, and
+    the design/<component>.md and REQ ids it serves without restating them. No code yet.
+  agent: engineer
+  track: products
+  context: [product_intake, context_brief, plan_development]
+
+design_review:
+  description: >
+    Review {target}/products/{slug}/plan.md as its opponent, and break it first: find a state where
+    unknown authorizes a destructive act, a lock that admits two holders or can be taken from a live
+    owner, a write readers can see half done, cleanup of something the code does not own, or a wait
+    with no bound. Check the plan against its own rules and against context.md, and each claim about
+    upstream code against the source at the tip. Then look for a smaller change that keeps every
+    invariant, an abstraction that does not earn its place, and a gap the plan does not name.
+  expected_output: >
+    Must-fix items, each with its reason and the source line that shows it, or none; and should-fix
+    items kept apart from them.
+  agent: reviewer
+  track: products
+  context: [design, context_brief]
+
+framing_review:
+  description: >
+    You did not write this plan. Read {target}/products/{slug}/plan.md as the target's maintainers
+    would read a component built on their code, from UPSTREAM-PRACTICE.md and context.md: the
+    premise, then whether the plan uses the right upstream path or API, then whether each test can
+    exercise the mechanism it claims. Check that upstream's primitive or API is among the
+    alternatives with its clauses weighed, that the test table fits the change, and the parity items
+    in knowledge/maintainer-parity.md that a plan can meet. Write framing.md, set designVerdict in
+    the folder's check.json, and append the verdict with a link to framing.md as an FB-n entry in
+    the open round of the project's design/feedback.md.
+  expected_output: >
+    framing.md ending on the line Verdict: sound, better-alternative or too-narrow, each finding
+    with its source; the model family that reviewed. Code starts only on sound or the owner's
+    recorded word.
+  agent: maintainer
+  track: products
+  context: [context_brief, design, design_review]
+
+catalog_lookup:
+  description: >
+    Refresh the catalog for the product lanes of {target}, carrying forward the purposes already
+    written, and write a purpose for each symbol the lanes touch. Then, for each helper, type or
+    module plan.md for {slug} proposes to write, and for each the Engineer asks about, answer
+    whether it already exists in the product, in another of the account's products, or upstream.
+  expected_output: >
+    For each proposed helper: the existing symbol to reuse, as path:line at the named commit, with
+    its purpose and why it fits; or none, with the words and tools the search used. The catalog's
+    path and the commit of each lane it read.
+  agent: cartographer
+  tier: standard
+  track: products
+  context: [design, design_review, framing_review]
+
+build_change:
+  description: >
+    Only once framing.md ends on Verdict: sound, or the owner's word is recorded in the folder: on a
+    branch in a worktree of the product's repository, cut from its main, build the change plan.md
+    describes in {language}, with the recorded author, staged by path. Reuse what the catalog
+    lookup named, and before writing any helper it did not cover, search the catalog with
+    developer catalog find and name the result in the report. Write every test the plan's table
+    names at the path it names, the integration test included, each failing on the base, and write
+    the design note. Run the control against the built artifact at every layer and record which
+    tests it fails. Run the quality gates (developer gates with the {language} profile against the
+    product's main) and fix every finding before handing back.
+  expected_output: >
+    The branch and its head, the gate commands with their results, the control as a command with
+    the tests it fails at each layer, and the gates output.
+  agent: engineer
+  track: products
+  context: [design, design_review, framing_review, catalog_lookup]
+
+break_change:
+  description: >
+    The adversarial lens, one round of it. On a scratch copy at the branch tip for {slug}, rerun the
+    gate and the control from a clean install. Look first for a state where unknown or an
+    unconfirmed absent authorizes a destructive act. Revert the change and rerun the tests at every
+    layer, not only unit, and try to make each new test pass with the change removed and each claim
+    in plan.md fail. Check that each test exercises the mechanism it claims. Apply each review check
+    UPSTREAM-PRACTICE.md records for the target. Write every must-fix as a command that reproduces it.
+  expected_output: >
+    Must-fix items, each with a reproducing command and its output, then should-fix items; or a
+    statement of what was run and found nothing, with the commands; and each review check applied,
+    with its answer.
+  agent: reviewer
+  track: products
+  context: [build_change]
+
+quality_lens:
+  description: >
+    The quality lens on {slug}. Apply the failure-semantics lens in knowledge/quality.md. Look for
+    repeated logic that one function should hold, a class or module with more than one reason to
+    change, an interface wider than its callers, and an abstraction with one caller that adds
+    nothing. Test for bloat by stripping each helper, each branch and each test in turn and rerunning
+    the suite: whatever no failing test defends is a must-fix to delete, except a test layer, note or
+    safeguard the framing review requires, which gets the test that defends it. Rerun the quality
+    gates yourself.
+  expected_output: >
+    For each strip, what was removed and which test failed, or that none did; the gates output; the
+    must-fix deletions and restructurings, each with a reproducing command.
+  agent: reviewer
+  track: products
+  context: [build_change]
+
+operator_experience_lens:
+  description: >
+    The operator-experience lens on {slug}, after the quality lens. From the pack the branch would
+    publish, installed into a clean directory on stock {target} with a scratch HOME, apply each
+    check in knowledge/operator-experience.md: the configuration surface, the first run from the
+    README's install steps, error messages, status output, logs, upgrade and removal, and docs
+    parity against the README the branch carries. A container run goes to the Soak operator. Write
+    every failed check as a must-fix with the command that reproduces it.
+  expected_output: >
+    Per check, the command or read that verified it and its result, pass or fail; the must-fix
+    items, each with a reproducing command and its output; should-fix items from reads with no
+    command behind them kept apart.
+  agent: reviewer
+  track: products
+  context: [build_change, quality_lens]
+
+reproduce_must_fix:
+  description: >
+    You did not write these findings. From the must-fix items for {slug}, reproduce each from its
+    command alone on your own scratch copy. Do not read the reasoning before running the command.
+    A reproduced item goes back to the Engineer, and the Lead opens the next round from break_change
+    with fresh Reviewers; the loop ends on a round that reproduces nothing, and a fifth round
+    without one goes to the owner.
+  expected_output: >
+    Each must-fix marked reproduced, with output, or not reproduced, with output; the round number,
+    which goes into reviewRounds in the folder's check.json. Only reproduced items go back.
+  agent: reviewer
+  track: products
+  context: [break_change, quality_lens, operator_experience_lens]
+
+consolidation_sweep:
+  description: >
+    After the Lead has integrated {slug}, rebuild the catalog and read every cluster that touches
+    the change, across the account's products. Tag each: exact duplicate, same behaviour with a
+    different contract, same concept with options, or forced copy. For each cluster, propose one
+    canonical home, the callers to move, and the test that proves the copies equivalent before they
+    merge; a forced copy gets a conformance test that fails when the copies disagree, never a merge.
+  expected_output: >
+    Per cluster: its members with path:line, the evidence, the tag, the canonical home, the callers
+    to move and the equivalence or conformance test; or a statement that no cluster touches the
+    change, with the catalog's commit for each lane.
+  agent: cartographer
+  tier: deep
+  track: products
+  context: [build_change, reproduce_must_fix]
+
+apply_consolidation:
+  description: >
+    Apply the consolidation the Cartographer proposed for {slug}, in the slug's worktree: write the
+    equivalence or conformance test first and see it pass against the copies, then move the callers
+    to the canonical home and delete the copies. Rerun the tests, the control and the gates.
+  expected_output: >
+    Per cluster, the test and its result before and after the move, the callers moved and the copies
+    deleted, and the reruns with results; or the clusters left with the reason.
+  agent: engineer
+  track: products
+  context: [consolidation_sweep]
+
+verify_consolidation:
+  description: >
+    On a scratch copy at the tip of {slug}, check each consolidation: the equivalence or conformance
+    test fails when one copy is changed, every caller the proposal named now reaches the canonical
+    home, nothing else calls a deleted copy, and the gates and the tests still pass.
+  expected_output: >
+    Per cluster, verified or a must-fix with a reproducing command.
+  agent: reviewer
+  track: products
+  context: [apply_consolidation]
+
+platform_legs:
+  description: >
+    Run every CI leg the product's own workflows run, and every target version it supports, for
+    {slug}: each Linux leg in Docker, one container workload at a time, on the branch tip and on the
+    product's main. A leg that needs another operating system goes to the Lead to decide how it
+    runs; until it does, it is recorded as placed on that leg and not run there. Read the counts from
+    the runner's own output.
+  expected_output: >
+    Per leg: ran, with the command, the image sha and counts on both sides; skipped, with the
+    condition that skipped it; or not run, with the reason. A tracked evidence directory.
+  agent: soak_operator
+  track: products
+  context: [build_change, verify_consolidation]
+
+release_gates:
+  description: >
+    Before {slug} is released, on a scratch copy at the branch tip against the product's main, run
+    the release gates the Reviewer owns: uv run developer gates fails-on-base, that each new test fails
+    on the base, and uv run developer gates test-layers, that the test layers the plan names are present,
+    with the options their README section gives; then the quality gates. Run uv run developer second-opinion for a review on a second model provider; it runs only when
+    its key file exists under ~/.config/developercrew/, and otherwise reports that it did not
+    run, which the folder records.
+  expected_output: >
+    Each gate's command and exit code, the findings, the second opinion's result or the line saying
+    it did not run, and the provider that reviewed.
+  agent: reviewer
+  track: products
+  context: [build_change, reproduce_must_fix, verify_consolidation, platform_legs]
+
+parity_review:
+  description: >
+    You wrote neither the plan nor the branch. On a detached worktree at the tip of {slug}, check
+    the branch against each item of knowledge/maintainer-parity.md as it applies to a product,
+    apply every review check UPSTREAM-PRACTICE.md records over the diff and answer each finding, and
+    read the release gates' output. Write what a maintainer's own component on the target would
+    most likely carry that the branch does not, each item added through the Engineer or named in
+    what the change does not do. Write {target}/products/{slug}/parity.md and set parityPatchId in
+    the folder's check.json to the first field of the branch diff's git patch-id --stable.
+  expected_output: >
+    parity.md, one row per item, each met, added or not applicable with its source; the review
+    checks with answers; the patch id; the model family that reviewed.
+  agent: maintainer
+  track: products
+  context: [framing_review, release_gates, platform_legs]
+
+soak_change:
+  description: >
+    Soak the product with {slug} under the harness, from the npm pack tarball that would publish,
+    its sha256 recorded and the installed copy read back against those bytes, on stock upstream in
+    the configuration a user deploys, for the length the target's guide sets. Read the underlying
+    columns, not the verdict.
+  expected_output: >
+    The run id, the pack's sha256, the recorded duration, each fault action with its check, and what
+    the run does not prove, with a tracked evidence directory.
+  agent: soak_operator
+  track: products
+  context: [soak_harness, parity_review]
+
+write_product_docs:
+  description: >
+    For the release carrying {slug}, write or update the product's README, its package.json
+    description, keywords, homepage and repository fields, its documentation pages and its release
+    notes: what it does, how it is installed and configured, which versions of {target} it ran
+    against, and what it does not do. Every claim names the soak or test run behind it, as a
+    tracked evidence path or a CI run; cut any claim with no run behind it. Then have the Editor read
+    each cold.
+  expected_output: >
+    The drafts in the product's worktree, a table of each claim with its source, and the Editor's
+    findings answered.
+  agent: advocate
+  track: products
+  context: [soak_change, parity_review]
+
+docs_parity:
+  description: >
+    On a scratch copy of the product's worktree holding the Advocate's drafts for the release
+    carrying {slug}, apply the docs parity check in knowledge/operator-experience.md: list each
+    claim in the README, docs pages and release notes beside the run or file that shows it, and run
+    each command claim as written from the pack that would publish. A claim that fails is a must-fix
+    with the command that reproduces it, and goes back to write_product_docs.
+  expected_output: >
+    Per claim, its source and the result of the command or read that checked it; the must-fix items
+    with reproducing commands, or a statement that every claim matched a run.
+  agent: reviewer
+  track: products
+  context: [write_product_docs]
+
+release_package:
+  description: >
+    Release one of the account's packages once release_gates, parity_review and soak_change have
+    passed: set the version, pack it, record the tarball's sha256 and check it equals the soaked
+    pack's, read what npm pack lists, and read the last CI run's log for secrets and home paths.
+  expected_output: >
+    The version, the sha256 against the soak's, the pack listing and the CI log check.
+    Nothing is pushed or published.
+  agent: release_manager
+  track: products
+  context: [release_gates, parity_review, soak_change, write_product_docs, docs_parity]
+
+prepare_outbound_act:
+  description: >
+    Prepare the release of {slug} for the Lead. Stop and report if the folder's framing verdict does
+    not clear, its parity is stale or none, or a release gate did not exit 0. Re-read the acting
+    account and check it against state/workspace.yaml's record. Assemble the exact command the Lead will
+    run, the tag push that makes CI publish, and say what the act makes public.
+  expected_output: >
+    The command, the acting account read in this sitting, and the folder's design, parity and gate
+    state. Nothing is pushed or published.
+  agent: release_manager
+  track: products
+  context: [release_package, parity_review]
+
+publish_release:
+  description: >
+    Only once the owner has asked for this release by name: confirm the preparation is from this
+    sitting, re-read the acting account, and run the prepared command. Read back the
+    published version with npm view and record it in the target's guide.
+  expected_output: >
+    The version, the dist-tags as npm view prints them, the run that published, or a statement that
+    the owner has not asked. Exit (playbook, Publish): npm view shows the version.
+  track: products
+  context: [prepare_outbound_act]
+
+draft_announcement:
+  description: >
+    Draft the announcement of the release carrying {slug} for each place the owner names: what
+    changed, for whom, how to install it, and the runs behind each claim. Never post: an
+    announcement is an outbound act the owner asks for by name, and the Lead performs it. Have the
+    Editor read each draft cold.
+  expected_output: >
+    Each draft with its sources and the Editor's findings answered, and where it would be posted.
+    Exit (playbook, Market): the owner has the drafts.
+  agent: advocate
+  track: products
+  context: [publish_release]
+
+check_ci_failure:
+  description: >
+    A CI job failed on one of the account's product branches or releases. Run the failing job's
+    command on the branch and on the product's main at the same base, on a scratch copy. Guess no
+    cause.
+  expected_output: >
+    Both results with commands: red on both is pre-existing, red only on the branch goes back to
+    the Engineer.
+  agent: reviewer
+  track: products
+  context: [build_change]
+
+benchmark_product:
+  description: >
+    Replay a past defect or feature against one of the account's products, as knowledge/benchmark.md
+    lays out: start the crew from the folder's recorded start on a scratch copy at the commit before
+    the original change, run it to the release gates, and score its output against the gates and
+    the parity items the original change met or missed. Internal only.
+  expected_output: >
+    One benchmark row: the case, the commit replayed from, each gate's exit, each parity item met or
+    missed beside the original's, and the run's cost in time.
+  agent: reviewer
+  track: products
+
+dependency_upkeep:
+  description: >
+    Weekly, for each of the account's own packages: run the dependency gate (developer gates deps with
+    the package's profile), and for each outdated or vulnerable dependency make the update on a
+    branch in that repository, through the same gates and tests as any other
+    change. Nothing is published or pushed from this task.
+  expected_output: >
+    Per package: what was outdated or vulnerable, the commits made with their gate results, and
+    what was left with the reason.
+  agent: release_manager
+  track: products
+
+verify_design:
+  description: >
+    Refute the design for {slug} through the one lens the brief names; the Lead runs several
+    Reviewers at once, each with a different lens (correctness under failure, security, operator
+    experience, simplicity, parity with the reference), and none sees another's verdict. Read the
+    design and the source it changes, and find the state, input or sequence that breaks it. Each
+    claim cites a file and line at a named commit, and each must-fix gives the command or test that
+    shows it.
+  expected_output: >
+    A verdict in the schema of knowledge/procedure-subagents.md, Verify, debate and judge: the
+    verdict, each must-fix with its file:line and command, each should-fix, and what the design can
+    delete.
+  agent: reviewer
+  track: products
+  context: [design]
+
+debate:
+  description: >
+    Two verdicts on {slug} disagree. Argue the case the brief assigns, for or against, from source
+    only: state the case, then rebut the other side's case point by point, each point citing a file
+    and line or a command and its output. Concede any point the source does not support.
+  expected_output: >
+    The case with its citations, a rebuttal of each opposing point, and each point conceded.
+  agent: reviewer
+  track: products
+  context: [verify_design]
+
+judge:
+  description: >
+    Rule on the debate over {slug}. Check each claim of both cases in source at the named commit,
+    and run each command given, before weighing them; a claim that does not check out is struck, not
+    weighed. Rule for the side whose remaining claims carry, and say what would change the ruling.
+  expected_output: >
+    Each claim checked, struck or upheld with the file:line or output that decided it, the ruling,
+    and the evidence that would reverse it.
+  agent: maintainer
+  track: products
+  context: [debate]
+
+customer_intake:
+  description: >
+    For the engagement {slug} on {target}, a self-hosted runtime the owner's company ships, open
+    {target}/deployments/{slug}/ in the workspace and write intake.md as
+    knowledge/customer-engagement.md, Intake, lays it out: hardware, operating system and kernel,
+    network, domains and certificates, compliance, and who signs off, each answer quoted from the
+    customer's words or a document with its date, or marked unknown. Draft the questions for every
+    unknown and the first access request for the owner to send. Touch no customer host.
+  expected_output: >
+    intake.md with every answer sourced or marked unknown, the drafted questions and access request,
+    and check.json naming the hosts with no authorization yet. Nothing is sent.
+  agent: customer_engineer
+  track: deployments
+  context: [intake]
+
+deployment_threat_model:
+  description: >
+    Write {target}/deployments/{slug}/threat-model.md as knowledge/security-review.md, Threat model,
+    lays it out, from intake.md and the target's own security documents and source: what is
+    protected, who reaches each surface from where, what an attacker gains at each, and the assumption
+    under each entry with what shows it holds or that it is assumed.
+  expected_output: >
+    threat-model.md, each entry citing a source file at the commit read or intake.md, and the list of
+    assumptions the rehearsal must test.
+  agent: security_reviewer
+  track: deployments
+  context: [customer_intake]
+
+runbook_draft:
+  description: >
+    Write {target}/deployments/{slug}/runbook.md from the target's code and documents alone, read at
+    a named commit: provisioning, the install artifact and its checksum, the service unit, the root
+    directory, TLS and DNS, node certificates and mutual TLS, cluster join, secrets, telemetry, app
+    deploy, rolling upgrade with its order and health gates, rollback, backup and restore, and
+    monitoring. Cite each step by file and symbol or heading, mark each shipped, designed or missing,
+    and name each secret by its name only. Fit it to intake.md and threat-model.md.
+  expected_output: >
+    runbook.md with every step cited and marked, the steps a rehearsal must prove listed, and what
+    the target does not provide for a self-hosted install named as a gap.
+  agent: deployment_engineer
+  track: deployments
+  context: [customer_intake, deployment_threat_model]
+
+staging_rehearsal:
+  description: >
+    Only on staging hosts the owner provisioned and named for {slug}, with their authorization for
+    those hosts in this sitting: run runbook.md end to end as written, including a rolling upgrade, a
+    rollback, a backup and a restore proved by reading data back, and the threat model's assumptions.
+    Record each step's command and output in rehearsal-<date>/, read for secrets before it is
+    tracked. A step that needed a change changes the runbook first. Without the hosts or the
+    authorization, stop and report what is missing.
+  expected_output: >
+    The rehearsal record with each step passed, changed or failed, the runbook edits it forced, the
+    binary hash and commit that ran, and what the rehearsal did not prove; or the line saying the
+    hosts or the authorization are missing.
+  agent: deployment_engineer
+  track: deployments
+  context: [runbook_draft]
+
+security_review:
+  description: >
+    Review the rehearsed runbook for {slug} against threat-model.md and knowledge/security-review.md,
+    What the review checks: TLS read from a handshake in the rehearsal record, mutual TLS and the
+    private authority, secrets, authentication in production mode, isolation against the kernel the
+    rehearsal ran on, and data handling. Write security-review.md ending on Verdict: clear or
+    Verdict: blocked.
+  expected_output: >
+    security-review.md, each must-fix with the command or source line that shows it, each reproduced
+    by a second reviewer or marked not reproduced, and the verdict.
+  agent: security_reviewer
+  track: deployments
+  context: [deployment_threat_model, runbook_draft, staging_rehearsal]
+
+change_plan:
+  description: >
+    Only once security-review.md ends on Verdict: clear, or the owner's acceptance of each open item
+    is recorded in their words: write change-<n>.md for the change on the customer's hosts for {slug}:
+    the window, each step from the rehearsed runbook with its expected output, the go or rollback
+    check after each step, the rollback, the hosts by name, and who is on hand. Have the Customer
+    engineer draft the change notice and the sign-off request from it.
+  expected_output: >
+    change-<n>.md citing the rehearsal for every step, and the drafted notice and sign-off request.
+    Nothing is sent and no host is touched.
+  agent: deployment_engineer
+  track: deployments
+  context: [staging_rehearsal, security_review]
+
+customer_signoff:
+  description: >
+    The owner's step. Put change-<n>.md for {slug} to the owner as a survey; on their word, they send
+    the drafted sign-off request. Record the customer's written sign-off for this change and this
+    window and the owner's authorization for each named host in check.json, with dates. A standing
+    approval covers nothing.
+  expected_output: >
+    Both sign-offs recorded with their dates and the hosts authorized, or a statement that one is
+    missing, which stops the track here.
+  track: deployments
+  context: [change_plan]
+
+deploy_change:
+  description: >
+    Only inside the signed-off window, on the hosts check.json authorizes for {slug}, and with the
+    owner's authorization confirmed in this sitting: run change-<n>.md step by step, check each
+    step's expected output before the next, and stop at the next step boundary on anything
+    unexpected, rolling back as the plan says when its check fails. Read secrets by name at the
+    point of use. Record each command and its output.
+  expected_output: >
+    The change record with each step and its output, the binary hash and commit now running on each
+    host, and whether the change completed, stopped or rolled back.
+  agent: deployment_engineer
+  track: deployments
+  context: [customer_signoff]
+
+post_deploy_verify:
+  description: >
+    You did not run this change. On the hosts the change for {slug} touched, under the same
+    authorization, check what change-<n>.md says should hold: the served certificate from a
+    handshake, replication health on every node rather than the plain health check, each node's
+    binary by hash, the apps serving their content, telemetry reaching its destination, and a backup
+    taken since the change. Change nothing.
+  expected_output: >
+    Each check with its command and output, verified or failed; a failure goes to the Lead for the
+    owner.
+  agent: deployment_engineer
+  track: deployments
+  context: [deploy_change]
+
+handover:
+  description: >
+    Write {target}/deployments/{slug}/handover.md for the customer's operators as
+    knowledge/customer-engagement.md, Handover, lays it out, each procedure naming the rehearsal or
+    the change where it ran, and have the Editor read it cold. The owner sends it.
+  expected_output: >
+    handover.md with its sources, the Editor's findings answered, and nothing sent.
+  agent: customer_engineer
+  track: deployments
+  context: [post_deploy_verify]
+
+clean_after_gate:
+  description: >
+    A lane's verify or merge gate has returned, pass or fail, and this brief confirms the gate's
+    evidence is copied into the lane's evidence directory; without that confirmation, delete nothing
+    and say so. Delete that lane's build output, the build directory its language profile or the
+    target's lane tool names, as knowledge/janitor.md, After a gate, lays out: keep-list paths
+    (target/nextest, target/criterion, target/llvm-cov, and any gate output the language profile
+    names) are moved to the evidence directory or left in place, never deleted; the process and
+    never-touch checks run immediately before the delete; the tree is renamed on the same volume and
+    the renamed path deleted; and the lane's source, .git and evidence directory stay. Read free
+    space before and after with the target's disk command where it has one. The Lead starts no
+    build in the lane until this task reports.
+  expected_output: >
+    Free space before and after, the path deleted with its size, each keep-list path moved or kept,
+    or the check that refused the delete.
+  agent: janitor
+  track: both
+
+reclaim_under_floor:
+  description: >
+    Free space reads under the floor. Reclaim in knowledge/janitor.md's order, cheapest first, and
+    stop once free space is back above the floor: stale tool temp dirs, finished lanes' build output
+    and node_modules, merged clean worktrees without --force, queued lanes' build output, then the
+    oldest entries of the shared compiler cache while no build runs. Every check runs immediately
+    before the delete it guards; nothing is killed and no server is stopped.
+  expected_output: >
+    Free space before and after; each path deleted with its size and why it qualified; each path
+    skipped with its reason; and each queued lane whose build output went, so its next build is
+    known to be cold.
+  agent: janitor
+  track: both
+
+sweep_box:
+  description: >
+    The general sweep of the box, as knowledge/janitor.md lays it out, whether or not free space is
+    under the floor: build output and node_modules of finished lanes, merged clean worktrees removed
+    without --force, and stale tool temp dirs such as a browser's old code_sign_clone dirs under
+    $TMPDIR/../X. Queued lanes and the compiler cache are left alone unless free space is under the
+    floor. Hold while a peer is measuring.
+  expected_output: >
+    Free space before and after, each path deleted with its size, and each skipped with its reason.
+  agent: janitor
+  track: both
+
+run_target_gate:
+  description: >
+    Run the gate the target's harness names on the heads the Lead lists, alone on the box: confirm
+    no build or other gate is running and free space is above the gate's floor before starting.
+    Compare each check with the known reds and flakes the record lists. Write the full log into the
+    evidence directory the brief names.
+  expected_output: >
+    Each head with its commit; each check as pass, known red, known flake or new red; the log path;
+    and free space before and after.
+  agent: tester
+  track: both
+
+replay_red:
+  description: >
+    Replay a red check from a gate run on the same head and on its base, at the count the brief
+    names, alone on the box. Class it: a defect when it fails on the head every run and passes on
+    base, a flake when either commit shows both outcomes, a leak when its resource count grows
+    across runs. Save each run's log in the evidence directory.
+  expected_output: >
+    The check, both commits, the pass and fail count on each, the class with the runs that decided
+    it, and the log paths.
+  agent: tester
+  track: both
+  context: [run_target_gate]
+
+qa_after_roll:
+  description: >
+    A deployment was rolled to a new build. Read each node's served build and compare it with the
+    commit the roll named, then run the acceptance checks the target's harness names against it.
+    Restart nothing and signal no process; a node that fails is reported as it stands.
+  expected_output: >
+    Each node with the build it serves and the commit expected, each acceptance check with its
+    result and command, and anything that failed with its log.
+  agent: tester
+  track: both
+
+quiet_bench:
+  description: >
+    Benchmark the heads the brief names on a quiet box: no build, gate or other benchmark running,
+    checked immediately before each run. Interleave base and head runs at the count knowledge/
+    benchmark.md names, and report bands, not single numbers.
+  expected_output: >
+    Each benchmark with base and head bands, the run count, the box's load before each run, and the
+    commands.
+  agent: tester
+  track: both
+
+file_ticket:
+  description: >
+    File the ticket the Lead names on the target's board. Search the board for a duplicate first by
+    the title's key terms and the code paths it names; if one exists, report it and file nothing.
+    Otherwise file under the parent and labels the brief gives, with the record's own wording and
+    evidence paths, never a paraphrase that changes a claim. When development.md sets `tracker`,
+    mirror its TASK rows and write each ticket id back into the row.
+  expected_output: >
+    The duplicate search's terms and results, and the filed ticket's id and link, or the duplicate's.
+  agent: clerk
+  track: both
+
+update_ticket_or_pr:
+  description: >
+    Make the board or pull request write the Lead names: a ticket's status in the board's order, a
+    comment carrying a proof's evidence path, or a pull request's title and body. Re-read the acting
+    account first, and make no write unless the owner named it or a standing rule in the record
+    covers it; cite which. When development.md sets `tracker`, mirror its rows' statuses, from the
+    file unless its front matter makes the board the authority.
+  expected_output: >
+    Each write made, with the ticket or pull request and its new state, and each refused with the
+    reason.
+  agent: clerk
+  track: both
+

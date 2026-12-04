@@ -1,0 +1,43 @@
+# The working directory's settings for the developer crew. The Lead asks the owner for anything left
+# as ask and records the answer here, with the date, and in state/decisions.md.
+
+# The account the crew acts as here: what the working directory's own gh login or token and git
+# config act as, read at the start of a run and confirmed once by the owner. Every outward act
+# re-reads it and stops on a difference; the crew never switches it.
+account:
+  github:
+  git_author:
+  decided:
+
+# How this folder is versioned, and what the crew does with its own changes to agents/.
+# kind is found at bootstrap: git, drive (a cloud-synced folder, kept by the sync alone) or none.
+vcs:
+  kind: {{vcs}}
+  commit: ask
+  push: ask
+  # The ref a lane branches from and diffs against, written <base> in the crew's commands; left
+  # empty, upstream's default branch.
+  base:
+  decided:
+
+# Where a repository named by org/repo is cloned, as <clone_root>/<org>/<repo>. Left empty,
+# $DEVELOPERCREW_CLONE_ROOT, else ~/src.
+clone_root:
+
+# What the crew's roles may do here, when it differs from tools.yaml; the guard hooks read it on every
+# call. grant and revoke map a role (engineer covers each engineer-<language>; "*" is every role) to
+# capability names; never adds rules no agent runs here, and subagents.never rules only a subagent meets;
+# gate.command is the run that clears a gated
+# role's edits (default `developer gates`), and a role that ends its report with gate.hold stops
+# without one, for a workspace that runs its gate later. allow lifts guarded acts (tools.yaml, never.guarded)
+# for the Lead alone, one entry per answer of the owner's, with their words and the date; the Lead asks at
+# project start, and an entry with acts: [] records that they allowed none. Uncomment and set what applies.
+# roles:
+#   allow:
+#     - {acts: [repo-create], words: "", date: }
+#   grant: {engineer: [lane-push]}
+#   revoke: {"*": [remote-host]}
+#   never: ["Bash(ssh *)"]
+#   subagents: {never: ["Bash(git push * main*)"]}
+#   gate: {command: "audit verify merge", hold: "HELD FOR GO"}
+#   decided:

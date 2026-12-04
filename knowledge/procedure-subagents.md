@@ -1,0 +1,116 @@
+---
+summary: "How the Lead briefs the crew, reads each report as a claim, keeps a wake armed while work runs, and keeps integration and outbound acts."
+load_when: "briefing a subagent, reading a report before integrating it, or arming or answering a wake"
+---
+# The Lead and the crew
+
+The owner set this after a session in which the main thread ran the gates itself and could not be
+reached. The Lead is the main session. Every unit of work goes to a crew member, and the Lead stays
+available, verifies what comes back, evaluates the branch before integrating, keeps integration and
+every outbound act, and runs no long command in its foreground. On 2026-11-18 a Lead ran a live
+diagnosis itself and merged in the main checkout, so the two standing rules in `crew.yaml`
+(`roles.lead.standing_rules`) open `lead.md` and `developer memory state` prints them at every
+session start and after every `/compact`.
+
+- One unit of work is one slug in one worktree. The brief carries the paths, the slug, the language
+  and what not to touch, never a secret and never pasted guide text. The crew member changes code in
+  a worktree under `<repo>/.claude/worktrees/` (`procedure-worktrees.md`) and the folder in the
+  workspace, which the Lead merges after its checks; it writes nothing into the main checkout. A
+  worktree the crew member makes itself sits at `.claude/worktrees/<slug>` on a branch named for the
+  slug. One the harness makes for isolation has its own folder and branch names, and the Lead records
+  that path and branch as the lane's. The
+  Lead's own reruns run in that worktree too, and the main checkout takes only its fast-forward merge.
+- The report is a claim. The Lead reruns the gate, runs the control, reruns the quality gates and
+  reads the diff before integrating, and a report says what was executed and what was read.
+- A must-fix from the Reviewer binds only once a separate skeptic, a fresh Reviewer who did not write
+  it, has reproduced it from the command it gives. One that does not reproduce is recorded as not
+  reproduced, not argued. Review after code runs in rounds until one reproduces nothing, and the
+  fifth round without a clean one goes to the owner (`maintainer-parity.md`).
+- The maintainer proxy is a fresh instance for each review, and wrote neither the plan nor the
+  branch it reviews.
+- A decision that is the owner's goes to them as a survey, as soon as it blocks. Stopping another
+  lane's run is left to a person, and long runs stay off the ports other workloads bind by default.
+- A guide loaded into a session can be older than the file on disk: one was changed under a running
+  session, and a crew member was handed the text from before the change. The Lead re-reads a guide
+  before a brief, and a brief for a commit bound for a public repository has the crew member read the
+  guide from disk.
+
+## Waits and wake-ups
+
+A Lead once ended its turn while a soak agent's work ran on, and nothing woke it for hours.
+These are crewkit's rules for the Lead (`crewkit.agents.LEAD_WAKE`), which `lead.md` and
+`developer memory state` carry:
+
+- Never end a turn with background work in flight and no wake armed. In flight means an Agent, Task, Bash or
+  Workflow launched with run_in_background, or an agent resumed by SendMessage, with no final task-notification
+  or TaskStop yet; a notification saying the agent is waiting on its own background work is not final. The
+  wake is one recurring CronCreate, cron `4,19,34,49 * * * *` (every 15 minutes), whose prompt is
+  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.wake Stop
+  hook blocks the end of a turn once when the wake is missing, and names the exact CronCreate to arm.
+- At each wake, act on every row `<crew> wake check` flags and report each to the owner. An agent silent for
+  30 minutes (no write to its transcript) gets a SendMessage asking for status. A background shell past
+  its `timeout` deadline gets a TaskStop, and its output file is read. `wake check` exits 1 while any row is
+  flagged. This replaces every rule to ask for status after some minutes without a report.
+
+Triage for each row `developer wake check --session <id>` flags:
+
+- `silent`: SendMessage the agent asking for its status in ten lines, then report its answer, or its
+  silence, to the owner.
+- `overdue`: TaskStop the shell, read the output file its launch named, and report what it held.
+
+`wake check` exits 0 with nothing flagged. A Monitor is neither in flight nor a wake, so the Stop hook
+asks for the cron even while a Monitor runs.
+
+## Running side by side
+
+- One slug, one worktree, one Engineer at a time in it.
+- Before an Engineer writes a new helper, the catalog answers whether it exists here, in another
+  lane or upstream (`catalog.md`), and the report names the answer.
+- A polyglot slug gets one Engineer per language, working in turn in the slug's one worktree, under
+  one Reviewer who reviews the change whole.
+- Reviewers work on scratch copies: a detached worktree at the branch tip in the Reviewer's own lane,
+  removed afterwards. A Reviewer never edits the Engineer's worktree.
+- The Soak operator owns Docker and runs it serially. No other role starts a container; a
+  reproduction that needs one goes to the Soak operator through the Lead.
+- Every lane has its own scratch directory, named for the lane. Two lanes once wrote the same bare
+  filename in a shared location, and one overwrote the other.
+- Before a round of builds or suites, check for a peer mid-measurement and hold while one is.
+
+## Verify, debate and judge
+
+A design, or a change past its first round, is verified by refuters, not by one reviewer. The Lead
+runs several Reviewers at once on it (`verify_design`), each with one lens its brief names, such as
+correctness under failure, security, operator experience, simplicity or parity with the reference,
+and none sees another's verdict. Each returns this schema:
+
+    verdict: pass | fail
+    must_fix:   # binds once a fresh Reviewer reproduces it
+      - claim, file:line at <commit>, the command or test that shows it
+    should_fix:
+      - claim, file:line
+    simplify:   # what the design can delete, merge or not add
+      - what, file:line
+
+Where two verdicts disagree, two Reviewers argue it (`debate`): each states the case it was
+assigned from source, then rebuts the other's point by point and concedes what the source does not
+support. A Maintainer who wrote neither case rules (`judge`): it checks every claim in source and
+runs every command before weighing, strikes a claim that does not check out, and says what evidence
+would reverse the ruling. The ruling goes to the owner when it decides one of their questions.
+
+## Language profiles
+
+Intake selects a language profile from the target's manifests, and the target's guide records it.
+The Engineer works as that language's Engineer, from the profile's commands and limits, and the
+Scout uses the same profile for the baseline. A profile is `knowledge/languages/<language>.md` in the
+crew repository.
+
+## Model tiers
+
+Each role has a tier, deep, standard or fast, and a task may override it; the crew repository's
+`src/developercrew/config/models.yaml` maps a tier to a model for each runtime. The Cartographer is standard for
+indexing and tagging and deep for consolidation proposals. The Engineer is deep for protocol,
+concurrency and design work on a product. The maintainer proxy is
+deep throughout; a review it runs on the author's model family says so in the folder. Under Claude Code or
+CrewAI the Correspondent polls on the fast tier and drafts on the deep one; its claude.ai routine
+takes one model for the whole run and uses the deep tier. Under Claude Code the Lead passes the
+task's tier as the Agent tool's model when it differs from the role's.
