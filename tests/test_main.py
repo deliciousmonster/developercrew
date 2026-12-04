@@ -1,4 +1,6 @@
 # run_crew's target argument resolves as /developer's does; dry runs clone and pull nothing.
+import contextlib
+import io
 import os
 import re
 import tempfile
@@ -6,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from click.testing import CliRunner
+from crewkit import app
 
-from developercrew.main import AREAS, DISPATCH, INSTALLER, ROOT, main, resolve
+from developercrew.main import AREAS, COMMANDS, DISPATCH, INSTALLER, ROOT, main, resolve
 
 
 class Target(unittest.TestCase):
@@ -69,9 +71,11 @@ class Update(unittest.TestCase):
         self.assertIn("update", INSTALLER)
         with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"HOME": home}), \
                 mock.patch("crewkit.update.check", return_value=["update: something is behind", "pull"]) as check:
-            result = CliRunner().invoke(main, ["update", "--force"])
-        self.assertEqual(result.exit_code, 0, result.output)
-        self.assertEqual(result.output, "update: something is behind\npull\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as e:
+                main(["update", "--force"])
+        self.assertEqual(e.exception.code, 0, out.getvalue())
+        self.assertEqual(out.getvalue(), "update: something is behind\npull\n")
         (root, name, kept, force), _ = check.call_args
         self.assertEqual((root, name, force), (ROOT, "developercrew", True))
         self.assertEqual(kept, Path(home) / ".config/developercrew/update-check.json")
@@ -95,7 +99,7 @@ class Sdlc(unittest.TestCase):
         import sys
 
         self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake"})
-        self.assertIn("sdlc", main.list_commands(None))
+        self.assertIn("sdlc", app.table(COMMANDS))
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:
             run = lambda *a: subprocess.run([developer, "sdlc", "--ws", tmp, *a], capture_output=True, text=True)  # noqa: E731
@@ -127,7 +131,7 @@ class Wake(unittest.TestCase):
                               env={**os.environ, "HOME": str(home)})
 
     def test_developer_wake_check_exits_0_with_nothing_in_flight_and_1_on_a_silent_agent(self):
-        self.assertIn("wake", main.list_commands(None))
+        self.assertIn("wake", app.table(COMMANDS))
         done = self.check("shell-done.jsonl")
         self.assertEqual((done.returncode, done.stdout), (0, "nothing in flight\n"), done.stderr)
         silent = self.check("agent-open.jsonl")

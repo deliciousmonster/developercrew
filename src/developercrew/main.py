@@ -1,16 +1,13 @@
 # Entry points as CrewAI lays them out: run_crew|dry_run <target> <slug> <language> "<request>" <task> ...,
 # and `developer <area>`, which imports only the named area and never CrewAI (see the README's Runtimes).
-import importlib
 import os
 import sys
 from pathlib import Path
 
-import click
+from crewkit import app
 
 ROOT = Path(__file__).resolve().parents[2]
-INSTALLER = {"install": "Link the skill and add the SessionStart hook (crewkit).",
-             "uninstall": "Remove what install added.", "doctor": "Check the prerequisites.",
-             "update": "Report a clone or crewkit pin that is behind, once a day, and change nothing."}
+INSTALLER = app.INSTALLER
 
 AREAS = {
     "workspace": "developercrew.tools.workspace",
@@ -21,8 +18,9 @@ AREAS = {
     "second-opinion": "developercrew.tools.second_opinion",
     "usage": "developercrew.tools.usage",
 }
+COMMANDS = {name: f"{module}:cli" for name, module in AREAS.items()}
 # crewkit's own commands, run through its dispatch table with their own argparse: `developer sdlc status`.
-DISPATCH = {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake"}
+DISPATCH = app.CREWKIT
 
 
 def resolve(args: list[str], dry: bool) -> list[str]:
@@ -62,45 +60,9 @@ def entry(dry: bool) -> None:
     kickoff(config(), argv=resolve(args, dry), registry=TOOLS, dry=dry)
 
 
-class Areas(click.Group):
-    def list_commands(self, ctx):
-        return sorted([*AREAS, *INSTALLER, *DISPATCH])
-
-    def get_command(self, ctx, name):
-        if name in INSTALLER:
-            return installer(name)
-        if name in DISPATCH:
-            return dispatched(name)
-        return importlib.import_module(AREAS[name]).cli if name in AREAS else None
-
-
-def installer(name: str) -> click.Command:
-    """crewkit's installer for this clone; its own argparse reads the arguments."""
-    def run(args):
-        from crewkit import install
-
-        sys.exit(install.main([name, *args], root=ROOT))
-
-    return click.Command(name, callback=run, help=INSTALLER[name], add_help_option=False,
-                         context_settings={"ignore_unknown_options": True},
-                         params=[click.Argument(["args"], nargs=-1, type=click.UNPROCESSED)])
-
-
-def dispatched(name: str) -> click.Command:
-    """A crewkit command from DISPATCH, by crewkit.commands.dispatch."""
-    def run(args):
-        from crewkit.commands import dispatch
-
-        sys.exit(dispatch(DISPATCH, [name, *args], prog="developer"))
-
-    return click.Command(name, callback=run, help=f"crewkit's `{name}`; `developer {name} --help` lists its commands.",
-                         add_help_option=False, context_settings={"ignore_unknown_options": True},
-                         params=[click.Argument(["args"], nargs=-1, type=click.UNPROCESSED)])
-
-
-@click.group(cls=Areas)
-def main():
-    """The developer crew's tools."""
+def main(argv=None):
+    """The developer crew's tools, through crewkit.app: crewkit's installer, `sdlc` and `wake`, then each area."""
+    sys.exit(app.main("developer", ROOT, COMMANDS, argv))
 
 
 def run():
