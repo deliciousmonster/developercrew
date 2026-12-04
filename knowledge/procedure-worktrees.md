@@ -15,23 +15,33 @@ repository, `<product>`, wherever the owner keeps it (in the working directory o
 owner gives), is where the account's code is written now, and each change gets a worktree inside
 it, cut from its `main`.
 
-Since the owner's ruling of 2026-11-20 a worktree lives inside the repository it belongs to, at
-`<repo>/.claude/worktrees/<slug>`, never in a sibling folder (`../.wt/<slug>`, `<repo>-<slug>`) and
-never in `.worktrees/`. A subagent launched with isolation `"worktree"` (the Agent tool's `isolation:
-"worktree"`, a Workflow agent's `isolation: 'worktree'`) gets one under `.claude/worktrees/` in the
-session's repository, with a folder and branch the harness names. The harness cuts it from the session
-checkout's current HEAD, not from `main`, so the session's checkout is on the base before the launch;
-when it is not, the agent makes the worktree from `main` with `git worktree add`. For any other
-repository the agent makes it itself, at `.claude/worktrees/<slug>` on the branch the brief names:
+Since the owner's ruling of 2026-12-04, which replaces that of 2026-11-20, a worktree lives beside
+its repository, at `<repo>.worktrees/<name>` (crewkit 0.24.0, `crewkit.worktrees`). Never inside the
+repository (`.claude/worktrees/`, `.worktrees/`): there linters, test runners and indexers read it as
+a second copy of the code, Node resolves packages through it, and deleting the repository deletes it.
+Never in a folder shared across repositories (one `wt/` for everything): there nothing says whose it is, and
+on 2026-12-04 that folder held 28 worktrees from a dozen repositories, five of them with unsaved work.
+
+A subagent launched with isolation `"worktree"` (the Agent tool's `isolation: "worktree"`, a Workflow
+agent's `isolation: 'worktree'`) gets one at `<repo>.worktrees/<name>` through crewkit's
+`WorktreeCreate` hook, on a branch `worktree-<name>`, with the name the harness picks. The hook cuts it
+from the session checkout's current HEAD, so the session's checkout is on the base before the launch;
+when it is not, the agent makes the worktree from `main` itself. For any other repository the agent
+makes it itself, on the branch the brief names:
 
     git -C <checkout> fetch upstream
-    git -C <checkout> worktree add --detach <checkout>/.claude/worktrees/<slug> <base>
-    git -C <product> worktree add <product>/.claude/worktrees/<slug> -b <branch> main
-    git -C <checkout> worktree remove <checkout>/.claude/worktrees/<slug>
+    crewkit worktree add <checkout> <slug> --detach --base <base>
+    crewkit worktree add <product> <slug> --branch <branch> --base main
+    crewkit worktree list <product>
+    crewkit worktree prune <product>          # shows the plan; --yes on the Lead's word
 
-- The repository ignores the path: `.claude/worktrees/` goes in its `.gitignore` when the crew may
-  edit it, else in `.git/info/exclude`.
-- A worktree is removed with `git worktree remove` when its stage closes, unless it holds the result.
+- Nothing goes in the repository's `.gitignore`: the worktree is outside it.
+- A worktree is removed when its stage closes, unless it holds the result: `crewkit worktree prune`
+  removes only those with no changed file and no commit that exists nowhere else, and never forces.
+- A worktree made inside a repository before 2026-12-04 moves beside it with `crewkit worktree move
+  <repo>`, which keeps its link to the repository.
+- With Claude Code's sandbox on, a sandboxed command writes only inside the working folder, so a
+  worktree beside it needs the parent folder in `sandbox.filesystem.allowWrite`.
 
 - A `node_modules` symlinked from another checkout resolves what that checkout installed, so a gate
   run wants a real install. `npm ci` through the symlink empties the install it points at, which other

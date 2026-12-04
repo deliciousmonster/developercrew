@@ -141,10 +141,11 @@ only what running under Claude Code needs.
   `developer-<role>` (the Engineer as `developer-engineer-<language>`), as the Agent tool's
   subagent type or a Workflow agent's `agentType`, and pass the task's tier as the model alias only
   when it differs from the role's. When the work is in the session's own repository, pass isolation
-  `"worktree"` (the Agent tool's `isolation`, a Workflow agent's `isolation: 'worktree'`); the harness
-  makes that worktree under `.claude/worktrees/` and picks its folder and branch names itself. For
-  another repository the brief names `.claude/worktrees/<slug>` inside it and a branch, and the agent
-  runs `git worktree add` itself (`procedure-worktrees.md`); slug naming applies only there.
+  `"worktree"` (the Agent tool's `isolation`, a Workflow agent's `isolation: 'worktree'`); crewkit's
+  WorktreeCreate hook makes that worktree at `<repo>.worktrees/<name>` and the harness picks its name.
+  For another repository the brief names a slug and a branch, and the agent runs `crewkit worktree add
+  <repo> <slug> --branch <branch> --base main` itself (`procedure-worktrees.md`); slug naming applies
+  only there.
 - For one rule, decision or finding, read the workspace files and the knowledge file `<crew>/INDEX.md` names for it, not every document.
 - A subagent returns a summary of ten lines or fewer: verdict, evidence paths, what is next. Raw
   output, logs and long tables go under `<record>/evidence/<date>/` and are named, not pasted.

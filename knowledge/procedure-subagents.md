@@ -14,9 +14,9 @@ session start and after every `/compact`.
 
 - One unit of work is one slug in one worktree. The brief carries the paths, the slug, the language
   and what not to touch, never a secret and never pasted guide text. The crew member changes code in
-  a worktree under `<repo>/.claude/worktrees/` (`procedure-worktrees.md`) and the folder in the
+  a worktree at `<repo>.worktrees/<name>` (`procedure-worktrees.md`) and the folder in the
   workspace, which the Lead merges after its checks; it writes nothing into the main checkout. A
-  worktree the crew member makes itself sits at `.claude/worktrees/<slug>` on a branch named for the
+  worktree the crew member makes itself sits at `<repo>.worktrees/<slug>` on a branch named for the
   slug. One the harness makes for isolation has its own folder and branch names, and the Lead records
   that path and branch as the lane's. The
   Lead's own reruns run in that worktree too, and the main checkout takes only its fast-forward merge.

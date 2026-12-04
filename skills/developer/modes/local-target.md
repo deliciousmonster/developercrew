@@ -11,7 +11,7 @@ A path names work that lives on this machine, often the owner's own, and changes
   and use the target's tooling for every step it covers: its lane tool opens worktrees, its session
   gates and disk guard run first, its gate set and its validation workflows judge its code, and its
   board is worked through `board-read` and `board-write`. Without a lane tool, work in worktrees
-  inside it at `<path>/.claude/worktrees/<slug>` (`knowledge/procedure-worktrees.md`), or in a copy
+  beside it at `<path>.worktrees/<slug>` (`knowledge/procedure-worktrees.md`), or in a copy
   when it is not a git repository, and remove them when the stage closes unless they hold the result.
 - **The crew's role there.** Read the role the target folder records, observer or worker
   (`target-harness.md`, The crew's role here), and with none recorded act as an observer: read,
