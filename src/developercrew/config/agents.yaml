@@ -1,3 +1,4 @@
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
 # CrewAI agents. `tier` is this repository's addition: src/developercrew/config/models.yaml maps it to a model per
 # runtime, and CrewAI ignores the key. The Lead is the hierarchical manager and holds no tools.
 # src/developercrew/config/crew.yaml says which track each role serves. `max_iter` lifts CrewAI's 25 tool
@@ -461,4 +462,3 @@ clerk:
   tier: chore
   allow_delegation: false
   verbose: true
-

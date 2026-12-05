@@ -1,3 +1,4 @@
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
 # CrewAI tasks: the shared intake, then the issue track, the product track and the deployments track
 # for a target the owner's company ships. A task with no agent is the Lead's; `tier` overrides the
 # agent's tier; `track` is this repository's addition, which CrewAI 1.15.23 ignores in a task's config (measured 2026-10-05).
@@ -991,4 +992,3 @@ update_ticket_or_pr:
     reason.
   agent: clerk
   track: both
-

@@ -1,3 +1,4 @@
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
 # Model tiers. An agent in agents.yaml names a tier, and a task in tasks.yaml may override it.
 # A runtime reads its provider's id for the tier; another provider goes under providers.
 

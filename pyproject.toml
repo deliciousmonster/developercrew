@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.25.0" }
+crewkit = { path = "/Users/jrepp/Developer/crews/crewkit", editable = true }
 
 [build-system]
 requires = ["hatchling"]
@@ -37,16 +37,16 @@ agents_dir = ".claude/agents"   # developer-<role>.md, rendered by `developer re
 # compaction included.
 hook = "uv run --no-sync --project {crew_path} developer memory state"
 
-# Hold each role to tools.yaml in any permission mode (src/developercrew/tools/guard.py, on crewkit.guard,
+# Hold each role to tools.yaml in any permission mode (src/developercrew/guard.py, generated from the spec's `guard:`,
 # reading the .claude/roles.json `developer render` writes).
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
 matcher = "Bash|Monitor|mcp__.*|Agent|Task|Workflow|Edit|Write|NotebookEdit|WebFetch|WebSearch"
-command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/tools/guard.py pre"
+command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py pre"
 
 [[tool.crewkit.hooks]]
 event = "SubagentStop"
-command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/tools/guard.py stop"
+command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py stop"
 
 [[tool.crewkit.hooks]]
 event = "Stop"

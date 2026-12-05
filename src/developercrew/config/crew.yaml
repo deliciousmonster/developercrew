@@ -1,3 +1,4 @@
+# Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
 # Crew-level settings neither agents.yaml nor tasks.yaml holds in CrewAI's schema.
 # developer render run and src/developercrew/crew.py, through crewkit, both read this file.
 

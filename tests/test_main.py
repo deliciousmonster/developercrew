@@ -10,7 +10,10 @@ from unittest import mock
 
 from crewkit import app
 
-from developercrew.main import AREAS, COMMANDS, DISPATCH, INSTALLER, ROOT, main, resolve
+from developercrew.main import COMMANDS, INSTALLER, ROOT, main
+from developercrew.run import resolve
+
+AREAS, DISPATCH = COMMANDS, app.CREWKIT
 
 
 class Target(unittest.TestCase):
@@ -98,7 +101,7 @@ class Sdlc(unittest.TestCase):
         import subprocess
         import sys
 
-        self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake"})
+        self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake", "console": "crewkit.console"})
         self.assertIn("sdlc", app.table(COMMANDS))
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:

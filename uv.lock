@@ -615,10 +615,29 @@ wheels = [
 
 [[package]]
 name = "crewkit"
-version = "0.25.0"
-source = { git = "https://github.com/deliciousmonster/crewkit?tag=v0.25.0#90a6c066e3e2053012e02d5d1d66642654541b51" }
+version = "0.29.0"
+source = { editable = "/Users/jrepp/Developer/crews/crewkit" }
 dependencies = [
     { name = "pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anyio", marker = "extra == 'agent-sdk'", specifier = ">=4.5" },
+    { name = "anyio", marker = "extra == 'databricks'", specifier = ">=4.5" },
+    { name = "claude-agent-sdk", marker = "extra == 'agent-sdk'", specifier = "==0.2.183" },
+    { name = "crewai", extras = ["anthropic"], marker = "python_full_version < '3.14' and extra == 'run'", specifier = "==1.15.28" },
+    { name = "crewai-tools", marker = "python_full_version < '3.14' and extra == 'run'", specifier = "==1.15.28" },
+    { name = "databricks-sdk", marker = "extra == 'databricks'", specifier = "==0.167.0" },
+    { name = "pyyaml", specifier = ">=6" },
+]
+provides-extras = ["run", "agent-sdk", "databricks"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.18" },
+    { name = "ruff", specifier = ">=0.15" },
+    { name = "types-pyyaml" },
 ]
 
 [[package]]
@@ -715,7 +734,7 @@ requires-dist = [
     { name = "click", specifier = ">=8" },
     { name = "crewai", extras = ["anthropic"], specifier = "==1.15.28" },
     { name = "crewai-tools", specifier = "==1.15.28" },
-    { name = "crewkit", git = "https://github.com/deliciousmonster/crewkit?tag=v0.25.0" },
+    { name = "crewkit", editable = "/Users/jrepp/Developer/crews/crewkit" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 
