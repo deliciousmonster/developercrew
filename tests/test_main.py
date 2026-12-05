@@ -101,7 +101,8 @@ class Sdlc(unittest.TestCase):
         import subprocess
         import sys
 
-        self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake", "console": "crewkit.console"})
+        self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake", "console": "crewkit.console",
+                                    "workspace": "crewkit.rebuild"})
         self.assertIn("sdlc", app.table(COMMANDS))
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:

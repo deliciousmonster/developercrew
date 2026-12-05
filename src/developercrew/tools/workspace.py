@@ -122,6 +122,9 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
     legacy = workdir / LEGACY["root"] if (workdir / LEGACY["root"] / "state.md").is_file() else None
     exists = (ws / PATHS["state"]).is_file()
     created = workspace.init(workdir, ws, TEMPLATE, sdlc=True) if init and not exists and not legacy else None
+    if created:
+        from crewkit import rebuild
+        rebuild.apply(ws, spec())
     root = clone_root(ws, home)
     target = clone(*repo, root, dry) if repo else {"kind": "workdir", "dir": workdir, "folder": None, "pull": {"ran": False, "note": "dry run"} if dry else pull(workdir)}
     target["record"] = ws / PATHS["targets"] / target["folder"] if repo else ws
@@ -166,7 +169,8 @@ def init_cmd(folder):
                    + "; `developer workspace migrate --sdlc` adopts the SDLC")
         return
     written = workspace.init(folder.resolve(), ws, TEMPLATE, sdlc=True)
-    layout.write_map(ws)
+    from crewkit import rebuild
+    rebuild.apply(ws, spec())  # the map and state/build.yaml, as a rebuild makes them
     click.echo(f"init: {ws}: wrote {len(written)} files; nothing committed")
 
 
@@ -201,3 +205,47 @@ def migrate_cmd(folder, sources, do, sdlc):
             raise click.ClickException(str(e)) from None
         layout.write_map(planned["ws"])
         click.echo(f"applied {len(done)} steps; nothing committed")
+
+
+def acting(ctx, field: str):
+    """The onboarding interview's default for the acting account: what the folder's gh and git act as now."""
+    return account(Path(ctx.folder).parents[1]).get(field)
+
+
+def clone_default(ctx) -> str:
+    """The onboarding interview's default clone root: the record's own setting, else the environment's, else ~/src."""
+    settings = Path(ctx.folder) / "workspace.yaml"
+    saved = (yaml.safe_load(settings.read_text()) or {}).get("clone_root") if settings.is_file() else None
+    return str(saved or os.environ.get(CLONE_ROOT_ENV) or CLONE_ROOT_DEFAULT)
+
+
+def spec():
+    from crewkit.rebuild import Spec
+    return Spec(layout.LAYOUT_FILE, TEMPLATE, "developercrew")
+
+
+def record_of(where: str | None) -> Path:
+    """The record a path names: the folder's agents/, the record itself, or the record holding a path inside it."""
+    p = Path(where or ".").expanduser().resolve()
+    if (p / DIR).is_dir() and p.name != DIR:
+        return p / DIR
+    for d in (p, *p.parents):
+        if d.name == DIR and (d / PATHS["state"]).is_file():
+            return d
+    return p
+
+
+def _rebuild_command(name: str):
+    @cli.command(name, context_settings={"ignore_unknown_options": True, "allow_extra_args": True,
+                                         "help_option_names": []}, add_help_option=False)
+    @click.argument("args", nargs=-1, type=click.UNPROCESSED)
+    def run(args):
+        from crewkit import rebuild
+        raise SystemExit(rebuild.main([name, *args], spec(), record_of))
+    run.__doc__ = f"crewkit's `workspace {name}` over this crew's record (`{name} --help` for its options)."
+
+
+from crewkit.rebuild import COMMANDS as _REBUILD  # noqa: E402
+
+for _name in _REBUILD:
+    _rebuild_command(_name)

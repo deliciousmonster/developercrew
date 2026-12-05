@@ -1,0 +1,45 @@
+# Setup's survey (skills/developer/modes/setup.md, After either) as data: the account the crew acts as here and how
+# the record is kept. Its output is the record's state/onboard.yaml; `developer workspace onboard <folder>` writes each
+# answer into state/workspace.yaml through config/layout.yaml's `onboard.writes`, and `developer workspace extract
+# <folder>` reads them back. The Lead relays it with `developer workspace interview <folder> next|answer`. The guarded
+# acts stay a survey of their own (setup.md, Guarded acts): their record keeps the owner's words.
+interview: onboard
+questions:
+  - id: github
+    fills: account.github
+    ask: Which GitHub account does the crew act as in this folder?
+    why: Every outward act re-reads it and stops on a difference; the crew never switches it.
+    default: {fn: "developercrew.tools.workspace:acting", args: {field: github}}
+
+  - id: author
+    fills: account.git_author
+    ask: The git author its commits carry?
+    default: {fn: "developercrew.tools.workspace:acting", args: {field: git_author}}
+
+  - id: commit
+    fills: vcs.commit
+    type: choice
+    other: true
+    ask: Does the crew commit its own changes to agents/?
+    why: The record is versioned however the folder is; this says what the crew does with its changes.
+    options:
+      - {value: "yes", label: "Yes", description: "Commit the record with the folder's changes."}
+      - {value: "no", label: "No", description: "Leave every change for the owner."}
+      - {value: ask, label: Ask each time}
+    default: {fn: from_file, args: {path: workspace.yaml, field: vcs.commit}}
+
+  - id: push
+    fills: vcs.push
+    type: choice
+    other: true
+    ask: Does it push them?
+    options:
+      - {value: "yes", label: "Yes"}
+      - {value: "no", label: "No"}
+      - {value: ask, label: Ask each time}
+    default: {fn: from_file, args: {path: workspace.yaml, field: vcs.push}}
+
+  - id: clones
+    fills: clone_root
+    ask: Where should a repository named by org/repo be cloned (as <root>/<org>/<repo>)?
+    default: {fn: "developercrew.tools.workspace:clone_default"}

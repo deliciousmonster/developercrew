@@ -46,9 +46,19 @@ each old path to its new one. Show the owner the plan and ask: apply or stop. Th
 5. **After either:**
    - Reconcile each `.from-<source>` file by hand, and write a description for each knowledge file
      the review named. Bring `state/state.md` under about 8 KB, its Now naming work by TASK id.
-   - Ask, in one survey, to confirm the acting account `resolve` read, whether the crew commits
-     and pushes the workspace, and which guarded acts this project allows (below); write the answers
-     to `state/workspace.yaml` with the date and to `state/decisions.md`.
+   - The acting account, whether the crew commits and pushes the record, and where clones go are an
+     interview, `<crew>/interviews/onboard.yaml`, each question's default what `resolve` read. Relay
+     it: `developer workspace interview <workdir> next` prints the next question as JSON; ask it with
+     AskUserQuestion, the default first and marked "(Recommended)", then `developer workspace interview
+     <workdir> answer <id> "<answer>"` (no answer takes the default) until `next` prints `done`. Then
+     `developer workspace onboard <workdir>` writes the answers into `state/workspace.yaml`, keeping its
+     comments; add the date to each `decided:` and the rulings to `state/decisions.md`. The answers stay
+     in `state/onboard.yaml` with their record, and `developer workspace extract <workdir>` reads them
+     back out of any record. Then ask which guarded acts this project allows (below).
+   - `developer workspace verify <workdir>` rebuilds the record twice in a scratch folder: every file is
+     either derived (the map in `AGENTS.md`), from the template, or what a role wrote under a rule in
+     `config/layout.yaml`'s `files:`. It fails on a file no rule names; add the rule in the same change
+     as the role that writes it. `workspace apply <workdir>` refreshes the derived files in place.
    - Append a `journal/<date>.md` entry naming each source and what was reconciled.
    - A source outside the workspace is left where it was; offer to remove it only once nothing (a
      soak, a launchd job, a hook) reads from it, and never before the owner says so.
