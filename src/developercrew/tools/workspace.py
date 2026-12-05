@@ -235,18 +235,12 @@ def record_of(where: str | None) -> Path:
     return p
 
 
-def _rebuild_command(name: str):
-    @cli.command(name, context_settings={"ignore_unknown_options": True, "allow_extra_args": True,
-                                         "help_option_names": []}, add_help_option=False,
-                 help=f"crewkit's `workspace {name}` over this crew's record (`{name} --help` for its options).")
-    @click.argument("args", nargs=-1, type=click.UNPROCESSED)
-    def run(args):
-        from crewkit import rebuild
-        raise SystemExit(rebuild.main([name, *args], spec(), record_of))
+def _word(name: str):
+    """One of this crew's own words on crewkit's `workspace` (layout `workspace.commands`): `function(argv, ws_of)`."""
+    def run(argv: list[str], ws_of=None) -> int:
+        return cli.main(args=[name, *argv], prog_name="developer workspace", standalone_mode=True) or 0
+    run.__name__ = f"{name}_command"
+    return run
 
 
-from crewkit.rebuild import COMMANDS as _REBUILD  # noqa: E402
-
-for _name in _REBUILD:
-    if _name not in cli.commands:  # the crew's own resolve and init stay its own; upgrade and the rest are crewkit's
-        _rebuild_command(_name)
+resolve_command, init_command, migrate_command = _word("resolve"), _word("init"), _word("migrate")

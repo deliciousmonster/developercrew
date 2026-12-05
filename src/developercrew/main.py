@@ -9,13 +9,13 @@ from crewkit import app
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLER = app.INSTALLER
 COMMANDS = {
-    "workspace": "developercrew.tools.workspace:cli",
+    "workspace": "crewkit.rebuild",
     "render": "developercrew.render:cli",
     "gates": "developercrew.tools.gates:cli",
     "memory": "developercrew.tools.state:cli",
     "catalog": "developercrew.tools.catalog:cli",
     "second-opinion": "developercrew.tools.second_opinion:cli",
-    "usage": "developercrew.tools.usage:cli",
+    "usage": "crewkit.usage",
     "path": "developercrew.main:path",
 }
 

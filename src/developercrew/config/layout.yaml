@@ -15,6 +15,13 @@
 
 root: agents
 
+# crewkit.rebuild runs `developer workspace`: a path names the record inside its folder (record_of), and the
+# crew's own resolve (a folder or a repository to clone), init and migrate are its words on it.
+workspace:
+  root_of: developercrew.tools.workspace:record_of
+  commands: {resolve: 'developercrew.tools.workspace:resolve_command', init: 'developercrew.tools.workspace:init_command',
+             migrate: 'developercrew.tools.workspace:migrate_command'}
+
 paths:
   map: AGENTS.md
   claude: CLAUDE.md

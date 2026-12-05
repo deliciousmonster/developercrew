@@ -104,7 +104,7 @@ class Sdlc(unittest.TestCase):
         self.assertEqual(DISPATCH, {"sdlc": "crewkit.sdlc", "wake": "crewkit.wake", "console": "crewkit.console",
                                     "workspace": "crewkit.rebuild", "flow": "crewkit.flow", "upload": "crewkit.upload",
                                     "usage": "crewkit.usage", "questions": "crewkit.questions"})
-        self.assertEqual(app.table(COMMANDS)["usage"], "developercrew.tools.usage:cli")  # its per-ticket usage wins
+        self.assertEqual((app.table(COMMANDS)["usage"], app.table(COMMANDS)["workspace"]), ("crewkit.usage", "crewkit.rebuild"))
         self.assertIn("sdlc", app.table(COMMANDS))
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:

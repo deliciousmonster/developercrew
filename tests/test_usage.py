@@ -10,9 +10,19 @@ from unittest import mock
 
 from crewkit import usage as ck
 
-from test_gates import invoke
+from crewkit import app
 
-from developercrew.tools.usage import cli
+ROOT = Path(__file__).resolve().parents[1]
+cli = None  # `developer usage` is crewkit.usage, read through the crew's spec
+
+
+def invoke(_cli, *args):
+    import contextlib
+    import io
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+        code = app.run("developer", "usage", "crewkit.usage", [str(a) for a in args], root=ROOT)
+    return code, out.getvalue().splitlines()
 
 MODEL = "claude-sonnet-4-6"  # $3 in, $15 out per million
 

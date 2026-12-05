@@ -155,7 +155,10 @@ than copied, and passes when every file has a rule and the second rebuild change
 the copy and `workspace apply` refreshes the map in place. Setup's account and versioning questions are an
 interview, `interviews/onboard.yaml`: `developer workspace interview <folder> next|answer` relays it, `workspace
 onboard` writes its answers into `state/workspace.yaml` with its comments kept, and `workspace extract` reads them back
-out of any record. `workspace upgrade` brings a record an older release built up to this one. `developer flow
+out of any record. `workspace upgrade` brings a record an older release built up to this one. `developer workspace` and `developer
+usage` are crewkit's commands (crewkit.rebuild, crewkit.usage): the crew's own `resolve`, `init` and `migrate` are
+its words on the first, named in the layout's `workspace.commands`, and a bare `developer usage` prints each ticket's
+row, as the spec's `usage.default: keys` says. `developer flow
 <mode>` prints a mode's head or one of its sections (crewkit.flow), and `crewkit tool add`, `crewkit flow add` and
 `crewkit onboard add` grow the crew from an interview, a frame or a question, each through `crew.spec.yaml`.
 

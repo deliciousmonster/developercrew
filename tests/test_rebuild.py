@@ -76,9 +76,15 @@ class Rebuild(unittest.TestCase):
     def test_the_workspace_commands_reach_crewkit(self):
         with tempfile.TemporaryDirectory() as t:
             _record(Path(t))
-            result = CliRunner().invoke(workspace.cli, ["verify", t])
-            self.assertEqual(result.exit_code, 0, result.output)
-            self.assertIn("fixed point", result.output)
+            import contextlib
+            import io
+
+            from crewkit import app
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = app.run("developer", "workspace", "crewkit.rebuild", ["verify", t], root=Path(__file__).resolve().parents[1])
+            self.assertEqual(code, 0, out.getvalue())
+            self.assertIn("fixed point", out.getvalue())
             self.assertEqual(workspace.record_of(t), Path(t).resolve() / workspace.DIR)
 
 
