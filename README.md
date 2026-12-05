@@ -114,11 +114,16 @@ additions: `skills/developer/` and the rendered `.claude/` and `INDEX.md`, which
 run by Claude Code, and `templates/workspace/`, a working folder's record as it starts.
 
 ```
+crew.spec.yaml               the crew's source: its areas, headless run, guard, install tables and every config
+                             file. `crewkit spec generate` writes config/*.yaml, main.py, guard.py, the
+                             [tool.crewkit] tables and tests/test_contract.py from it; edit the spec, not those
 knowledge/                   the crew's rules and procedures, each with frontmatter (summary, load_when)
   languages/                 one profile per language, selected at intake
 src/developercrew/
-  main.py                    run_crew and dry_run, and `developer <area>` (one click group per area,
-                             imported only when named, so the SessionStart hook stays cheap)
+  main.py                    generated: run_crew and dry_run, and `developer <area>` (one click group per
+                             area, imported only when named, so the SessionStart hook stays cheap)
+  run.py                     the headless CrewAI run, with the target argument resolved as /developer does
+  guard.py                   generated: the PreToolUse and SubagentStop hooks, on tools/guard.py's gate
   crew.py                    DeveloperCrew().crew(tasks, inputs), built by crewkit from config/
   render/                    `developer render`: role prompts, agents, policy, settings, INDEX.md, task briefs
   config/
@@ -131,7 +136,7 @@ src/developercrew/
     custom_tool.py           the CrewAI BaseTools tools.yaml binds (files.py, local.py, web.py, run.py)
     workspace.py             `developer workspace resolve|init|migrate`
     layout.py state.py       the layout as code; `developer memory state`, the SessionStart hook
-    guard.py                 the PreToolUse and SubagentStop hooks that hold each role to tools.yaml
+    guard.py                 the SubagentStop gate, and what the guard's tests match rules through
     gates/                   `developer gates`: quality, placement, fails-on-base and test-layers gates
     catalog.py               `developer catalog`: the Cartographer's catalog builder and search
     second_opinion.py        `developer second-opinion`, the review leg on a non-Anthropic model
@@ -143,7 +148,7 @@ templates/workspace/         what `developer workspace init` copies into <folder
 tests/                       uv run python -m unittest discover -s tests
 ```
 
-`developer install` adds two hooks besides SessionStart, run by `tools/guard.py` from the
+`developer install` adds two hooks besides SessionStart, run by `src/developercrew/guard.py` from the
 `.claude/roles.json` that `developer render` writes, in every permission mode, bypass included:
 
 - PreToolUse, on Bash, Monitor (whose command runs in the same shell), MCP, Agent, Task, Workflow,

@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { path = "/Users/jrepp/Developer/crews/crewkit", editable = true }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.30.0" }
 
 [build-system]
 requires = ["hatchling"]
