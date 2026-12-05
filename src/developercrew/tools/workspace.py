@@ -237,15 +237,16 @@ def record_of(where: str | None) -> Path:
 
 def _rebuild_command(name: str):
     @cli.command(name, context_settings={"ignore_unknown_options": True, "allow_extra_args": True,
-                                         "help_option_names": []}, add_help_option=False)
+                                         "help_option_names": []}, add_help_option=False,
+                 help=f"crewkit's `workspace {name}` over this crew's record (`{name} --help` for its options).")
     @click.argument("args", nargs=-1, type=click.UNPROCESSED)
     def run(args):
         from crewkit import rebuild
         raise SystemExit(rebuild.main([name, *args], spec(), record_of))
-    run.__doc__ = f"crewkit's `workspace {name}` over this crew's record (`{name} --help` for its options)."
 
 
 from crewkit.rebuild import COMMANDS as _REBUILD  # noqa: E402
 
 for _name in _REBUILD:
-    _rebuild_command(_name)
+    if _name not in cli.commands:  # the crew's own resolve and init stay its own; upgrade and the rest are crewkit's
+        _rebuild_command(_name)

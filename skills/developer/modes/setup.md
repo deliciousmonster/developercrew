@@ -58,7 +58,9 @@ each old path to its new one. Show the owner the plan and ask: apply or stop. Th
    - `developer workspace verify <workdir>` rebuilds the record twice in a scratch folder: every file is
      either derived (the map in `AGENTS.md`), from the template, or what a role wrote under a rule in
      `config/layout.yaml`'s `files:`. It fails on a file no rule names; add the rule in the same change
-     as the role that writes it. `workspace apply <workdir>` refreshes the derived files in place.
+     as the role that writes it. `workspace apply <workdir>` refreshes the derived files in place, and
+     `workspace upgrade <workdir>` brings a record an older release built (its `state/build.yaml`) up to
+     this one.
    - Append a `journal/<date>.md` entry naming each source and what was reconciled.
    - A source outside the workspace is left where it was; offer to remove it only once nothing (a
      soak, a launchd job, a hook) reads from it, and never before the owner says so.

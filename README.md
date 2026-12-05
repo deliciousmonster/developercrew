@@ -155,7 +155,9 @@ than copied, and passes when every file has a rule and the second rebuild change
 the copy and `workspace apply` refreshes the map in place. Setup's account and versioning questions are an
 interview, `interviews/onboard.yaml`: `developer workspace interview <folder> next|answer` relays it, `workspace
 onboard` writes its answers into `state/workspace.yaml` with its comments kept, and `workspace extract` reads them back
-out of any record.
+out of any record. `workspace upgrade` brings a record an older release built up to this one. `developer flow
+<mode>` prints a mode's head or one of its sections (crewkit.flow), and `crewkit tool add`, `crewkit flow add` and
+`crewkit onboard add` grow the crew from an interview, a frame or a question, each through `crew.spec.yaml`.
 
 `developer install` adds two hooks besides SessionStart, run by `src/developercrew/guard.py` from the
 `.claude/roles.json` that `developer render` writes, in every permission mode, bypass included:
