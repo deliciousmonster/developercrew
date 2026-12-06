@@ -2490,7 +2490,9 @@ config:
     # the folder it serves, since a repository's own root belongs to its project, and the crew is the
     # folder's only one, so `root` is agents/ itself, in the employment crew's shape: AGENTS.md (the map)
     # and CLAUDE.md (@AGENTS.md) at its root and everything else in the folders below.
-    # tools/workspace.py and tools/state.py read this file and nothing else spells the paths out:
+    # It is read over crewkit's base (crewkit.layout.BASE: the map file, state, settings, decisions, journal,
+    # evidence, knowledge, archive and the SDLC deliverables' paths, the junk rules, and the rules for design/ and
+    # archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
     # `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
     # load it, rendered into AGENTS.md (between its <!-- map --> markers, by `developer workspace init`
     # and `migrate`) and into INDEX.md's workspace section (by `developer render`); `legacy` is the
@@ -2510,23 +2512,10 @@ config:
                  migrate: 'developercrew.tools.workspace:migrate_command'}
 
     paths:
-      map: AGENTS.md
       claude: CLAUDE.md
-      state: state/state.md
-      settings: state/workspace.yaml
-      decisions: state/decisions.md
       findings: state/findings.md
-      journal: journal
-      knowledge: knowledge
       targets: targets
-      evidence: evidence
       tools: tools
-      archive: archive
-      brief: brief.md
-      interview: interview.md
-      requirements: requirements.md
-      design: design
-      development: development.md
 
     sdlc:
       load_when: "`developer sdlc status` names its stage, or a task cites it"
@@ -2577,18 +2566,13 @@ config:
 
     # What rebuilds a record (`developer workspace files|verify|rebuild|apply`, crewkit.rebuild): `generate` names
     # the functions that compute the derived files, in order; `files` names who writes every other file, first match
-    # wins after the junk rules. A file templates/workspace/ holds needs no rule. A file no rule names fails
-    # `developer workspace verify`, so a role that starts writing a new kind of file adds its rule here.
+    # wins after the junk rules, then crewkit's base rules. A file templates/workspace/ holds needs no rule. A file no
+    # rule names fails `developer workspace verify`, so a role that starts writing a new kind of file adds its rule here.
     generate:
       - map                                       # AGENTS.md: the map between its markers, from this file
     files:
-      - {path: "**/.DS_Store", kind: junk, by: "macOS Finder"}
-      - {path: "**/__pycache__/", kind: junk, by: "Python's bytecode cache"}
-      - {path: "**/.venv/", kind: junk, by: "a virtualenv a tool made; `uv sync` remakes it"}
-      - {path: "**/node_modules/", kind: junk, by: "npm; `npm install` remakes it"}
       - {path: "**/.gitignore", kind: source, by: "the Lead: what the folder's git keeps out of the record"}
       - {path: "*.md", kind: source, by: "crewkit sdlc (brief, interview, requirements, development) and the Lead's notes at the top of the record"}
-      - {path: "design/", kind: source, by: "crewkit sdlc: the design deliverable"}
       - {path: "state/onboard*.yaml", kind: source, by: "bootstrap: the onboarding interview's answers and their record"}
       - {path: "state/", kind: source, by: "the Lead: state.md at each milestone, decisions.md on each ruling, findings.md on each defect"}
       - {path: "journal/", kind: source, by: "every role: the dated history, appended"}
@@ -2598,7 +2582,6 @@ config:
       - {path: "deck/", kind: source, by: "the Lead: a presentation built for the owner"}
       - {path: "deployments/", kind: source, by: "the deployment engineer: runbooks and rehearsals"}
       - {path: "evidence/", kind: source, by: "every role: raw output, logs and pages read, a folder a day"}
-      - {path: "archive/", kind: source, by: "migrate and every retirement: retired copies, never rewritten"}
 
     # Onboarding as an interview (crewkit.onboard): interviews/onboard.yaml asks for the account and how the record is
     # kept, its output is `answers` in the record, and `developer workspace onboard` writes each answer into the field
