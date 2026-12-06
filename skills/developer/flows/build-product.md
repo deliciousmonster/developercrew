@@ -14,4 +14,4 @@ reproduces no must-fix, and a fifth round without a clean one goes to the owner.
 must-fix returns the drafts to `write_product_docs`. `release_gates` records a named gate or the
 second opinion as not run until it exists, which is not a pass. Stop at `publish_release` and at
 posting `draft_announcement`'s drafts: each waits on the owner naming it. A defect in the target
-found on the way goes to **Carry an issue** (`modes/carry-issue.md`).
+found on the way goes to **Carry an issue** (`flows/carry-issue.md`).

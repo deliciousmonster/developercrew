@@ -31,7 +31,7 @@ established one does none of them. `tools.yaml` lists them under `never.guarded`
 `repo-create` (`gh repo create`), `repo-fork` (`gh repo fork`), `image-push` (`docker push`),
 `registry-login` (`docker login`) and `pr-review` (`gh pr review`). The guard denies each to every agent
 in a workspace until `roles: allow:` in `state/workspace.yaml` lifts it, and then for the Lead alone.
-The Lead asks once per workspace (`modes/setup.md`, Guarded acts) and records the owner's words and the
+The Lead asks once per workspace (`flows/setup.md`, Guarded acts) and records the owner's words and the
 date. An allow lifts the guard only: the act still waits for the owner to name it, and the acting
 account is re-read before it. On 2026-11-21 the owner approved a new public repository and
 `gh repo create` was still denied to every role, so a Lead edited `roles.json` by hand for one run.

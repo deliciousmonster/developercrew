@@ -36,7 +36,7 @@ A path names work that lives on this machine, often the owner's own, and changes
   `journal/<date>.md`, `knowledge/`, `evidence/<date>/`, `tools/` and `archive/`.
   Only that folder's record goes there; the crew's general knowledge stays in the crew repository
   and is never copied in.
-  - If it is absent, **Set up the workspace** (`modes/setup.md`) has already run; it commits nothing.
+  - If it is absent, **Set up the workspace** (`flows/setup.md`) has already run; it commits nothing.
   - Read `state/state.md` before anything else; it is the state.
   - At each milestone, rewrite `state/state.md` (under about 8 KB, its Now by TASK id) and append the
     day's history to `journal/<date>.md`. Keep them as `state/workspace.yaml`'s `vcs` says: with

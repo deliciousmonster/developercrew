@@ -11,6 +11,23 @@ from developercrew.tools import workspace
 from developercrew.tools.workspace import TEMPLATE, NotATarget, parse
 
 
+class Ran:
+    """What one `developer workspace` command did: its exit code and everything it printed."""
+    def __init__(self, *args):
+        import contextlib
+        import io
+
+        from crewkit import rebuild
+
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            try:
+                self.exit_code = rebuild.main([str(a) for a in args], workspace.spec()) or 0
+            except SystemExit as e:
+                self.exit_code = e.code
+        self.output = out.getvalue()
+
+
 def git(d, *args):
     return subprocess.run(["git", "-C", str(d), *args], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -126,21 +143,19 @@ class Gather(unittest.TestCase):
             (self.d / rel).write_text(text)
 
     def test_resolve_names_it_and_migrate_gathers_it_once(self):
-        from click.testing import CliRunner
-
         from developercrew.tools import layout
         found = workspace.resolve([], cwd=self.d, home=self.d, dry=True)
         self.assertEqual((found["workdir"], found["exists"]), (self.d, False))
         self.assertIn("notes", found["found"])
-        self.assertEqual(CliRunner().invoke(workspace.cli, ["init", str(self.d)]).exit_code, 0)
-        out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--from", str(self.d / "notes"), "--apply"])
+        self.assertEqual(Ran("init", self.d).exit_code, 0)
+        out = Ran("migrate", self.d, "--from", self.d / "notes", "--apply")
         self.assertEqual(out.exit_code, 0, out.output)
         ws = self.d / "agents"
         self.assertEqual((ws / "state.md").read_text(), "Where it stands.\n")
         self.assertEqual((ws / "journal/2026-10-27.md").read_text(), "# 2026-10-27\n\nran\n")
         self.assertIn(layout.render_map(), (ws / "AGENTS.md").read_text())
         before = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
-        out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--apply"])
+        out = Ran("migrate", self.d, "--apply")
         self.assertIn("already in this layout", out.output)
         self.assertIn("applied 0 steps", out.output)
         after = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
@@ -153,9 +168,7 @@ class Sdlc(unittest.TestCase):
     DELIVERABLES = ["brief.md", "design/feedback.md", "design/index.md", "development.md", "interview.md", "requirements.md"]
 
     def setUp(self):
-        from click.testing import CliRunner
-
-        self.run = lambda *args: CliRunner().invoke(workspace.cli, [str(a) for a in args])
+        self.run = Ran
         self.d = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(__import__("shutil").rmtree, self.d)
         git(self.d, "init", "-q")
@@ -191,7 +204,6 @@ class Sdlc(unittest.TestCase):
         from developercrew.tools.state import render
 
         before = self.live()
-        self.assertIn("already in place", self.run("init", self.d).output)
         found = workspace.resolve([], cwd=self.d / "agents/targets", home=self.d, dry=True, init=True)
         self.assertEqual((found["exists"], found["created"]), (True, None))
         self.assertIn("sdlc: no brief.md", render(self.d))
@@ -201,7 +213,7 @@ class Sdlc(unittest.TestCase):
         self.assertIn("applied 0 steps", self.run("migrate", self.d, "--apply").output)
         self.assertEqual(self.files(), before, "no byte of the live workspace changed")
 
-    def test_init_on_a_live_workspace_refreshes_only_its_map(self):
+    def test_init_on_a_live_workspace_overwrites_nothing_and_adds_no_deliverable(self):
         from developercrew.tools import layout
 
         self.live()
@@ -210,13 +222,14 @@ class Sdlc(unittest.TestCase):
         before = self.files()
         out = self.run("init", self.d)
         self.assertEqual(out.exit_code, 0, out.output)
-        self.assertIn("map refreshed", out.output)
         after = self.files()
         self.assertEqual(agents.read_text(), "# Ours\n\n" + layout.render_map() + "\n\ntail\n")
-        self.assertEqual(set(after), set(before), "no file added: no deliverable, no template file")
-        self.assertEqual({k: v for k, v in after.items() if k != "agents/AGENTS.md"},
-                         {k: v for k, v in before.items() if k != "agents/AGENTS.md"})
-        self.assertIn("nothing changed", self.run("init", self.d).output)
+        self.assertFalse(any((self.d / "agents" / rel).exists() for rel in self.DELIVERABLES), "deliverables: `migrate --sdlc`")
+        self.assertEqual({k: v for k, v in after.items() if k in before and k != "agents/AGENTS.md"},
+                         {k: v for k, v in before.items() if k != "agents/AGENTS.md"}, "it overwrites nothing")
+        again = self.files()
+        self.run("init", self.d)
+        self.assertEqual(self.files(), again, "a second init changes nothing")
 
     def test_migrate_sdlc_scaffolds_on_purpose_and_names_a_plan_as_a_draft_source(self):
         before = self.live()
@@ -243,11 +256,11 @@ class Sdlc(unittest.TestCase):
         self.assertFalse((self.d / "agents/agents").exists())
         self.assertTrue(all((self.d / "agents" / rel).is_file() for rel in self.DELIVERABLES))
 
-    def test_migrate_refuses_a_folder_inside_the_workspace(self):
+    def test_migrate_from_a_folder_inside_the_workspace_plans_for_the_workspace(self):
         before = self.live()
         out = self.run("migrate", self.d / "agents/targets", "--sdlc")
-        self.assertEqual(out.exit_code, 2, out.output)
-        self.assertIn("neither a project nor its workspace", out.output)
+        self.assertEqual(out.exit_code, 0, out.output)
+        self.assertEqual(out.output, self.run("migrate", self.d, "--sdlc").output)
         self.assertEqual(self.files(), before)
 
 

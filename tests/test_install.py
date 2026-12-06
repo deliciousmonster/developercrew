@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPER = str(Path(sys.executable).with_name("developer"))
 HOOK = f"uv run --no-sync --project {ROOT} developer memory state"
-MARKER = "agents/state/state.md"  # the workspace file that scopes the wake hook to the crew's sessions
+MARKER = "agents/state/workspace.yaml"  # the settings file that scopes the wake hook to the crew's sessions
 
 
 class Install(unittest.TestCase):

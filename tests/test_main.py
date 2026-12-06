@@ -43,7 +43,7 @@ class Target(unittest.TestCase):
 
     def test_a_folder_inside_a_workspace_passes_as_it_is(self):
         (self.dir / "agents/state").mkdir(parents=True)
-        (self.dir / "agents/state/state.md").write_text("# State\n")
+        (self.dir / "agents/state/workspace.yaml").write_text("vcs: {kind: none}\n")
         args = [str(self.dir / "agents/targets/repo"), "s", "go", "r", "baseline"]
         self.assertEqual(resolve(args, dry=True), args)
         (self.dir / "src/agents").mkdir(parents=True)
@@ -111,7 +111,7 @@ class Sdlc(unittest.TestCase):
             run = lambda *a: subprocess.run([developer, "sdlc", "--ws", tmp, *a], capture_output=True, text=True)  # noqa: E731
             self.assertEqual((run("status").returncode, run("status").stdout), (0, "sdlc: no brief.md in this workspace; `sdlc init` starts one.\n"))
             self.assertEqual(run("init").returncode, 0)
-            self.assertTrue((Path(tmp) / "requirements.md").is_file())
+            self.assertTrue((Path(tmp) / "agents/requirements.md").is_file(), "a folder names its agents/")
             self.assertIn("stage brief", run("status").stdout)
             self.assertEqual(run("approve", "requirements", "--words", "yes").returncode, 1, "refused: nothing to approve yet")
             self.assertEqual(run("nonsense").returncode, 2)

@@ -4,22 +4,17 @@ import json
 import os
 import re
 import subprocess
-from dataclasses import replace
 from pathlib import Path
 
 import click
 import yaml
-from crewkit import migrate, workspace
-from crewkit.migrate import Layout
+from crewkit import workspace
 
 from developercrew.tools import layout
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates/workspace"
 DIR, PATHS, MAP = layout.ROOT, layout.PATHS, layout.MAP
-# `migrate` gathers a record kept elsewhere into agents/ (--from) and puts a found one in shape; with state/state.md in
-# place, it only gathers.
-LAYOUT = Layout(DIR, TEMPLATE, marker=str(PATHS["state"]), sdlc=True, sdlc_sources=layout.SDLC["sources"])
 GITHUB = [r"@?([\w.-]+)/([\w.-]+?)(?:\.git)?/?", r"https?://(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?", r"git@github\.com:([\w.-]+)/([\w.-]+?)(?:\.git)?"]
 PLACEHOLDER = "DO-NOT-PUSH-upstream-is-read-only"
 CLONE_ROOT_ENV, CLONE_ROOT_DEFAULT = "DEVELOPERCREW_CLONE_ROOT", "~/src"
@@ -103,9 +98,9 @@ def account(d: Path) -> dict:
 
 
 def inside(path: Path) -> bool:
-    """Whether a path is a workspace or in one: an agents/ that holds its state file, so code named agents/ is not."""
+    """Whether a path is a workspace or in one: an agents/ that holds its settings file, so code named agents/ is not."""
     p = Path(path).expanduser().resolve()
-    return any(str(d).endswith(f"/{DIR}") and (d / PATHS["state"]).is_file() for d in [p, *p.parents])
+    return any(str(d).endswith(f"/{DIR}") and (d / PATHS["settings"]).is_file() for d in [p, *p.parents])
 
 
 def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None, dry: bool = False, init: bool = False) -> dict:
@@ -116,9 +111,9 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
         if repo or (kind == "path" and workdir != cwd):
             raise NotATarget(f"{word}: a call names at most one path, then at most one repository")
         workdir, repo = (value, None) if kind == "path" else (workdir, value)
-    workdir = workspace.workdir_of(workdir, [DIR], str(PATHS["state"]))
+    workdir = workspace.workdir_of(workdir, [DIR], str(PATHS["settings"]))
     ws = workdir / DIR
-    exists = (ws / PATHS["state"]).is_file()
+    exists = (ws / PATHS["settings"]).is_file()
     created = workspace.init(workdir, ws, TEMPLATE, sdlc=True) if init and not exists else None
     if created:
         from crewkit import rebuild
@@ -152,55 +147,6 @@ def resolve_cmd(dry, init, words):
         raise click.ClickException(str(e)) from None  # click exits 1; the skill treats any failure as "ask"
 
 
-@cli.command("init")
-@click.argument("folder", type=click.Path(exists=True, file_okay=False, path_type=Path), default=".")
-def init_cmd(folder):
-    """Copy templates/workspace/ and the SDLC deliverables into a new <folder>/agents/; an existing one is left as
-    it is but for its AGENTS.md map, and gets the deliverables only from `migrate --sdlc`."""
-    top = _git(folder, "rev-parse", "--show-toplevel")
-    if top[0] and Path(top[1]).resolve() != folder.resolve():
-        raise click.ClickException(f"{folder} is not the top of its checkout ({top[1]} is)")
-    ws = folder.resolve() / DIR
-    if (ws / PATHS["state"]).is_file():
-        refreshed = layout.write_map(ws)
-        click.echo(f"init: {ws}: already in place; " + ("map refreshed" if refreshed else "nothing changed")
-                   + "; `developer workspace migrate --sdlc` adopts the SDLC")
-        return
-    written = workspace.init(folder.resolve(), ws, TEMPLATE, sdlc=True)
-    from crewkit import rebuild
-    rebuild.apply(ws, spec())  # the map and state/build.yaml, as a rebuild makes them
-    click.echo(f"init: {ws}: wrote {len(written)} files; nothing committed")
-
-
-def project_of(folder: Path) -> Path:
-    """The project folder migrate works on: folder itself, or the one above it when folder is its workspace."""
-    d = folder.resolve()
-    top = layout.record(d) or (d.parent if d.name == DIR and (d / PATHS["map"]).is_file() else d)
-    if d in (top, top / DIR):
-        return top
-    if top / DIR in d.parents:
-        raise click.UsageError(f"{folder} is neither a project nor its workspace: it is inside {top / DIR}; "
-                               f"pass {top} or {top / DIR}")  # click exits 2
-    return d  # below a project but outside its workspace: a project of its own
-
-
-@cli.command("migrate")
-@click.argument("folder", type=click.Path(exists=True, file_okay=False, path_type=Path))
-@click.option("--from", "sources", multiple=True, help="<dir>[=<into>], a record kept elsewhere; repeatable.")
-@click.option("--apply", "do", is_flag=True, help="Carry the plan out; without it, only print it.")
-@click.option("--sdlc", "sdlc", is_flag=True, help="Also scaffold the SDLC deliverables the workspace lacks.")
-def migrate_cmd(folder, sources, do, sdlc):
-    """Gather a folder's agent files into its workspace: records kept elsewhere (--from), loose evidence and
-    knowledge put in shape. Commits nothing. With --sdlc, also the SDLC deliverables the workspace lacks, and each
-    plan named as a draft source."""
-    planned = migrate.plan(project_of(folder), replace(LAYOUT, sdlc=sdlc), list(sources))
-    click.echo(migrate.summary(planned))
-    if do:
-        done = migrate.apply(planned)
-        layout.write_map(planned["ws"])
-        click.echo(f"applied {len(done)} steps; nothing committed")
-
-
 def acting(ctx, field: str):
     """The onboarding interview's default for the acting account: what the folder's gh and git act as now."""
     return account(Path(ctx.folder).parents[1]).get(field)
@@ -218,17 +164,6 @@ def spec():
     return Spec(layout.LAYOUT_FILE, TEMPLATE, "developercrew")
 
 
-def record_of(where: str | None) -> Path:
-    """The record a path names: the folder's agents/, the record itself, or the record holding a path inside it."""
-    p = Path(where or ".").expanduser().resolve()
-    if (p / DIR).is_dir() and p.name != DIR:
-        return p / DIR
-    for d in (p, *p.parents):
-        if d.name == DIR and (d / PATHS["state"]).is_file():
-            return d
-    return p
-
-
 def _word(name: str):
     """One of this crew's own words on crewkit's `workspace` (layout `workspace.commands`): `function(argv, ws_of)`."""
     def run(argv: list[str], ws_of=None) -> int:
@@ -237,4 +172,4 @@ def _word(name: str):
     return run
 
 
-resolve_command, init_command, migrate_command = _word("resolve"), _word("init"), _word("migrate")
+resolve_command = _word("resolve")

@@ -2,7 +2,7 @@
 
 Run when `/developer import <dir> [<into>]` is typed: fold another body of agent records (a
 knowledge folder, an older crew's record, notes another tool kept) into this folder's existing
-workspace. Without a workspace, run **Set up the workspace** (`modes/setup.md`) instead, with
+workspace. Without a workspace, run **Set up the workspace** (`flows/setup.md`) instead, with
 **Regenerate from a directory** pointed at `<dir>`.
 
 1. Choose where it lands: the workspace's top for a record of this folder, `knowledge` for a folder

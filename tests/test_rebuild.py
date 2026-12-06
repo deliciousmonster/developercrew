@@ -1,5 +1,7 @@
 """The record's rebuild: a fresh record and a lived-in one both rebuild to a fixed point, a file no rule names stops a
 rebuild, and the onboarding answers a record holds start a fresh one with the same settings."""
+import contextlib
+import io
 import subprocess
 import tempfile
 import unittest
@@ -7,15 +9,14 @@ from pathlib import Path
 
 import yaml
 from crewkit import onboard, rebuild
-from click.testing import CliRunner
 
 from developercrew.tools import workspace
 
 
 def _record(tmp: Path) -> Path:
     subprocess.run(["git", "init", "-q", str(tmp)], check=True)
-    result = CliRunner().invoke(workspace.cli, ["init", str(tmp)])
-    assert result.exit_code == 0, result.output
+    with contextlib.redirect_stdout(io.StringIO()):
+        assert rebuild.main(["init", str(tmp)], workspace.spec()) == 0
     return tmp / workspace.DIR
 
 
@@ -86,7 +87,7 @@ class Rebuild(unittest.TestCase):
                 code = app.run("developer", "workspace", "crewkit.rebuild", ["verify", t], root=Path(__file__).resolve().parents[1])
             self.assertEqual(code, 0, out.getvalue())
             self.assertIn("fixed point", out.getvalue())
-            self.assertEqual(workspace.record_of(t), Path(t).resolve() / workspace.DIR)
+            self.assertEqual(workspace.spec().root_of(t), Path(t).resolve() / workspace.DIR)
 
 
 if __name__ == "__main__":

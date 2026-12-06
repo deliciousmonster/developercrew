@@ -5,7 +5,7 @@
    runs through the code (the paths a paying customer walks).
 2. **Clone and baseline** (`baseline`, Scout with the Engineer's language profile): clone to
    `<clone_root>/<org>/<repo>`, the org in lower case, with `upstream` fetch-only and a
-   push URL that cannot resolve; no fork. A local target is not cloned (**A local target** (`modes/local-target.md`)). Detect the languages and pick profiles from
+   push URL that cannot resolve; no fork. A local target is not cloned (**A local target** (`flows/local-target.md`)). Detect the languages and pick profiles from
    `<crew>/knowledge/languages/`: each profile's `manifests` and `extensions` name what selects it.
    A `package.json` selects `typescript-node` for server and library code and `frontend` for a UI,
    which is code under `.tsx`, `.jsx`, `.vue`, `.svelte` or browser `.css` files, or a dependency on
@@ -33,4 +33,4 @@
 5. **Recommendation** (Lead): rank the defects that survived by impact on the customer's path and
    strength of evidence, and the needs a plugin or app could meet (`product_intake`, Scout) by who
    they serve. Put the top few of each to the owner as a survey. Continue with a defect under
-   **Carry an issue** (`modes/carry-issue.md`), or with a product under **Build a product** (`modes/build-product.md`).
+   **Carry an issue** (`flows/carry-issue.md`), or with a product under **Build a product** (`flows/build-product.md`).

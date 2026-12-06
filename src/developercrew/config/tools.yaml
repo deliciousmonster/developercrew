@@ -632,7 +632,7 @@ never:
       - mcp__claude_ai_Gmail__trash_message
       - mcp__claude_ai_Gmail__trash_thread
   # Outward acts whose fit depends on the project: a brand-new one usually creates its repository, an
-  # established one does none of these. The Lead asks at project start (modes/setup.md) and records the answer.
+  # established one does none of these. The Lead asks at project start (flows/setup.md) and records the answer.
   guarded:
     repo-create:
       description: Create a repository on GitHub, for a new project with no remote yet.

@@ -29,11 +29,10 @@ render_check: [run, --check]
 guard:
   stop: developercrew.tools.guard:stop
 # What install adds beyond what every crew has (crewkit.generate.install_toml): the SessionStart hook that prints the
-# nearest agents/state/state.md, compaction included, and the modes the role flows live in.
+# nearest agents/state/state.md, compaction included.
 install:
   repo: deliciousmonster/developercrew
   hook: uv run --no-sync --project {crew_path} developer memory state
-  flows: skills/developer/modes/{flow}.md
 config:
   agents:
     # CrewAI agents. `tier` is this repository's addition: src/developercrew/config/models.yaml maps it to a model per
@@ -2429,7 +2428,7 @@ config:
           - mcp__claude_ai_Gmail__trash_message
           - mcp__claude_ai_Gmail__trash_thread
       # Outward acts whose fit depends on the project: a brand-new one usually creates its repository, an
-      # established one does none of these. The Lead asks at project start (modes/setup.md) and records the answer.
+      # established one does none of these. The Lead asks at project start (flows/setup.md) and records the answer.
       guarded:
         repo-create:
           description: Create a repository on GitHub, for a new project with no remote yet.
@@ -2503,12 +2502,11 @@ config:
 
     root: agents
 
-    # crewkit.rebuild runs `developer workspace`: a path names the record inside its folder (record_of), and the
-    # crew's own resolve (a folder or a repository to clone), init and migrate are its words on it.
+    # crewkit.rebuild runs `developer workspace`: a path names the record in agents/ (crewkit's lookup: the folder
+    # holding agents/state/workspace.yaml), and the crew's own resolve (a folder or a repository to clone) is its word
+    # on it; init and migrate are crewkit's.
     workspace:
-      root_of: developercrew.tools.workspace:record_of
-      commands: {resolve: 'developercrew.tools.workspace:resolve_command', init: 'developercrew.tools.workspace:init_command',
-                 migrate: 'developercrew.tools.workspace:migrate_command'}
+      commands: {resolve: 'developercrew.tools.workspace:resolve_command'}
 
     paths:
       claude: CLAUDE.md

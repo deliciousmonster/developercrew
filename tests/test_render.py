@@ -205,12 +205,12 @@ class Render(unittest.TestCase):
             self.assertLessEqual(set(cap["roles"]), set(crew.agents))
 
     def test_the_developer_skill_names_only_tasks_and_crew_paths_that_exist(self):
-        modes = sorted(p.name for p in (skill_dir / "modes").glob("*.md"))
-        skill = "\n".join((skill_dir / n).read_text() for n in ["SKILL.md", *(f"modes/{m}" for m in modes)])
-        for path in re.findall(r"`(modes/[\w.-]+)`", skill):
+        modes = sorted(p.name for p in (skill_dir / "flows").glob("*.md"))
+        skill = "\n".join((skill_dir / n).read_text() for n in ["SKILL.md", *(f"flows/{m}" for m in modes)])
+        for path in re.findall(r"`(flows/[\w.-]+)`", skill):
             self.assertTrue((skill_dir / path).exists(), f"no {path}")
         for name in modes:
-            self.assertIn(f"`modes/{name}`", skill)
+            self.assertIn(f"`flows/{name}`", skill)
         named = re.findall(r"`([a-z]+(?:_[a-z]+)+)`", skill)
         self.assertGreater(len(named), 10)
         for name in named:
@@ -246,7 +246,7 @@ class Render(unittest.TestCase):
         self.assert_order("write_product_docs", "docs_parity", "release_package")
 
     def assert_order(self, *tasks):
-        product = (skill_dir / "modes/build-product.md").read_text()
+        product = (skill_dir / "flows/build-product.md").read_text()
         at = [product.index(f"`{t}`") for t in tasks]
         self.assertEqual(at, sorted(at), tasks)
 

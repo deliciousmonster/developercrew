@@ -141,7 +141,7 @@ src/developercrew/
     catalog.py               `developer catalog`: the Cartographer's catalog builder and search
     second_opinion.py        `developer second-opinion`, the review leg on a non-Anthropic model
     usage.py                 `developer usage`: tokens and API list price per ticket, and the cycle's line
-skills/developer/            the /developer skill: SKILL.md, modes/, and roles/, each role's rendered prompt
+skills/developer/            the /developer skill: SKILL.md, flows/, and roles/, each role's rendered prompt
 .claude/ INDEX.md            rendered by `developer render run`; never edited by hand (.claude/roles.json
                              is the policy guard.py reads)
 templates/workspace/         what `developer workspace init` copies into <folder>/agents/
@@ -192,7 +192,7 @@ shows it, commented out), read on every call:
   `repo-create`, `repo-fork`, `image-push`, `registry-login` and `pr-review`. Each entry records the
   owner's answer, `{acts: [repo-create], words: "...", date: 2026-11-21}`, and one without both words
   and a date lifts nothing; the denial names the act's id and the entry that allows it. The Lead asks
-  at project start (`skills/developer/modes/setup.md`). The crew's own clone has no workspace, so its
+  at project start (`skills/developer/flows/setup.md`). The crew's own clone has no workspace, so its
   `.claude/settings.json` denies both tiers.
 - `gate.command` is the run that clears a gated role's edits there instead of `developer gates`, and
   a role that ends its report with `gate.hold` stops without one, for a project that holds builds
@@ -227,7 +227,7 @@ renders as its path, its summary and when to read it, from the file's frontmatte
 `import <dir>`, starts the crew in the path (or the current directory) with the session as the Lead, on
 that folder or on the repository named after it. `skills/developer/SKILL.md` is the skill itself, a router
 that reads the arguments and the shared rules; each mode it can run (survey, verify, carry an issue,
-build a product, deliver, pursue a goal, set up the workspace, import, and a local target) is a file under `skills/developer/modes/`,
+build a product, deliver, pursue a goal, set up the workspace, import, and a local target) is a file under `skills/developer/flows/`,
 read only when that mode runs. `developer install` links `~/.claude/skills/developer/` to the directory. A test
 checks that every task, crew path and mode file it names exists.
 

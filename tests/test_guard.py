@@ -41,7 +41,7 @@ class Pre(unittest.TestCase):
     def test_the_never_list_binds_every_agent_in_a_workspace_and_no_one_outside(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "agents/state").mkdir(parents=True)
-            (Path(tmp) / "agents/state/state.md").write_text("# state\n")
+            (Path(tmp) / "agents/state/workspace.yaml").write_text("vcs: {kind: none}\n")
             inside = str(Path(tmp) / "src")
             self.assertIn("never-list", pre("general-purpose", "git stash", cwd=inside))
             self.assertIn("never-list", pre(None, "git add -A", cwd=inside))
@@ -390,7 +390,7 @@ class Stop(unittest.TestCase):
     def test_a_record_edit_is_no_code_edit_and_a_project_agents_folder_is(self):
         ws = Path(self.tmp.name) / "agents/state"
         ws.mkdir(parents=True)
-        (ws / "state.md").write_text("# state\n")
+        (ws / "workspace.yaml").write_text("vcs: {kind: none}\n")
         tool = ("Write", {"file_path": f"{self.tmp.name}/agents/tools/status.py"}, False)
         code = ("Edit", {"file_path": f"{self.tmp.name}/src/agents/run.py"}, False)
         self.assertIsNone(self.stop("developer-engineer-rust", [tool]))

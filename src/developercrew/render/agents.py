@@ -241,9 +241,7 @@ def roles_file(c):
     """.claude/roles.json, the policy tools/guard.py enforces from Claude Code's hooks (crewkit.agents.policy)."""
     names = {PREFIX + role_name(role, language): role for role, language in roles(c, subagents=True)}
     # Every role runs as one copy and spawns nothing: the Lead fans out by Workflow (crewkit 0.10's `parallel`).
-    # each layout's record, state file and settings (the guard binds either), and each capability for a workspace's grants
-    return ck.role_policy(c.tools, names, layout.ROOT, command=COMMAND, source=f"{CONFIG}/tools.yaml",
-                          extra={"record": layout.PLACE}, capabilities=True, gated="gates",
+    return ck.role_policy(c.tools, names, layout.LAYOUT, command=COMMAND, source=f"{CONFIG}/tools.yaml", gated="gates",
                           parallel={role: 0 for role in c.agents})
 
 

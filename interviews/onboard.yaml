@@ -1,4 +1,4 @@
-# Setup's survey (skills/developer/modes/setup.md, After either) as data: the account the crew acts as here and how
+# Setup's survey (skills/developer/flows/setup.md, After either) as data: the account the crew acts as here and how
 # the record is kept. Its output is the record's state/onboard.yaml; `developer workspace onboard <folder>` writes each
 # answer into state/workspace.yaml through config/layout.yaml's `onboard.writes`, and `developer workspace extract
 # <folder>` reads them back. The Lead relays it with `developer workspace interview <folder> next|answer`. The guarded

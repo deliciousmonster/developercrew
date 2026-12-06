@@ -8,7 +8,6 @@ import time
 import unittest
 from pathlib import Path
 
-from click.testing import CliRunner
 from crewkit.workspace import init as ws_init
 
 from developercrew.tools import workspace
@@ -53,14 +52,12 @@ class Workspace(unittest.TestCase):
         self.assertIn("agents/state/state.md", git(d, "status", "--porcelain", "--untracked-files=all"))
         self.assertIn("kind: git", (ws / "state/workspace.yaml").read_text())
 
-    def test_a_second_init_changes_nothing_and_a_path_below_the_top_is_refused(self):
+    def test_a_second_init_changes_nothing(self):
         d = repo()
         init(d)
         (d / DIR / "state/state.md").write_text("# State\n\nKept.\n")
         self.assertEqual(ws_init(d, d / DIR, TEMPLATE), [])
         self.assertEqual((d / DIR / "state/state.md").read_text(), "# State\n\nKept.\n")
-        (d / "docs").mkdir()
-        self.assertIn("not the top of its checkout", CliRunner().invoke(workspace.cli, ["init", str(d / "docs")]).output)
         self.assertIn("kind: none", (init(scratch("plain")) / "state/workspace.yaml").read_text())
 
 

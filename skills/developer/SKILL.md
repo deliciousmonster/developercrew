@@ -54,7 +54,7 @@ This file names the order of work and what to load when.
   else `$DEVELOPERCREW_CLONE_ROOT`, else `~/src`; `developer workspace resolve` prints it), and its record is
   `<ws>/targets/<repo>/`.
 - Then, optional, everything after them:
-  - `import <dir> [<into>]`: run **Import a knowledge base** (`modes/import.md`), and stop.
+  - `import <dir> [<into>]`: run **Import a knowledge base** (`flows/import.md`), and stop.
   - an issue or PR number, or its URL: run **Verify an issue**;
   - a quoted description of a suspected defect: run **Verify an issue** with it as the claim;
   - a goal in plain words, quoted or not (`validate all replication modes`): run **Pursue a goal**;
@@ -69,13 +69,13 @@ remote, runs `git pull --ff-only` and nothing more. Its JSON gives `workdir`, `w
 could not fast-forward leaves the tree as it was, so say so and work on what is there. Exit 2 means
 a word is not a path or a repository: ask with AskUserQuestion, do nothing else.
 
-Each mode lives in its own file under `modes/`, beside this one: **A local target**
-(`modes/local-target.md`), read whenever the target is the working directory or a path, on top of
-the mode; **Set up the workspace** (`modes/setup.md`); **Import a knowledge base**
-(`modes/import.md`); **Pursue a goal** (`modes/pursue-goal.md`); **Survey the
-repository** (`modes/survey.md`); **Verify an issue** (`modes/verify-issue.md`); **Carry an issue**
-(`modes/carry-issue.md`); **Build a product** (`modes/build-product.md`); and **Deliver to a
-customer** (`modes/deliver.md`). Read the file for the mode you run when you reach it, and the
+Each mode lives in its own file under `flows/`, beside this one: **A local target**
+(`flows/local-target.md`), read whenever the target is the working directory or a path, on top of
+the mode; **Set up the workspace** (`flows/setup.md`); **Import a knowledge base**
+(`flows/import.md`); **Pursue a goal** (`flows/pursue-goal.md`); **Survey the
+repository** (`flows/survey.md`); **Verify an issue** (`flows/verify-issue.md`); **Carry an issue**
+(`flows/carry-issue.md`); **Build a product** (`flows/build-product.md`); and **Deliver to a
+customer** (`flows/deliver.md`). Read the file for the mode you run when you reach it, and the
 next one when a mode hands off; never read them all.
 
 ## Before any work
@@ -93,7 +93,7 @@ its trigger.
 1. The workspace. When `exists` is true, use it: read `<ws>/state/state.md` and `<ws>/state/workspace.yaml`
    and resume from what they record, asking nothing about where the record is; never redo a stage
    they close. Run `uv run --project <crew> developer sdlc status` and follow its next gate; the
-   process is `developer sdlc guide`, and only the Lead runs `developer sdlc approve`. When `exists` is false, run **Set up the workspace** (`modes/setup.md`) before any
+   process is `developer sdlc guide`, and only the Lead runs `developer sdlc approve`. When `exists` is false, run **Set up the workspace** (`flows/setup.md`) before any
    other mode: it asks the owner to start fresh, rebuild from the agent files `found` lists, or regenerate from a directory they
    name. Then say the acting account: `account` from resolve,
    with the remote URLs, read with the folder's own environment. When `state/workspace.yaml` has no
@@ -102,7 +102,7 @@ its trigger.
    Before every outward act, re-read it and stop on a difference. When `state/workspace.yaml` has
    no `roles: allow:` record, ask once which guarded acts the project allows, recommending
    `repo-create` for a new project with no remote and none for a codebase with one, and record the
-   answer with the owner's words (`modes/setup.md`, Guarded acts).
+   answer with the owner's words (`flows/setup.md`, Guarded acts).
 
    A bare `/developer` on a workspace whose `state/state.md` has a `## Now` list resumes it, with no
    survey and no mode: re-create the drift-check CronCreate, run `developer wake check --session <this

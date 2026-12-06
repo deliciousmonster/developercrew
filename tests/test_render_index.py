@@ -172,7 +172,7 @@ class TargetHarness(unittest.TestCase):
         self.assertIn("#### Host build cache and ABI changes", files["skills/developer/roles/engineer-wasm-components.md"])
 
     def test_developer_works_a_local_target_through_its_own_harness(self):
-        local = (ROOT / "skills/developer/modes/local-target.md").read_text()
+        local = (ROOT / "skills/developer/flows/local-target.md").read_text()
         for phrase in ("its lane tool opens worktrees", "observer or worker", "act as an observer", "never ask it to hold",
                        "`board-read` and `board-write`"):
             self.assertRegex(local, phrase)

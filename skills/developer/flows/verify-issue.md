@@ -7,5 +7,5 @@
    survey.
 4. Check upstream branches and open PRs for work that already fixes it; if one does, report it and
    stop.
-5. Report the verdict, the evidence and a recommendation, then continue under **Carry an issue** (`modes/carry-issue.md`)
+5. Report the verdict, the evidence and a recommendation, then continue under **Carry an issue** (`flows/carry-issue.md`)
    if the owner agrees.
