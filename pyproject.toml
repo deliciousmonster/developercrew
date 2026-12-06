@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.8.0"
+version = "0.9.0"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.37.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.38.0" }
 
 [build-system]
 requires = ["hatchling"]
@@ -29,30 +29,39 @@ build-backend = "hatchling.build"
 packages = ["src/developercrew"]
 
 [tool.crewkit]
+# Generated from crew.spec.yaml's `install:` by `crewkit spec generate`: what every crew installs,
+# then this crew's own hooks and prerequisites.
+name = "developercrew"
 skills = ["developer"]
 repo = "deliciousmonster/developercrew"
-bin = ["developer"]   # ~/.local/bin/developer, so a command is `developer gates ...` with no alias
-agents_dir = ".claude/agents"   # developer-<role>.md, rendered by `developer render`, copied to ~/.claude/agents/
-# Prints the nearest agents/state/state.md (or agents/developer/state.md, not yet lifted) at session start,
-# compaction included.
+bin = ["developer"]
+agents_dir = ".claude/agents"
 hook = "uv run --no-sync --project {crew_path} developer memory state"
 
-# Hold each role to tools.yaml in any permission mode (src/developercrew/guard.py, generated from the spec's `guard:`,
-# reading the .claude/roles.json `developer render` writes).
+# `crewkit lint`: each flow a role runs declares its tools on a **Tools:** line, held to tools.yaml.
+[tool.crewkit.flows]
+tools = "src/developercrew/config/tools.yaml"
+crew = "src/developercrew/config/crew.yaml"
+path = "skills/developer/modes/{flow}.md"
+
+# Hold each role to tools.yaml in any permission mode: crewkit.hook over the .claude/roles.json render writes, then
+# the spec's `guard:` checks.
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
-matcher = "Bash|Monitor|mcp__.*|Agent|Task|Workflow|Edit|Write|NotebookEdit|WebFetch|WebSearch"
+matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Task|Workflow|CronCreate|CronList|CronDelete|TaskStop"
 command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py pre"
 
+# Send a subagent back when the spec's `guard: stop` finds its work unfinished.
 [[tool.crewkit.hooks]]
 event = "SubagentStop"
 command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py stop"
 
+# The cycle's tokens and API price after each reply (crewkit.stopline).
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline developer || true"
 
-# Blocks the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
+# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop developer --workspace agents/state/state.md || true"

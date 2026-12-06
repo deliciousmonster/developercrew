@@ -28,35 +28,12 @@ render_check: [run, --check]
 # `developer gates` (src/developercrew/tools/guard.py).
 guard:
   stop: developercrew.tools.guard:stop
-install: |
-  [tool.crewkit]
-  skills = ["developer"]
-  repo = "deliciousmonster/developercrew"
-  bin = ["developer"]   # ~/.local/bin/developer, so a command is `developer gates ...` with no alias
-  agents_dir = ".claude/agents"   # developer-<role>.md, rendered by `developer render`, copied to ~/.claude/agents/
-  # Prints the nearest agents/state/state.md (or agents/developer/state.md, not yet lifted) at session start,
-  # compaction included.
-  hook = "uv run --no-sync --project {crew_path} developer memory state"
-
-  # Hold each role to tools.yaml in any permission mode (src/developercrew/guard.py, generated from the spec's `guard:`,
-  # reading the .claude/roles.json `developer render` writes).
-  [[tool.crewkit.hooks]]
-  event = "PreToolUse"
-  matcher = "Bash|Monitor|mcp__.*|Agent|Task|Workflow|Edit|Write|NotebookEdit|WebFetch|WebSearch"
-  command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py pre"
-
-  [[tool.crewkit.hooks]]
-  event = "SubagentStop"
-  command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py stop"
-
-  [[tool.crewkit.hooks]]
-  event = "Stop"
-  command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline developer || true"
-
-  # Blocks the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
-  [[tool.crewkit.hooks]]
-  event = "Stop"
-  command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop developer --workspace agents/state/state.md || true"
+# What install adds beyond what every crew has (crewkit.generate.install_toml): the SessionStart hook that prints the
+# nearest agents/state/state.md, compaction included, and the modes the role flows live in.
+install:
+  repo: deliciousmonster/developercrew
+  hook: uv run --no-sync --project {crew_path} developer memory state
+  flows: skills/developer/modes/{flow}.md
 config:
   agents:
     # CrewAI agents. `tier` is this repository's addition: src/developercrew/config/models.yaml maps it to a model per
