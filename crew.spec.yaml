@@ -5,24 +5,23 @@ name: developercrew
 skill: developer
 command: developer
 purpose: A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan.
-# `developer <area>`: crewkit's installer, sdlc, wake and console, then each area, which imports only itself and never
-# CrewAI. `run_crew` and `dry_run` are the headless CrewAI run (developercrew.run), billed to an API key or the plan.
+# `developer <area>`: crewkit's installer and the commands crewkit gives every crew (`workspace`, with resolve, init and
+# migrate from the layout's workspace.commands; `sdlc`, `wake`, `console`, `flow`, `upload`, `usage`, `questions`), then
+# each area, which imports only itself and never CrewAI. `run_crew` and `dry_run` are the headless CrewAI run
+# (developercrew.run), billed to an API key or the plan.
 cli:
   commands:
-    workspace: crewkit.rebuild              # crewkit's; resolve, init and migrate from the layout's workspace.commands
     render: developercrew.render:cli
     gates: developercrew.tools.gates:cli
     memory: developercrew.tools.state:cli
     catalog: developercrew.tools.catalog:cli
     second-opinion: developercrew.tools.second_opinion:cli
-    usage: crewkit.usage                    # crewkit's, per ticket by default (`usage:` below)
   run: developercrew.run:entry
 # Its briefs follow each role's language track (src/developercrew/render/), so `render` is one of its commands.
 render: command
 # `developer usage` (crewkit.usage): the cycle a /developer prompt starts; a bare call totals each Linear ticket's
 # agents (by the key in their labels) across the folder's sessions.
 usage:
-  command: /developer
   default: keys
 render_check: [run, --check]
 # After crewkit's guard: SubagentStop sends an Engineer back when it edited code after its last passing
