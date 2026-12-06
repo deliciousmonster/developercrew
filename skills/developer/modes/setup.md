@@ -4,18 +4,6 @@ Read when `developer workspace resolve` reports `exists: false`: the working dir
 `agents/state/state.md`. A folder that has one is used as it is, with nothing asked. This runs once
 per folder, before any other mode.
 
-**An older record.** When resolve reports `legacy` (an `agents/developer/` record, the layout before
-2026-10-28), lift it instead of asking steps 1 to 4: run step 2, then
-`uv run --project <crew> developer workspace migrate <workdir>`, which prints the plan and changes
-nothing. It moves each entry up into `agents/` (`git mv` for what the folder tracks, a rename for the
-rest), `README.md`'s prose into `AGENTS.md` above the map, `state.md`, `workspace.yaml`,
-`decisions.md` and `findings.md` into `state/`, `MIGRATION.md` and `manifest.json` into `archive/`,
-and each `evidence-<date>/` into `evidence/<date>/`. A collision refuses the whole plan and lists
-each one; reconcile them by hand and plan again. The text outside `journal/`, `evidence/`,
-`archive/` and `state/decisions.md` is rewritten to the new paths, and `archive/path-moves.md` maps
-each old path to its new one. Show the owner the plan and ask: apply or stop. Then rerun with
-`--apply`, then plan and apply `migrate <workdir> --sdlc` for the SDLC deliverables, and do step 5.
-
 1. **Ask.** Say which folder the workspace will go in, list what `found` holds (folders under the
    working directory that look like agent records: an `agents/<name>/`, a folder with a `state.md` or an `AGENTS.md` and journal), and ask with
    AskUserQuestion. Recommend **Search the project** when `found` is not empty, and **Start fresh**

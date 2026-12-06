@@ -44,7 +44,7 @@ It needs macOS or Linux, with git and [uv](https://docs.astral.sh/uv/). Without 
    It links `skills/developer` to `~/.claude/skills/developer`, writes
    `~/.config/developercrew/crew-path`, and adds a `SessionStart` hook to `~/.claude/settings.json`,
    `uv run --no-sync --project <clone> developer memory state`, which prints the nearest
-   `agents/state/state.md` (or `agents/developer/state.md`, a record not yet lifted) at session start and
+   `agents/state/state.md` at session start and
    after compaction. Running it again changes
    nothing; `developer doctor` repeats the prerequisite check, and `developer update` reports whether this clone or its
    crewkit pin is behind (once a day, changing nothing; `/developer` runs it first).
@@ -171,14 +171,13 @@ row, as the spec's `usage.default: keys` says. `developer flow
   an outbound capability the role does not hold, so an Engineer cannot file and a Janitor cannot ssh;
   any tool no capability it holds binds, so a Janitor cannot Edit; and any spawn, since every role
   runs as one copy. It denies the never-list to every agent, the Lead included, whose working
-  directory is inside a workspace (a record at `agents/`, or one at `agents/developer/` not yet
-  lifted). Reads and builds pass. A `general-purpose` agent is held to the
+  directory is inside a workspace (a record at `agents/`). Reads and builds pass. A `general-purpose` agent is held to the
   never-list only, since it has no role.
 - SubagentStop sends back, once, a role holding `gates` that edited code (not `.md`, not the
   record) with no passing `developer gates` run after its last edit.
 
 A workspace whose practice differs sets a `roles:` section in its `state/workspace.yaml` (the template
-shows it, commented out; `agents/developer/workspace.yaml` in a record not yet lifted), read on every call:
+shows it, commented out), read on every call:
 
 - `grant` and `revoke` map a role (`engineer` covers each `developer-engineer-<language>`, `*` every role) to
   capability names, so a project whose Engineers push their own lanes grants them `lane-push`.
@@ -211,10 +210,8 @@ repository's root belongs to its project. It takes the employment crew's shape: 
 and findings, and `journal/`, `knowledge/`, `evidence/`, `tools/`, `targets/` and `archive/` beside
 it. `config/layout.yaml` declares it once: the paths code names, and what each file holds and when
 to load it, which `developer workspace init` writes into the record's `AGENTS.md` and `developer
-render` into `INDEX.md`. A record in the older `agents/developer/` layout is lifted into `agents/`
-by `developer workspace migrate <folder> [--apply]` (crewkit's migrate): `git mv` for what is
-tracked, refused with each collision listed before anything moves, and `archive/path-moves.md`
-mapping each old path to its new one.
+render` into `INDEX.md`. `developer workspace migrate <folder> [--from <dir>] [--apply]` (crewkit's
+migrate) gathers agent files kept elsewhere into it and puts loose evidence and knowledge in shape.
 
 ## Claude Code
 

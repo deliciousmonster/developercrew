@@ -1451,18 +1451,11 @@
    "gated": false
   }
  },
- "layouts": [
-  {
-   "workspace": "agents",
-   "state": "agents/state/state.md",
-   "settings": "agents/state/workspace.yaml"
-  },
-  {
-   "workspace": "agents/developer",
-   "state": "agents/developer/state.md",
-   "settings": "agents/developer/workspace.yaml"
-  }
- ],
+ "record": {
+  "workspace": "agents",
+  "state": "agents/state/state.md",
+  "settings": "agents/state/workspace.yaml"
+ },
  "subagents_never": [
   "Bash(* sdlc approve*)",
   "Bash(* sdlc * approve*)",

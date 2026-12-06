@@ -27,13 +27,13 @@ def lead_rules(rules: list[str] | None = None) -> str:
 
 
 def find_repo(cwd) -> Path | None:
-    """The folder at or above `cwd` whose record, in either layout (layout.record), holds a state file."""
+    """The folder at or above `cwd` whose record (layout.record) holds a state file."""
     found = layout.record(cwd)
-    return found[0] if found and (found[0] / found[1]["state"]).is_file() else None
+    return found if found and (found / layout.PLACE["state"]).is_file() else None
 
 
 def sdlc_line(ws: Path) -> str:
-    """crewkit's stage and next gate for the workspace's projects, after the state; none in the older layout."""
+    """crewkit's stage and next gate for the workspace's projects, after the state."""
     from crewkit.sdlc import line
 
     try:
@@ -43,14 +43,12 @@ def sdlc_line(ws: Path) -> str:
 
 
 def render(repo: Path, cap: int = CAP) -> str:
-    lay = layout.record(repo)[1]
-    file, ws = repo / lay["state"], repo / lay["workspace"]
-    tail = sdlc_line(ws) if lay is layout.LAYOUTS[0] else ""
+    file, ws = repo / layout.PLACE["state"], repo / layout.PLACE["workspace"]
+    tail = sdlc_line(ws)
     cap -= len(tail.encode())
-    mapped = ("mapped by its AGENTS.md (state/, journal/, knowledge/, evidence/, targets/)" if lay is layout.LAYOUTS[0] else
-              "in the layout before 2026-10-28, which `developer workspace migrate` lifts into agents/")
     text = (f"# Developer crew workspace for `{repo}`\n\nPrinted by the developer crew's `developer memory state` from `{file}`. "
-            f"The rest of this folder's record is in\n`{ws}/`, {mapped}.\n\n{file.read_text(errors='replace').strip()}\n")
+            f"The rest of this folder's record is in\n`{ws}/`, mapped by its AGENTS.md (state/, journal/, knowledge/, "
+            f"evidence/, targets/).\n\n{file.read_text(errors='replace').strip()}\n")
     if len(text.encode()) <= cap:
         return text + tail
     note = f"\n[cut at {cap} bytes; Read {file} for the rest]\n"

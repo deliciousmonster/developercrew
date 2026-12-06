@@ -74,35 +74,23 @@ class Pre(unittest.TestCase):
             self.assertIsNone(pre("developer-reviewer", "", tool="WebSearch"))
             self.assertIn("holds no capability", pre("developer-reviewer", "", cwd=inside, tool="WebSearch"))
 
-    def test_a_record_in_either_layout_binds_the_never_list_and_its_roles(self):
-        """Until every checkout has moved, a record at agents/developer/ (state.md and workspace.yaml at its root)
-        binds as one at agents/ does, found by its workspace.yaml or its state.md: the crew's never-list, and a
-        never form only its roles: holds."""
+    def test_a_record_binds_the_never_list_and_its_roles(self):
+        """A record at agents/, found by its workspace.yaml or its state.md, binds the crew's never-list and a never
+        form only its roles: holds."""
         roles = 'roles:\n  never: ["Bash(acme start *)"]\n'
-        for state, settings in (("agents/state/state.md", "agents/state/workspace.yaml"),
-                                ("agents/developer/state.md", "agents/developer/workspace.yaml")):
-            for files in ({settings: roles}, {state: "# state\n", settings: roles}):
-                with self.subTest(files=sorted(files)), tempfile.TemporaryDirectory() as tmp:
-                    d = Path(tmp).resolve()
-                    for rel, text in files.items():
-                        (d / rel).parent.mkdir(parents=True, exist_ok=True)
-                        (d / rel).write_text(text)
-                    for cwd in (d, d / "src", d / Path(settings).parent, d / "agents"):
-                        self.assertIn("`Bash(git stash)` is on the crew's never-list", pre(None, "git stash", cwd=str(cwd)) or "")
-                        self.assertIn("`Bash(acme start *)` is on the crew's never-list",
-                                      pre(None, "acme start --dir x", cwd=str(cwd)) or "", "a never form only roles: holds")
-                    self.assertIsNone(pre(None, "acme start --dir x", cwd="/nowhere"))
-                    self.assertIsNone(pre(None, "git stash", cwd="/nowhere"))
-
-    def test_the_current_layout_wins_where_a_folder_holds_both(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            d = Path(tmp).resolve()
-            for rel, text in (("agents/state/workspace.yaml", 'roles:\n  never: ["Bash(acme start *)"]\n'),
-                              ("agents/developer/workspace.yaml", 'roles:\n  never: ["Bash(acme stop *)"]\n')):
-                (d / rel).parent.mkdir(parents=True, exist_ok=True)
-                (d / rel).write_text(text)
-            self.assertIn("never-list", pre(None, "acme start", cwd=str(d)) or "")
-            self.assertIsNone(pre(None, "acme stop", cwd=str(d)), "one record a folder, the current layout's")
+        state, settings = "agents/state/state.md", "agents/state/workspace.yaml"
+        for files in ({settings: roles}, {state: "# state\n", settings: roles}):
+            with self.subTest(files=sorted(files)), tempfile.TemporaryDirectory() as tmp:
+                d = Path(tmp).resolve()
+                for rel, text in files.items():
+                    (d / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (d / rel).write_text(text)
+                for cwd in (d, d / "src", d / Path(settings).parent, d / "agents"):
+                    self.assertIn("`Bash(git stash)` is on the crew's never-list", pre(None, "git stash", cwd=str(cwd)) or "")
+                    self.assertIn("`Bash(acme start *)` is on the crew's never-list",
+                                  pre(None, "acme start --dir x", cwd=str(cwd)) or "", "a never form only roles: holds")
+                self.assertIsNone(pre(None, "acme start --dir x", cwd="/nowhere"))
+                self.assertIsNone(pre(None, "git stash", cwd="/nowhere"))
 
     def test_the_rendered_policy_names_every_rendered_agent(self):
         agents = {p.stem for p in (guard.ROLES.parent / "agents").glob("*.md")}

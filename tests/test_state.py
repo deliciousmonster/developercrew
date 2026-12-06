@@ -86,31 +86,22 @@ class State(unittest.TestCase):
         self.assertIn("1. Never add Claude attribution of any kind (Co-Authored-By,", text)
         self.assertLess(text.index("## Primary edicts"), text.index("## Standing rules"))
 
-    def test_it_prints_the_state_of_a_record_in_either_layout(self):
-        """Until every checkout has moved, a record at agents/developer/ prints as one at agents/state/ does; where a
-        folder holds both, the current layout's."""
-        for state in ("agents/state/state.md", "agents/developer/state.md"):
-            with self.subTest(state=state):
-                d = scratch()
-                (d / state).parent.mkdir(parents=True)
-                (d / state).write_text("# State\n\nThe queue is empty.\n")
-                (d / state).with_name("workspace.yaml").write_text("vcs: {kind: none}\n")
-                for cwd in (d, d / Path(state).parent, d / "agents"):
-                    self.assertEqual(find_repo(cwd), d)
-                    text = hook("--cwd", str(cwd), "--text").stdout
-                    self.assertIn("The queue is empty.", text)
-                    self.assertIn(f"from `{d / state}`", text)
-                    out = json.loads(hook("--cwd", str(cwd)).stdout)["hookSpecificOutput"]["additionalContext"]
-                    self.assertIn("The queue is empty.", out)
+    def test_it_prints_the_state_of_a_record(self):
+        state = "agents/state/state.md"
         d = scratch()
-        for state, line in (("agents/developer/state.md", "Old."), ("agents/state/state.md", "New.")):
-            (d / state).parent.mkdir(parents=True, exist_ok=True)
-            (d / state).write_text(f"# State\n\n{line}\n")
-        self.assertIn("New.", render(d))
-        self.assertNotIn("Old.", render(d))
+        (d / state).parent.mkdir(parents=True)
+        (d / state).write_text("# State\n\nThe queue is empty.\n")
+        (d / state).with_name("workspace.yaml").write_text("vcs: {kind: none}\n")
+        for cwd in (d, d / Path(state).parent, d / "agents"):
+            self.assertEqual(find_repo(cwd), d)
+            text = hook("--cwd", str(cwd), "--text").stdout
+            self.assertIn("The queue is empty.", text)
+            self.assertIn(f"from `{d / state}`", text)
+            out = json.loads(hook("--cwd", str(cwd)).stdout)["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("The queue is empty.", out)
         only = scratch()
-        (only / "agents/developer").mkdir(parents=True)
-        (only / "agents/developer/workspace.yaml").write_text("vcs: {kind: none}\n")
+        (only / "agents/state").mkdir(parents=True)
+        (only / "agents/state/workspace.yaml").write_text("vcs: {kind: none}\n")
         self.assertEqual((find_repo(only), hook("--cwd", str(only)).stdout), (None, ""), "a record with no state prints nothing")
 
     def test_it_prints_the_leads_standing_rules_ahead_of_the_state_at_start_and_after_compact(self):
@@ -142,7 +133,7 @@ class State(unittest.TestCase):
         self.assertRegex(text, r"\[cut at \d+ bytes; Read .*state\.md for the rest\]\n\n## SDLC\n\nsdlc: .*\n$")
         self.assertRegex(text, r"a line of state é\n\n\[cut")
 
-    def test_it_prints_the_sdlc_line_after_the_state_in_the_current_layout_only(self):
+    def test_it_prints_the_sdlc_line_after_the_state(self):
         from crewkit.sdlc import scaffold
 
         d = repo()
@@ -152,10 +143,6 @@ class State(unittest.TestCase):
         scaffold(ws)
         out = json.loads(hook("--cwd", str(d / "src")).stdout)["hookSpecificOutput"]["additionalContext"]
         self.assertRegex(out, r"## SDLC\n\nsdlc project: brief; next: .+\n$")
-        old = repo()
-        (old / "agents/developer").mkdir(parents=True)
-        (old / "agents/developer/state.md").write_text("# Old state\n")
-        self.assertNotIn("## SDLC", render(old))
 
     def test_no_stdin_is_read_with_cwd_an_unreadable_one_counts_as_empty_and_it_starts_fast(self):
         class Broken(io.StringIO):

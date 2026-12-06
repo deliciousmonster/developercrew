@@ -2491,16 +2491,15 @@ config:
     # folder's only one, so `root` is agents/ itself, in the employment crew's shape: AGENTS.md (the map)
     # and CLAUDE.md (@AGENTS.md) at its root and everything else in the folders below.
     # It is read over crewkit's base (crewkit.layout.BASE: the map file, state, settings, decisions, journal,
-    # evidence, knowledge, archive and the SDLC deliverables' paths, the junk rules, and the rules for design/ and
-    # archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
+    # evidence, knowledge, archive and the SDLC deliverables' paths, the build-output junk rules, and the rules for
+    # design/ and archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
     # `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
     # load it, rendered into AGENTS.md (between its <!-- map --> markers, by `developer workspace init`
-    # and `migrate`) and into INDEX.md's workspace section (by `developer render`); `legacy` is the
-    # older agents/developer/ layout `developer workspace migrate` lifts from.
+    # and `migrate`) and into INDEX.md's workspace section (by `developer render`).
     # templates/workspace/ seeds a new record with the files this names. The SDLC deliverables (brief.md,
     # interview.md, requirements.md, design/, development.md) come from crewkit's templates and their map
     # lines from crewkit.sdlc.SDLC_MAP, merged after `map` with `sdlc.load_when`; `sdlc.sources` are the
-    # legacy files `migrate --sdlc` lists as draft sources (`crewkit sdlc guide` has the process).
+    # files `migrate --sdlc` lists as draft sources (`crewkit sdlc guide` has the process).
 
     root: agents
 
@@ -2598,23 +2597,3 @@ config:
           vcs.push: vcs.push
           vcs.base: vcs.base
           clone_root: clone_root
-
-    # The layout before 2026-10-28: the record in agents/developer/ with its files at its root. `moves`
-    # names where each root entry goes (any other folder keeps its name, a root file the template lacks
-    # goes to archive/, each evidence-<date>/ folds into evidence/<date>/, and a folder placed inside
-    # another, procedures/ into knowledge/procedures/, folds in file by file); `history` is what keeps the
-    # old paths in its text, as it was written. Until every checkout has moved, the guard and the
-    # SessionStart hook find a record in this layout too (layout.LAYOUTS), so the crew and the move land
-    # in either order.
-    legacy:
-      root: agents/developer
-      moves:
-        README.md: AGENTS.md
-        state.md: state/state.md
-        workspace.yaml: state/workspace.yaml
-        decisions.md: state/decisions.md
-        findings.md: state/findings.md
-        MIGRATION.md: archive/MIGRATION.md
-        manifest.json: archive/manifest.json
-        procedures: knowledge/procedures
-      history: [journal, evidence, archive, state/decisions.md]

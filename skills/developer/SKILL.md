@@ -65,7 +65,7 @@ This file names the order of work and what to load when.
 Resolve them next, after the update check in **Before any work**, with `uv run --project <crew> developer workspace resolve [<path>] [<repo>]`,
 which clones a repository that is not checked out yet and, wherever the target has a github.com
 remote, runs `git pull --ff-only` and nothing more. Its JSON gives `workdir`, `ws`, `exists`,
-`legacy` (an `agents/developer/` record in the older layout, or null), `found`, `vcs`, `account` (the GitHub login gh acts as, or null, and the git author) and `target` (its `dir`, `record` and the pull's outcome); a pull that
+`found`, `vcs`, `account` (the GitHub login gh acts as, or null, and the git author) and `target` (its `dir`, `record` and the pull's outcome); a pull that
 could not fast-forward leaves the tree as it was, so say so and work on what is there. Exit 2 means
 a word is not a path or a repository: ask with AskUserQuestion, do nothing else.
 
@@ -94,8 +94,7 @@ its trigger.
    and resume from what they record, asking nothing about where the record is; never redo a stage
    they close. Run `uv run --project <crew> developer sdlc status` and follow its next gate; the
    process is `developer sdlc guide`, and only the Lead runs `developer sdlc approve`. When `exists` is false, run **Set up the workspace** (`modes/setup.md`) before any
-   other mode: it lifts the `legacy` record when resolve names one, and otherwise asks the owner to
-   start fresh, rebuild from the agent files `found` lists, or regenerate from a directory they
+   other mode: it asks the owner to start fresh, rebuild from the agent files `found` lists, or regenerate from a directory they
    name. Then say the acting account: `account` from resolve,
    with the remote URLs, read with the folder's own environment. When `state/workspace.yaml` has no
    `account:` record, or it differs, ask the owner once to confirm and record the answer there

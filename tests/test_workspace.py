@@ -113,86 +113,38 @@ class Target(unittest.TestCase):
         self.assertEqual(self.resolve(str(self.seed), dry=True)["account"], {"github": None, "git_author": "Some One <one@example.com>"})
 
 
-class AgentsRoot(unittest.TestCase):
-    """An agents/developer/ record, the older layout, found by resolve and lifted into agents/ by migrate."""
+class Gather(unittest.TestCase):
+    """A record kept elsewhere in the folder, found by resolve and gathered into agents/ by migrate --from."""
 
     def setUp(self):
         self.d = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.d)
         git(self.d, "init", "-q")
-        old = self.d / "agents/developer"
-        for rel, text in {"README.md": "# Our record\n\nRead `state.md` first, then `decisions.md`.\n",
-                          "state.md": "Record: `agents/developer/`. Gate: `zsh agents/developer/tools/gate.sh`.\n",
-                          "workspace.yaml": "roles:\n  gate: {command: agents/developer/tools/gate.sh}\n",
-                          "decisions.md": "- 2026-10-16: the record is agents/developer.\n", "findings.md": "# Findings\n",
-                          "MIGRATION.md": "m\n", "journal/2026-10-27.md": "Wrote agents/developer/evidence/2026-10-27/x.log.\n",
-                          "knowledge/INDEX.md": "Paths are relative to `agents/developer/knowledge/`.\n",
-                          "knowledge/roles/lead.md": "`python3 agents/developer/tools/status.py`\n",
-                          "evidence/2026-10-08/a.log": "a\n", "tools/gate.sh": "echo agents/developer/evidence\n",
-                          "procedures/merge-roll-smoke.md": "Run agents/developer/tools/gate.sh.\n"}.items():
-            (old / rel).parent.mkdir(parents=True, exist_ok=True)
-            (old / rel).write_text(text)
-        (old / "evidence-2026-10-08").symlink_to("evidence/2026-10-08")
+        for rel, text in {"notes/state.md": "Where it stands.\n", "notes/journal/2026-10-27.md": "# 2026-10-27\n\nran\n",
+                          "notes/knowledge/Gate.md": "Run the gate.\n"}.items():
+            (self.d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.d / rel).write_text(text)
 
-    def test_resolve_names_the_older_record_and_initializes_nothing_over_it(self):
-        found = workspace.resolve([], cwd=self.d / "agents/developer/knowledge", home=self.d, dry=True, init=True)
-        self.assertEqual((found["workdir"], found["exists"], found["created"]), (self.d, False, None))
-        self.assertEqual(found["legacy"], self.d / "agents/developer")
-        self.assertIn("agents/developer", found["found"])
-        self.assertFalse((self.d / "agents/state").exists())
-
-    def test_migrate_lifts_it_into_agents_and_renders_the_map(self):
+    def test_resolve_names_it_and_migrate_gathers_it_once(self):
         from click.testing import CliRunner
 
         from developercrew.tools import layout
-        out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--apply"])
+        found = workspace.resolve([], cwd=self.d, home=self.d, dry=True)
+        self.assertEqual((found["workdir"], found["exists"]), (self.d, False))
+        self.assertIn("notes", found["found"])
+        self.assertEqual(CliRunner().invoke(workspace.cli, ["init", str(self.d)]).exit_code, 0)
+        out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--from", str(self.d / "notes"), "--apply"])
         self.assertEqual(out.exit_code, 0, out.output)
         ws = self.d / "agents"
-        self.assertEqual(sorted(p.name for p in ws.iterdir() if p.is_file()), ["AGENTS.md", "CLAUDE.md"])
-        self.assertEqual(sorted(p.name for p in ws.iterdir() if p.is_dir()),
-                         ["archive", "evidence", "journal", "knowledge", "state", "targets", "tools"])
-        text = (ws / "AGENTS.md").read_text()
-        self.assertTrue(text.startswith("# Our record\n\nRead `state/state.md` first, then `state/decisions.md`.\n"), text)
-        self.assertIn(layout.render_map(), text)
-        self.assertEqual((ws / "state/state.md").read_text(), "Record: `agents/`. Gate: `zsh agents/tools/gate.sh`.\n")
-        self.assertIn("agents/tools/gate.sh", (ws / "state/workspace.yaml").read_text())
-        self.assertIn("agents/developer", (ws / "state/decisions.md").read_text(), "a ruling keeps its words")
-        self.assertIn("agents/developer/evidence", (ws / "journal/2026-10-27.md").read_text(), "history keeps its paths")
-        self.assertEqual((ws / "knowledge/roles/lead.md").read_text(), "`python3 agents/tools/status.py`\n")
-        self.assertEqual((ws / "knowledge/procedures/merge-roll-smoke.md").read_text(), "Run agents/tools/gate.sh.\n",
-                         "procedures/, which dev's tree still tracks, folds into knowledge/")
-        self.assertTrue((ws / "archive/MIGRATION.md").is_file() and (ws / "archive/path-moves.md").is_file())
-        self.assertFalse((ws / "developer").exists())
-        found = workspace.resolve([], cwd=ws / "state", home=self.d, dry=True)
-        self.assertEqual((found["workdir"], found["exists"], found["legacy"]), (self.d, True, None))
-        self.assertTrue(workspace.inside(ws / "knowledge") and not workspace.inside(self.d))
-
-    def test_a_second_migrate_changes_nothing(self):
-        from click.testing import CliRunner
-
-        def files():
-            return {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
-
-        self.assertEqual(CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--apply"]).exit_code, 0)
-        (self.d / "agents/knowledge/INDEX.md").write_text("# Index\n")  # a target's role index keeps its name
-        before = files()
+        self.assertEqual((ws / "state.md").read_text(), "Where it stands.\n")
+        self.assertEqual((ws / "journal/2026-10-27.md").read_text(), "# 2026-10-27\n\nran\n")
+        self.assertIn(layout.render_map(), (ws / "AGENTS.md").read_text())
+        before = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
         out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--apply"])
-        self.assertEqual(out.exit_code, 0, out.output)
         self.assertIn("already in this layout", out.output)
         self.assertIn("applied 0 steps", out.output)
-        self.assertEqual(files(), before, "a rerun on the lifted record changes no byte")
-
-    def test_a_collision_refuses_and_moves_nothing(self):
-        from click.testing import CliRunner
-
-        (self.d / "agents/developer/evidence-2026-10-09").mkdir()
-        (self.d / "agents/developer/evidence-2026-10-09/b.log").write_text("b\n")
-        (self.d / "agents/developer/evidence/2026-10-09").mkdir()
-        (self.d / "agents/developer/evidence/2026-10-09/b.log").write_text("other\n")
-        out = CliRunner().invoke(workspace.cli, ["migrate", str(self.d), "--apply"])
-        self.assertNotEqual(out.exit_code, 0)
-        self.assertIn("evidence-2026-10-09/b.log", out.output)
-        self.assertTrue((self.d / "agents/developer/state.md").is_file())
-        self.assertFalse((self.d / "agents/AGENTS.md").exists())
+        after = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
+        self.assertEqual(after, before, "a rerun changes no byte")
 
 
 class Sdlc(unittest.TestCase):
@@ -212,7 +164,7 @@ class Sdlc(unittest.TestCase):
         return {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
 
     def live(self):
-        """A workspace as the crew's 0.1.0 left one: state, map, a target and a legacy PLAN.md, no deliverables."""
+        """A workspace as the crew's 0.1.0 left one: state, map, a target and a PLAN.md, no deliverables."""
         for rel, text in {"agents/state/state.md": "# State\n\n## Status\n\n| Item | State | Next |\n",
                           "agents/state/workspace.yaml": "vcs:\n  kind: git\n", "agents/AGENTS.md": "# Ours\n\nno map here\n",
                           "agents/targets/example/PLAN.md": "# Plan\n", "agents/journal/2026-11-01.md": "x\n"}.items():
@@ -308,9 +260,8 @@ class Layout(unittest.TestCase):
         from developercrew.tools import layout
         self.assertIn(layout.render_map(), (TEMPLATE / "AGENTS.md").read_text())
         self.assertEqual((TEMPLATE / "CLAUDE.md").read_text(), "@AGENTS.md\n")
-        self.assertEqual(layout.LAYOUTS, [
-            {"workspace": layout.ROOT, "state": f"{layout.ROOT}/state/state.md", "settings": f"{layout.ROOT}/state/workspace.yaml"},
-            {"workspace": "agents/developer", "state": "agents/developer/state.md", "settings": "agents/developer/workspace.yaml"}])
+        self.assertEqual(layout.PLACE, {"workspace": layout.ROOT, "state": f"{layout.ROOT}/state/state.md",
+                                        "settings": f"{layout.ROOT}/state/workspace.yaml"})
         self.assertEqual(workspace.DIR, layout.ROOT)
         from crewkit.sdlc import SDLC_MAP
         for p in set(layout.MAP) - set(SDLC_MAP):

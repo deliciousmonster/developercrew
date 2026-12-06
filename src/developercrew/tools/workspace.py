@@ -16,11 +16,10 @@ from developercrew.tools import layout
 
 ROOT = Path(__file__).resolve().parents[3]
 TEMPLATE = ROOT / "templates/workspace"
-DIR, PATHS, MAP, LEGACY = layout.ROOT, layout.PATHS, layout.MAP, layout.LEGACY
-# An agents/developer/ record (the older layout) is lifted into agents/ by `migrate`; any other is gathered there.
-# With state/state.md in place and no agents/developer/ left, a rerun stops: the record is already lifted.
-LAYOUT = Layout(DIR, LEGACY["root"], TEMPLATE, moves=LEGACY["moves"], history=LEGACY["history"], archive=str(PATHS["archive"]),
-                marker=str(PATHS["state"]), sdlc=True, sdlc_sources=layout.SDLC["sources"])
+DIR, PATHS, MAP = layout.ROOT, layout.PATHS, layout.MAP
+# `migrate` gathers a record kept elsewhere into agents/ (--from) and puts a found one in shape; with state/state.md in
+# place, it only gathers.
+LAYOUT = Layout(DIR, TEMPLATE, marker=str(PATHS["state"]), sdlc=True, sdlc_sources=layout.SDLC["sources"])
 GITHUB = [r"@?([\w.-]+)/([\w.-]+?)(?:\.git)?/?", r"https?://(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?", r"git@github\.com:([\w.-]+)/([\w.-]+?)(?:\.git)?"]
 PLACEHOLDER = "DO-NOT-PUSH-upstream-is-read-only"
 CLONE_ROOT_ENV, CLONE_ROOT_DEFAULT = "DEVELOPERCREW_CLONE_ROOT", "~/src"
@@ -117,18 +116,17 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
         if repo or (kind == "path" and workdir != cwd):
             raise NotATarget(f"{word}: a call names at most one path, then at most one repository")
         workdir, repo = (value, None) if kind == "path" else (workdir, value)
-    workdir = workspace.workdir_of(workspace.workdir_of(workdir, [DIR], str(PATHS["state"])), [LEGACY["root"]], "state.md")
+    workdir = workspace.workdir_of(workdir, [DIR], str(PATHS["state"]))
     ws = workdir / DIR
-    legacy = workdir / LEGACY["root"] if (workdir / LEGACY["root"] / "state.md").is_file() else None
     exists = (ws / PATHS["state"]).is_file()
-    created = workspace.init(workdir, ws, TEMPLATE, sdlc=True) if init and not exists and not legacy else None
+    created = workspace.init(workdir, ws, TEMPLATE, sdlc=True) if init and not exists else None
     if created:
         from crewkit import rebuild
         rebuild.apply(ws, spec())
     root = clone_root(ws, home)
     target = clone(*repo, root, dry) if repo else {"kind": "workdir", "dir": workdir, "folder": None, "pull": {"ran": False, "note": "dry run"} if dry else pull(workdir)}
     target["record"] = ws / PATHS["targets"] / target["folder"] if repo else ws
-    return {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "legacy": legacy, "created": created,
+    return {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "created": created,
             "found": [] if exists or created else workspace.find_records(workdir, DIR),
             "vcs": workspace.policy(workdir, ws / PATHS["settings"].parent), "account": account(workdir), "target": target}
 
@@ -177,8 +175,7 @@ def init_cmd(folder):
 def project_of(folder: Path) -> Path:
     """The project folder migrate works on: folder itself, or the one above it when folder is its workspace."""
     d = folder.resolve()
-    found = layout.record(d)
-    top = found[0] if found else d.parent if d.name == DIR and (d / PATHS["map"]).is_file() else d
+    top = layout.record(d) or (d.parent if d.name == DIR and (d / PATHS["map"]).is_file() else d)
     if d in (top, top / DIR):
         return top
     if top / DIR in d.parents:
@@ -193,16 +190,13 @@ def project_of(folder: Path) -> Path:
 @click.option("--apply", "do", is_flag=True, help="Carry the plan out; without it, only print it.")
 @click.option("--sdlc", "sdlc", is_flag=True, help="Also scaffold the SDLC deliverables the workspace lacks.")
 def migrate_cmd(folder, sources, do, sdlc):
-    """Gather a folder's agent files into its workspace, or lift an agents/developer/ record into agents/ (git mv
-    for what is tracked; refused, with each collision listed, before anything moves). Commits nothing. With --sdlc,
-    also the SDLC deliverables the workspace lacks, and each legacy plan named as a draft source."""
+    """Gather a folder's agent files into its workspace: records kept elsewhere (--from), loose evidence and
+    knowledge put in shape. Commits nothing. With --sdlc, also the SDLC deliverables the workspace lacks, and each
+    plan named as a draft source."""
     planned = migrate.plan(project_of(folder), replace(LAYOUT, sdlc=sdlc), list(sources))
     click.echo(migrate.summary(planned))
     if do:
-        try:
-            done = migrate.apply(planned)
-        except migrate.Refused as e:
-            raise click.ClickException(str(e)) from None
+        done = migrate.apply(planned)
         layout.write_map(planned["ws"])
         click.echo(f"applied {len(done)} steps; nothing committed")
 

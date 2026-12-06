@@ -53,8 +53,7 @@ commit and push it, and records the answer in `state/workspace.yaml` and `state/
 - When the folder is there the crew uses it without asking. When it is not, the owner chooses: a
   fresh one from the template (`developer workspace init`, safe to run again), or one rebuilt
   by `developer workspace migrate` from agent files found in the project or from a
-  directory they name. An `agents/developer/` record, the layout before 2026-10-28, is lifted into
-  `agents/` by the same command (`modes/setup.md`, An older record).
+  directory they name.
 - It holds only that repository's memory: `state/state.md`, the current truth under
   about 8 KB; `journal/<date>.md`, append-only; `state/decisions.md`, the owner's dated rulings;
   `state/findings.md`, defects with their evidence; `knowledge/`, durable facts, one file each with a

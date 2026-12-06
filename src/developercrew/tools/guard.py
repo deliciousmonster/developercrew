@@ -14,10 +14,11 @@ GATE = "uv run --project <crew> developer gates all --profile <language> --dir <
 
 
 def in_record(path: str, policy: dict) -> bool:
-    """Whether a path is inside a workspace, in either layout: under a folder named for it whose working directory
-    holds that layout's state file, so a project's own agents/ code is not taken for the record."""
-    return any(str(d).endswith(f"/{lay['workspace']}") and (Path(str(d)[: -len(lay["workspace"])]) / lay["state"]).is_file()
-               for lay in policy["layouts"] for d in Path(path).parents)
+    """Whether a path is inside a workspace: under a folder named for it whose working directory holds its state
+    file, so a project's own agents/ code is not taken for the record."""
+    place = policy["record"]
+    return any(str(d).endswith(f"/{place['workspace']}") and (Path(str(d)[: -len(place["workspace"])]) / place["state"]).is_file()
+               for d in Path(path).parents)
 
 
 def edits_code(name: str, given: dict, policy: dict) -> bool:
