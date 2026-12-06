@@ -19,9 +19,10 @@ questions:
   - id: commit
     fills: vcs.commit
     type: choice
-    other: true
     ask: Does the crew commit its own changes to agents/?
-    why: The record is versioned however the folder is; this says what the crew does with its changes.
+    why: >-
+      The record is versioned however the folder is; this says what the crew does with its changes. A condition
+      (a branch, a pull request, a remote) goes beside it in workspace.yaml: base, merge, remote and decided.
     options:
       - {value: "yes", label: "Yes", description: "Commit the record with the folder's changes."}
       - {value: "no", label: "No", description: "Leave every change for the owner."}
@@ -31,7 +32,6 @@ questions:
   - id: push
     fills: vcs.push
     type: choice
-    other: true
     ask: Does it push them?
     options:
       - {value: "yes", label: "Yes"}

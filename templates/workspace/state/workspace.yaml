@@ -9,8 +9,10 @@ account:
   git_author:
   decided:
 
-# How this folder is versioned, and what the crew does with its own changes to agents/.
-# kind is found at bootstrap: git, drive (a cloud-synced folder, kept by the sync alone) or none.
+# How this folder is versioned, and what the crew does with its own changes to agents/, in the shape
+# crewkit.workspace.SETTINGS fixes (`developer workspace verify` names a value outside it).
+# kind is found at bootstrap: git, drive (a cloud-synced folder, kept by the sync alone) or none;
+# commit and push are yes, no or ask; the owner's words, and any condition, go in decided.
 vcs:
   kind: {{vcs}}
   commit: ask
@@ -18,6 +20,8 @@ vcs:
   # The ref a lane branches from and diffs against, written <base> in the crew's commands; left
   # empty, upstream's default branch.
   base:
+  # How changes reach base: direct (pushed to it) or pr (only by a merged pull request).
+  merge:
   decided:
 
 # Where a repository named by org/repo is cloned, as <clone_root>/<org>/<repo>. Left empty,
