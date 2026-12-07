@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.18.0 (2026-12-07)
+
+- The Lead reads `knowledge` from `workspace resolve` and offers `developer knowledge sync` for a stale source and the ingest flow (`developer knowledge guide`) for one its notes are behind; a flow that needs the background reads `knowledge/sources.md` first. On crewkit 0.47.0.
+
 ## 0.17.0 (2026-12-07)
 
 - The onboarding asks where the project's own knowledge lives (docs/, ADRs, requirements, a vendor's site), defaulting to the folders beside `agents/`, and declares each answer as a knowledge source (crewkit's docs/knowledge.md); the skill names `developer knowledge --ws <ws> list`. `scripts/push.sh` runs `crewkit denylist` before every push. On crewkit 0.46.2.

@@ -93,9 +93,11 @@ its trigger.
 1. The workspace. When `exists` is true, use it: read `<ws>/state/state.md` and `<ws>/state/workspace.yaml`
    and resume from what they record, asking nothing about where the record is; never redo a stage
    they close. Run `uv run --project <crew> developer sdlc status` and follow its next gate; the
-   process is `developer sdlc guide`, and only the Lead runs `developer sdlc approve`. `developer knowledge --ws
-   <ws> list` names the project's knowledge sources (its docs, ADRs, a vendor's documentation); offer `knowledge
-   sync` for any older than its refresh. When `exists` is false, run **Set up the workspace** (`flows/setup.md`) before any
+   process is `developer sdlc guide`, and only the Lead runs `developer sdlc approve`. `workspace resolve`'s
+   `knowledge` field names the project's sources (its docs, ADRs, a vendor's documentation) that are `stale` or
+   `behind` their notes; offer `developer knowledge --ws <ws> sync` for the first and the ingest flow (`developer
+   knowledge guide`) for the second. Name `agents/knowledge/sources.md` in a role's brief when the work touches
+   what the sources cover. When `exists` is false, run **Set up the workspace** (`flows/setup.md`) before any
    other mode: it asks the owner to start fresh, rebuild from the agent files `found` lists, or regenerate from a directory they
    name. Then say the acting account: `account` from resolve,
    with the remote URLs, read with the folder's own environment. When `state/workspace.yaml` has no
