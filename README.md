@@ -1,22 +1,19 @@
 # developercrew
 
-A crew of agents that works software where it lives. Start it in a folder, or point it at one, and
-it keeps its record of the work in that folder's `agents/`, versioned however the folder
-is: committed with the code, kept by a synced drive, or not at all. This repository holds the
-mechanics alone (roles, tasks, tools, knowledge and the renderer) and nothing
-about any one owner, target or account, so the same crew runs in any project.
+A crew of agents that works software where it lives. Start it in a folder, or point it at one, and it keeps its
+record of the work in that folder's `agents/`. That record is versioned however the folder is: committed with the
+code, kept by a synced drive, or not at all. This repository holds only the mechanics (roles, tasks, tools, knowledge
+and the renderer) and nothing about any one owner, target or account, so the same crew runs in any project.
 
-It works three tracks. On the issue track it files issues a maintainer's agent can fix from: the
-reproduction, a failing test written into the issue as code, the invariant and the upstream design
-that applies, and no fix branch, rebase or pull request unless a maintainer asks and the owner
-decides. On the product track it authors, gates, soaks, publishes and markets its own plugins and
-apps for a product. On the deployments track it serves a product the owner's own company ships as a
-self-hosted runtime: customer engagements from intake to handover, with every act on a customer
-host waiting on the owner naming that host. Public work is attributed to whatever account the working
-directory's own credentials act as, which the workspace records and every outward act re-reads
-(`knowledge/acting-account.md`). The roles run in a hierarchical process with the Lead as
-manager. The definitions live once, in `src/developercrew/config/` and `knowledge/`, and render to
-Claude Code subagents; CrewAI reads the same YAML.
+It works three tracks. On the issue track it files issues a maintainer's agent can fix from, with the reproduction, a
+failing test written into the issue as code, the invariant and the upstream design that applies. It won't open a fix
+branch or pull request unless a maintainer asks and the owner decides. On the product track it authors, gates, soaks,
+publishes and markets the account's own plugins and apps. And on the deployments track it serves a self-hosted
+runtime the owner's own company ships, from a customer's intake to the handover, with every act on a customer host
+waiting until the owner names that host.
+
+Public work is attributed to whatever account the working directory's own credentials act as. The workspace records
+it, and every outward act re-reads it (`knowledge/acting-account.md`).
 
 ## Quickstart
 
@@ -54,19 +51,18 @@ It needs macOS or Linux, with git and [uv](https://docs.astral.sh/uv/). Without 
 
 ## Usage
 
-`/developer [<path>] [@org/repo]`, with an optional issue number, URL, quoted description, goal or
-`import <dir>`, starts the crew in the path (or the current directory) with the session as the Lead, on
-that folder or on the repository named after it. `skills/developer/SKILL.md` is the skill itself, a router
-that reads the arguments and the shared rules; each mode it can run (survey, verify, carry an issue,
-build a product, deliver, pursue a goal, set up the workspace, import, and a local target) is a file under `skills/developer/flows/`,
-read only when that mode runs. `developer install` links `~/.claude/skills/developer/` to the directory. A test
-checks that every task, crew path and mode file it names exists.
+`/developer [<path>] [@org/repo]` starts the crew in the path (or the current directory), with the session as the
+Lead, on that folder or on the repository named after it. After it can come an issue number, a URL, a quoted
+description, a goal in plain words, or `import <dir>`. `skills/developer/SKILL.md` is a router that reads those
+arguments and the shared rules. Each mode it can run (survey, verify, carry an issue, build a product, deliver,
+pursue a goal, set up the workspace, import, or a local target) is a file under `skills/developer/flows/`, read only
+when that mode runs.
 
 | Variable | Meaning | Default |
 |---|---|---|
 | `DEVELOPER_ROOTS` | Extra folders the crew's file tools may read, `:`-separated | unset |
 
-The tools the roles run are commands of their own, each with a page:
+The roles' own tools are commands too, and each has a page:
 
     uv run developer gates all --profile <language> --dir <worktree> --base upstream/main   # docs/gates.md
     uv run developer catalog find --catalog <catalog.json> <words...>                     # docs/catalog.md
@@ -93,62 +89,55 @@ The tools the roles run are commands of their own, each with a page:
 | Security reviewer | deep | deployments | The threat model per deployment and the review of TLS, mutual TLS, secrets, authentication, isolation and data handling; blocks a change on an open must-fix |
 | Janitor | chore | all three | Keeps a shared build box above its disk floor: a lane's build output deleted as its gate returns, queued lanes and the compiler cache trimmed under the floor, finished lanes, merged clean worktrees and stale temp dirs swept; kills nothing |
 
-"Both" is the issue and product tracks. On a target with its own agent harness the crew follows that
-harness and its never-list and adds only the roles it lacks (`knowledge/target-harness.md`): it
-works as the observer or the worker the owner set, under the author the target's record names for
-each kind of work, through the target's own lanes, gates, skills and board, the last bound as
-`board-read` and `board-write` to whatever tracker the record names. On a machine shared with other
-sessions every role that builds or runs keeps to `knowledge/shared-box.md`: peers asked first, build
-slots and the disk floor counted across sessions, and quiet-box holds for load-sensitive runs.
+"Both" is the issue and product tracks, and a test holds every task in `tasks.yaml` to a role that serves its
+track. On a target with its own agent harness, the crew follows that harness and its never-list and adds only the roles
+it lacks (`knowledge/target-harness.md`). There it works as the observer or the worker the owner set, under the author
+the target's record names, through the target's own lanes, gates, skills and board. On a machine shared with other
+sessions, every role that builds or runs keeps to `knowledge/shared-box.md`, so peers are asked first and build slots
+and the disk floor are counted across sessions.
 
-`src/developercrew/config/tasks.yaml` lists the tasks with a `track` each, and a test holds every task to a role that serves its track.
+Whichever session runs `/developer` is the Lead; it reads `skills/developer/roles/lead.md` itself and isn't ever a
+subagent. Every other role is a subagent it briefs, one per unit of work. `developer install` copies each
+`.claude/agents/developer-<role>.md` to `~/.claude/agents/`, a thin agent holding the role's name, description and
+model, and a pointer to `skills/developer/roles/<role>.md`. Since the role reads that file on every invocation, a
+rendered change reaches the next one with no restart. A new role or description won't load until a new session. The Engineer
+renders once per language profile ([docs/languages.md](docs/languages.md)), as `developer-engineer-<language>`.
 
-The Lead is the main session that runs `/developer`, which reads `skills/developer/roles/lead.md` itself; it is never
-a subagent. The other roles are subagents the Lead briefs, one per unit of work. `developer install` copies
-`.claude/agents/developer-<role>.md` to `~/.claude/agents/`: a thin agent holding the name, the description, the
-tier's model id and a pointer that has it read `skills/developer/roles/<role>.md` on every invocation, so a rendered
-change reaches the next invocation with no restart, while a new role or a new description needs a new session. The
-Engineer renders once per language profile ([docs/languages.md](docs/languages.md)), as
-`developer-engineer-<language>`, with that profile inlined.
-
-`crew.spec.yaml` is the one source: `crewkit spec generate .` writes `src/developercrew/config/`, `main.py`, the guard
-entry, the `[tool.crewkit]` tables and the contract test from it, and `developer render run` writes the role prompts,
-the agents, `.claude/roles.json` and `AGENTS.md`. A role prompt inlines `rules` and `voice-and-claims` and an
-Engineer its language profile; every other knowledge file a role lists renders as its path, its summary and when to
-read it. The guard hooks read `.claude/roles.json` on every call, so an Engineer can't file and a Janitor can't ssh
+From `crew.spec.yaml`, `crewkit spec generate .` writes `src/developercrew/config/`, `main.py`, the guard entry, the
+`[tool.crewkit]` tables and the contract test. Then `developer render run` writes the role prompts, the agents,
+`.claude/roles.json` and `AGENTS.md`. Each prompt inlines `rules` and `voice-and-claims` (an Engineer, its language
+profile too) and lists every other knowledge file it may need with a line on when to read it. The guard hooks read
+`.claude/roles.json` on every call, which is why an Engineer can't file and a Janitor can't ssh
 ([docs/guard.md](docs/guard.md)).
 
-The Lead, the Engineer, the Maintainer proxy, the Editor, the Correspondent and the deployments roles run at `deep`
-(Opus), the Janitor and the Clerk at `chore` (Haiku), the rest at `standard` (Sonnet); `crewkit model show <clone>`
-lists them, and crewkit's [docs/models.md](https://github.com/deliciousmonster/crewkit/blob/main/docs/models.md) says how to move one and who pays. CrewAI reads the same
-YAML as a slower secondary runtime ([docs/crewai.md](docs/crewai.md)).
+Most roles run at `standard` (Sonnet). The Lead runs at `deep` (Opus), as do the Engineer, the Maintainer proxy, the
+Editor, the Correspondent and the deployments roles, while the Janitor and the Clerk run at `chore` (Haiku). `crewkit
+model show <clone>` lists them, and crewkit's [docs/models.md](https://github.com/deliciousmonster/crewkit/blob/main/docs/models.md) says how to move one and who pays.
+CrewAI reads the same YAML as a slower, secondary runtime ([docs/crewai.md](docs/crewai.md)).
 
 ## Workspace
 
-The record keeps to `agents/` inside the folder it serves rather than spreading across it, since a
-repository's root belongs to its project. It takes the employment crew's shape: only `AGENTS.md`
-(the map) and `CLAUDE.md` (`@AGENTS.md`) at its root, `state/` for the state, settings, decisions
-and findings, and `journal/`, `knowledge/`, `evidence/`, `tools/`, `targets/` and `archive/` beside
-it. `config/layout.yaml` declares it once: the paths code names, and what each file holds and when
-to load it, which `developer workspace init` writes into the record's `AGENTS.md` and `developer
-render` into `AGENTS.md`. `developer workspace migrate <folder> [--from <dir>] [--apply]` (crewkit's
-migrate) gathers agent files kept elsewhere into it and puts loose evidence and knowledge in shape.
+In the folder it serves, the record keeps to `agents/`, since a repository's root belongs to its project. Inside it
+sits the standard workspace ([crewkit's standard](https://github.com/deliciousmonster/crewkit/blob/main/docs/standard.md)): `AGENTS.md` (the map) and `CLAUDE.md` at its
+top, with `state/` for state, settings, decisions and findings, and `journal/`, `knowledge/`, `evidence/`, `tools/`,
+`targets/`, `archive/` and `sdlc/` beside it. `config/layout.yaml` declares it once, and `developer workspace migrate
+<folder> [--from <dir>] [--apply]` gathers agent files kept elsewhere into it.
 
-A record rebuilds from what made it. `config/layout.yaml` (from `crew.spec.yaml`) names the function that
-computes its derived file (the map in `AGENTS.md`) and, for every other file, the role that writes it.
-`developer workspace verify <folder>` rebuilds `<folder>/agents/` twice in a scratch folder, its files linked rather
-than copied, and passes when every file has a rule and the second rebuild changes nothing; `workspace rebuild` writes
-the copy and `workspace apply` refreshes the map in place. Setup's account and versioning questions are an
-interview, `interviews/onboard.yaml`: `developer workspace interview <folder> next|answer` relays it, `workspace
-onboard` writes its answers into `state/workspace.yaml` with its comments kept, and `workspace extract` reads them back
-out of any record. `workspace upgrade` brings a record an older release built up to this one. `developer workspace` and `developer
-usage` are crewkit's commands (crewkit.rebuild, crewkit.usage): the crew's own `resolve`, `init` and `migrate` are
-its words on the first, named in the layout's `workspace.commands`, and a bare `developer usage` prints each ticket's
-row, as the spec's `usage.default: keys` says. `developer flow
-<mode>` prints a mode's head or one of its sections (crewkit.flow), and `crewkit tool add`, `crewkit flow add` and
-`crewkit onboard add` grow the crew from an interview, a frame or a question, each through `crew.spec.yaml`.
+A record rebuilds from what made it. For the one derived file (the map) the layout names the function that computes
+it, and for every other file, the role that writes it. So `developer workspace verify <folder>` rebuilds the record
+twice in a scratch folder and passes only when every file has a rule and the second rebuild changes nothing.
 
-The layout is read over crewkit's [standard](https://github.com/deliciousmonster/crewkit/blob/main/docs/standard.md), with the record's `root` at `agents/`.
+```sh
+developer workspace verify <folder>              # rebuild twice in scratch; passes when nothing moves
+developer workspace apply <folder>               # refresh the map in place
+developer workspace interview <folder> next      # setup's account and versioning questions, one at a time
+developer workspace upgrade <folder>             # bring a record an older release built up to this one
+developer sdlc --ws <folder> status              # where a project stands, and its next gate
+```
+
+Setup's answers land in `state/workspace.yaml` with its comments kept, and `workspace extract` reads them back out of
+any record. To grow the crew itself, `crewkit tool add`, `crewkit flow add` and `crewkit onboard add` each work
+through `crew.spec.yaml`.
 
 ## Development
 
@@ -160,12 +149,13 @@ uv run developer lint                             # config/, the flows' tools an
 uv run developer gates all --profile python --dir src
 ```
 
-The tests also check that no file here or rendered carries an em or en dash, a home path, a session link or a welded
-hyphen, and `tests/test_private_terms.py` runs crewkit's denylist over the tracked files (crewkit's
-[docs/private-terms.md](https://github.com/deliciousmonster/crewkit/blob/main/docs/private-terms.md)). crewkit is pinned in `pyproject.toml` to a release tag. A release
-moves the pin if it needs to, runs `uv lock` and the tests, bumps `version`, adds its `CHANGELOG.md` entry and is
-tagged `vX.Y.Z`; pushes go through `scripts/push.sh`.
+Besides the render, the config and the gates, the tests check that no file here or rendered carries an em or en
+dash, a home path, a session link or a welded hyphen. `tests/test_private_terms.py` runs crewkit's denylist over the
+tracked files ([docs/private-terms.md](https://github.com/deliciousmonster/crewkit/blob/main/docs/private-terms.md)).
+
+In `pyproject.toml`, crewkit is pinned to a release tag. A release moves the pin if it needs to, runs `uv lock` and
+the tests, bumps `version`, adds its `CHANGELOG.md` entry and is tagged `vX.Y.Z`. Pushes go through `scripts/push.sh`, and that's the only way they go out.
 
 ## License
 
-MIT; see `LICENSE`.
+MIT; see `LICENSE`. It covers the crew, never a record it keeps in someone's folder.
