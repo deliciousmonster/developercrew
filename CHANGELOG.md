@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.21.0 (2026-12-07)
+
+- Onboarding asks whether Claude in Chrome is installed (`browser`; `developer browser --ws <ws> status | set`), and the skill checks it at every session start: it asks when nothing is recorded, or calls `tabs_context_mcp` and holds the browser flows until the owner reconnects it. On crewkit 0.51.0.
+
 ## 0.20.0 (2026-12-07)
 
 - Onboarding asks where keys are kept (`credentials`, after the knowledge sources); `developer credentials --ws <ws> list | add | remove | ask` names them, the guard keeps every role out of them, and a workspace source behind a login connects with one (`developer knowledge credential`). On crewkit 0.50.0.
