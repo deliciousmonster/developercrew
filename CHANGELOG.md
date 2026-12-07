@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.19.0 (2026-12-07)
+
+- Setup's interview names the project's knowledge sources and ends with `developer knowledge sync` and the ingest flow; the map and `knowledge/README.md` say where source notes live and how they differ from the crew's own. On crewkit 0.48.1.
+
 ## 0.18.0 (2026-12-07)
 
 - The Lead reads `knowledge` from `workspace resolve` and offers `developer knowledge sync` for a stale source and the ingest flow (`developer knowledge guide`) for one its notes are behind; a flow that needs the background reads `knowledge/sources.md` first. On crewkit 0.47.0.

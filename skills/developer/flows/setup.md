@@ -34,7 +34,8 @@ per folder, before any other mode.
 5. **After either:**
    - Reconcile each `.from-<source>` file by hand, and write a description for each knowledge file
      the review named. Bring `state/state.md` under about 8 KB, its Now naming work by TASK id.
-   - The acting account, whether the crew commits and pushes the record, and where clones go are an
+   - The acting account, whether the crew commits and pushes the record, where clones go, and where the
+     project's own knowledge lives (its `docs/`, ADRs, a vendor's documentation site) are an
      interview, `<crew>/interviews/onboard.yaml`, each question's default what `resolve` read. Relay
      it: `developer workspace interview <workdir> next` prints the next question as JSON; ask it with
      AskUserQuestion, the default first and marked "(Recommended)", then `developer workspace interview
@@ -42,7 +43,9 @@ per folder, before any other mode.
      `developer workspace onboard <workdir>` writes the answers into `state/workspace.yaml`, keeping its
      comments; add the date to each `decided:` and the rulings to `state/decisions.md`. The answers stay
      in `state/onboard.yaml` with their record, and `developer workspace extract <workdir>` reads them
-     back out of any record. Then ask which guarded acts this project allows (below).
+     back out of any record. The knowledge answers are declared in `agents/knowledge/sources.yaml`; fetch
+     them with `developer knowledge --ws <workdir> sync`, and offer the ingest flow (`developer knowledge guide`).
+     Then ask which guarded acts this project allows (below).
    - `developer workspace verify <workdir>` rebuilds the record twice in a scratch folder: every file is
      either derived (the map in `AGENTS.md`), from the template, or what a role wrote under a rule in
      `config/layout.yaml`'s `files:`. It fails on a file no rule names; add the rule in the same change

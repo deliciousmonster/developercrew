@@ -106,7 +106,7 @@ What each file holds and when to load it. The Lead reads this file, the workspac
 - `<ws>/state/decisions.md`: The owner's dated rulings for this folder, under Owner decisions of <date> headings. Load: a choice the owner may already have made.
 - `<ws>/state/findings.md`: Defects found here, filed or not, with their evidence paths. Load: before filing, or when a defect may already be known.
 - `<ws>/journal/`: The dated history, appended and never rewritten. Load: a claim's history is disputed, or older text cites a dated entry.
-- `<ws>/knowledge/`: Durable facts about this folder, one file each. Load: a fact about this folder may already be known.
+- `<ws>/knowledge/`: Durable facts about this folder, one file each. `sources.yaml` declares the project's knowledge sources (its docs, a vendor's site) and `sources.md` lists the notes drawn from them, each source's under `knowledge/<source>/`. Load: a fact about this folder may already be known.
 - `<ws>/evidence/<date>/`: Raw output, logs and pages read, one folder a day. Load: a claim cites raw output, or a run's output needs keeping.
 - `<ws>/tools/`: Scripts the crew wrote for this folder's work and keeps using. Load: about to write a script for this folder's work.
 - `<ws>/targets/<target>/AGENTS.md`: Another repository's current state, its folders, where its code is, and its journal. Load: always, when working that target.

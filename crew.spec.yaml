@@ -2536,7 +2536,7 @@ config:
         holds: "The dated history, appended and never rewritten."
         load_when: "a claim's history is disputed, or older text cites a dated entry"
       "knowledge/":
-        holds: "Durable facts about this folder, one file each."
+        holds: "Durable facts about this folder, one file each. `sources.yaml` declares the project's knowledge sources (its docs, a vendor's site) and `sources.md` lists the notes drawn from them, each source's under `knowledge/<source>/`."
         load_when: "a fact about this folder may already be known"
       "evidence/<date>/":
         holds: "Raw output, logs and pages read, one folder a day."
