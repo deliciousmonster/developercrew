@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.19.1 (2026-12-07)
+
+- Source notes share the workspace notes' frontmatter (`type: reference`); the knowledge folder's guide says so. On crewkit 0.49.0.
+
 ## 0.19.0 (2026-12-07)
 
 - Setup's interview names the project's knowledge sources and ends with `developer knowledge sync` and the ingest flow; the map and `knowledge/README.md` say where source notes live and how they differ from the crew's own. On crewkit 0.48.1.
