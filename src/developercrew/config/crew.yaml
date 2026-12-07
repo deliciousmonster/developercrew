@@ -274,7 +274,7 @@ schedules:
 inline_knowledge: [rules, voice-and-claims]
 
 
-# INDEX.md, which developer render run writes: what each config file holds and when to load it.
+# AGENTS.md, which developer render run writes: what each config file holds and when to load it.
 # Knowledge files carry their own lines in their frontmatter, and the workspace's files theirs in
 # layout.yaml's map. `<ws>` is the working directory's agents/.
 index:

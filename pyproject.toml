@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.15.1"
+version = "0.15.2"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]

@@ -110,7 +110,7 @@ uses an API key. The CrewAI path bills `CREW_LLM_BACKEND`, with `plan` going thr
 ## Layout
 
 The repository is a CrewAI project (`crewai create crew` lays one out the same way), with three
-additions: `skills/developer/` and the rendered `.claude/` and `INDEX.md`, which are the same crew
+additions: `skills/developer/` and the rendered `.claude/` and `AGENTS.md`, which are the same crew
 run by Claude Code, and `templates/workspace/`, a working folder's record as it starts.
 
 ```
@@ -125,7 +125,7 @@ src/developercrew/
   run.py                     the headless CrewAI run, with the target argument resolved as /developer does
   guard.py                   generated: the PreToolUse and SubagentStop hooks, on tools/guard.py's gate
   crew.py                    DeveloperCrew().crew(tasks, inputs), built by crewkit from config/
-  render/                    `developer render`: role prompts, agents, policy, settings, INDEX.md, task briefs
+  render/                    `developer render`: role prompts, agents, policy, settings, AGENTS.md, task briefs
   config/
     agents.yaml tasks.yaml   CrewAI's schema: 16 roles; tasks in workflow order, each with its track
     crew.yaml                manager, inputs, tracks, each role's knowledge, parallelism, INDEX entries
@@ -142,7 +142,7 @@ src/developercrew/
     second_opinion.py        `developer second-opinion`, the review leg on a non-Anthropic model
     usage.py                 `developer usage`: tokens and API list price per ticket, and the cycle's line
 skills/developer/            the /developer skill: SKILL.md, flows/, and roles/, each role's rendered prompt
-.claude/ INDEX.md            rendered by `developer render run`; never edited by hand (.claude/roles.json
+.claude/ AGENTS.md           rendered by `developer render run`; never edited by hand (.claude/roles.json
                              is the policy guard.py reads)
 templates/workspace/         what `developer workspace init` copies into <folder>/agents/
 tests/                       uv run python -m unittest discover -s tests
@@ -210,12 +210,12 @@ repository's root belongs to its project. It takes the employment crew's shape: 
 and findings, and `journal/`, `knowledge/`, `evidence/`, `tools/`, `targets/` and `archive/` beside
 it. `config/layout.yaml` declares it once: the paths code names, and what each file holds and when
 to load it, which `developer workspace init` writes into the record's `AGENTS.md` and `developer
-render` into `INDEX.md`. `developer workspace migrate <folder> [--from <dir>] [--apply]` (crewkit's
+render` into `AGENTS.md`. `developer workspace migrate <folder> [--from <dir>] [--apply]` (crewkit's
 migrate) gathers agent files kept elsewhere into it and puts loose evidence and knowledge in shape.
 
 ## Claude Code
 
-    uv run developer render run          # writes skills/developer/roles/, .claude/ and INDEX.md
+    uv run developer render run          # writes skills/developer/roles/, .claude/ and AGENTS.md
     uv run developer render run --check  # writes nothing; exits 1 when a rendered file is out of date
     uv run developer render task <task>     # prints one task's entry, its role and tier, and the knowledge it names
 

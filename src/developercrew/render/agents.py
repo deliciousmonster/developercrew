@@ -1,5 +1,5 @@
 # The rendered files, from config/ and knowledge/: role prompts in skills/developer/roles/, a thin agent per role
-# in .claude/agents/ that points at its prompt (`developer install` copies them), the policy, settings, INDEX.md.
+# in .claude/agents/ that points at its prompt (`developer install` copies them), the policy, settings, AGENTS.md.
 import json
 import os
 import re
@@ -246,10 +246,10 @@ def roles_file(c):
 
 
 def index_file(c):
-    """INDEX.md: one line per knowledge file, language profile, config file and workspace file."""
+    """AGENTS.md: one line per knowledge file, language profile, config file and workspace file."""
     line = lambda path, holds, when: f"- `{path}`: {clean(holds)} Load: {clean(when)}."  # noqa: E731
     inline, index = c.crew.get("inline_knowledge") or [], c.crew["index"]
-    lines = ["# INDEX", "", NOTICE.replace("src/developercrew/config/ and knowledge/",
+    lines = ["# developercrew: agent index", "", NOTICE.replace("src/developercrew/config/ and knowledge/",
                                           "src/developercrew/config/crew.yaml and the frontmatter of knowledge/"), "",
              "What each file holds and when to load it. The Lead reads this file, the workspace's `state/state.md` and"
              " `state/workspace.yaml`, and a target's `AGENTS.md` and `INTAKE.md` at the start of work, and every other file"
@@ -278,7 +278,7 @@ def render(c):
             raise Error(f"{CONFIG}/crew.yaml: no roles entry for {role}")
     files = {f"{ROLES}/{role_name(r, lang)}.md": role_file(c, r, lang) for r, lang in roles(c)}
     files |= {f"{AGENTS}/{PREFIX}{role_name(r, lang)}.md": pointer_file(c, r, lang) for r, lang in roles(c, True)}
-    return files | {".claude/settings.json": settings_file(c), ".claude/roles.json": roles_file(c), "INDEX.md": index_file(c)}
+    return files | {".claude/settings.json": settings_file(c), ".claude/roles.json": roles_file(c), "AGENTS.md": index_file(c)}
 
 
 def differences(files, root=ROOT):

@@ -1,4 +1,4 @@
-# INDEX.md, the task briefs, a target with its own harness, and the hygiene of every file here and every rendered
+# AGENTS.md, the task briefs, a target with its own harness, and the hygiene of every file here and every rendered
 # file.
 import json
 import os
@@ -41,7 +41,7 @@ class Index(unittest.TestCase):
             self.assertLess(len(str(crew.meta[name]["summary"])), 200, f"{name}: a summary is one line")
 
     def test_index_has_one_line_per_file(self):
-        index = files["INDEX.md"]
+        index = files["AGENTS.md"]
         self.assertEqual(index, index_file(crew))
         lines = [line for line in index.split("\n") if line.startswith("- `")]
         paths = [re.match(r"- `([^`]+)`", line)[1] for line in lines]

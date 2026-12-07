@@ -8,7 +8,7 @@
 # sdlc/ and archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
 # `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
 # load it, rendered into AGENTS.md (between its <!-- map --> markers, by `developer workspace init`
-# and `migrate`) and into INDEX.md's workspace section (by `developer render`).
+# and `migrate`) and into the crew's own AGENTS.md, its workspace section (by `developer render`).
 # templates/workspace/ seeds a new record with the files this names. The SDLC deliverables in sdlc/ come from crewkit's templates and their map
 # lines from crewkit.sdlc.SDLC_MAP, merged after `map` with `sdlc.load_when`; `sdlc.sources` are the
 # files `migrate --sdlc` lists as draft sources (`crewkit sdlc guide` has the process).

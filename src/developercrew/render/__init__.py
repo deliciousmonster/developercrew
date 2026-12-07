@@ -1,4 +1,4 @@
-# `developer render`: the role prompts, Claude Code agents, their permissions and INDEX.md from config/ and
+# `developer render`: the role prompts, Claude Code agents, their permissions and AGENTS.md from config/ and
 # knowledge/; `task` prints one brief.
 import re
 
@@ -51,7 +51,7 @@ def brief(c, name):
 @click.group(invoke_without_command=True)
 @click.pass_context
 def cli(ctx):
-    """Render the crew's role prompts, agents, settings and INDEX.md (the default), or print one task's brief."""
+    """Render the crew's role prompts, agents, settings and AGENTS.md (the default), or print one task's brief."""
     if ctx.invoked_subcommand is None:
         ctx.invoke(run)
 
@@ -59,7 +59,7 @@ def cli(ctx):
 @cli.command()
 @click.option("--check", is_flag=True, help="Write nothing; exit 1 when a rendered file is out of date.")
 def run(check=False):
-    """Write skills/developer/roles/, .claude/agents/, .claude/roles.json, .claude/settings.json and INDEX.md."""
+    """Write skills/developer/roles/, .claude/agents/, .claude/roles.json, .claude/settings.json and AGENTS.md."""
     code = ck.sync(render(load()), ROOT, [AGENTS, ROLES], COMMAND, check=check, echo=click.echo)
     if check:
         raise SystemExit(code)

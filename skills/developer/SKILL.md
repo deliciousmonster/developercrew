@@ -109,8 +109,8 @@ its trigger.
    session>`, and arm the wake cron if anything is in flight (the Stop hook names it), then relaunch each Now item still in flight as the `developer-<role>` agent
    type and with the brief file `state/state.md` names for it. A mode runs only for an argument, a new
    workspace, or when the owner asks for one.
-2. `<crew>/INDEX.md`, which gives each knowledge file, config file and workspace file one line:
-   what it holds and when to load it. `src/developercrew/config/*.yaml` and `knowledge/` are read when INDEX.md's trigger for them fires, not before. A task's brief comes from
+2. `<crew>/AGENTS.md`, which gives each knowledge file, config file and workspace file one line:
+   what it holds and when to load it. `src/developercrew/config/*.yaml` and `knowledge/` are read when AGENTS.md's trigger for them fires, not before. A task's brief comes from
    `uv run --project <crew> developer render task <task>`, which prints that task's entry and the knowledge it
    names as paths; never load `src/developercrew/config/tasks.yaml` whole. Check the rendered crew
    with `uv run --project <crew> developer render run --check`, and render it when it exits 1.
@@ -145,7 +145,7 @@ only what running under Claude Code needs.
   For another repository the brief names a slug and a branch, and the agent runs `crewkit worktree add
   <repo> <slug> --branch <branch> --base main` itself (`procedure-worktrees.md`); slug naming applies
   only there.
-- For one rule, decision or finding, read the workspace files and the knowledge file `<crew>/INDEX.md` names for it, not every document.
+- For one rule, decision or finding, read the workspace files and the knowledge file `<crew>/AGENTS.md` names for it, not every document.
 - A subagent returns a summary of ten lines or fewer: verdict, evidence paths, what is next. Raw
   output, logs and long tables go under `<record>/evidence/<date>/` and are named, not pasted.
 - Waiting on a soak or CI is one background Bash call bounded by `timeout` whose condition covers
