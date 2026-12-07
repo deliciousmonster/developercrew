@@ -43,3 +43,10 @@ questions:
     fills: clone_root
     ask: Where should a repository named by org/repo be cloned (as <root>/<org>/<repo>)?
     default: {fn: "developercrew.tools.workspace:clone_default"}
+
+  - id: sources
+    fills: sources
+    type: list
+    ask: Where does this project's own knowledge (docs/, ADRs, requirements) already live? Folders, git repositories or documentation sites; none is fine.
+    why: Each becomes a knowledge source of this workspace (`developer knowledge --ws <ws> list`), read and kept current, apart from what the crew knows of its domain.
+    default: {fn: found_sources, args: {up: true}}
