@@ -123,16 +123,9 @@ workspace records under `account:`; `acting-account.md` says what is public and 
   source, not run", "expected, not measured".
 - A decision that is the owner's goes to them as a survey with concrete options, recommended first, as
   soon as it blocks. Decisions left as prose at the end of reports went unanswered across a night.
-- A background command ends with its work. Every Bash call made with run_in_background starts with
-  `timeout <duration>`, at most 24h, and so does every command in its list, each side of a pipe and each
-  `$(...)` included; or the whole call runs as one `timeout <duration> sh -c '...'`. No Bash call detaches:
-  no `nohup`, `setsid`, `disown`, `coproc` or `at`, no `&` without a later `wait` in the same command, scripts
-  run by `sh -c`, `eval` or a here-document included, and no `docker run -d`, `docker compose up -d`,
-  `podman run -d`, `screen -dm` or `tmux new -d`. Docker work belongs to the soak procedure, which runs a
-  container in the foreground with `--rm` or stops it by name before its deadline. No
-  Bash call holds an unbounded wait (`while true`, `while :`, `until false`, `sleep infinity`, `tail -f`,
-  `yes`): a sampler loops on the work's pid (`while kill -0 $W`), and a stream belongs in Monitor, whose timeout_ms bounds it. The guard refuses any
-  other shape, for every agent in every folder, and names the rewrite: `timeout <2x expected> sh -c '<work> > run.log 2>&1 & W=$!; while kill -0 $W 2>/dev/null; do <sample>; sleep 20; done; wait $W'`.
+- crewkit's rules for background work (`crewkit.agents.BACKGROUND`) close every role's prompt; `developer render`
+  appends them, so they aren't repeated here.
+
 - The machine can be shared with work whose timing matters, so before a round of builds or suites,
   check for a peer mid-measurement and hold while one is; the build slots, the disk floor and
   quiet-box holds are in `shared-box.md`.
@@ -231,3 +224,16 @@ These are not in this prompt. `<crew>` is the crew repository: `$DEVELOPERCREW_H
 - `<crew>/knowledge/benchmark.md`, The benchmark: The rubric that scores the crew against each track: whether a maintainer could fix from the issue, and whether a product change clears a maintainer's bar. Read it when recording a landing, or scoring an issue or a product change.
 - `<crew>/knowledge/target-harness.md`, A target with its own harness: How the crew works inside a target with its own agent harness, board, lanes and author table. Read it when the target folder records a harness, lanes, a board or an author table of its own.
 - `<crew>/knowledge/shared-box.md`, A shared box: Rules for a machine shared with other sessions: peers asked first, build slots, the disk floor, quiet-box holds and ports. Read it when starting a build, a suite, a soak or anything that binds a port.
+
+## Background work
+
+- A background command ends with its work. Every Bash call made with run_in_background starts with
+  `timeout <duration>`, at most 24h, and so does every command in its list, each side of a pipe and each
+  `$(...)` included; or the whole call runs as one `timeout <duration> sh -c '...'`. No Bash call detaches:
+  no `nohup`, `setsid`, `disown`, `coproc` or `at`, no `&` without a later `wait` in the same command, scripts
+  run by `sh -c`, `eval` or a here-document included, and no `docker run -d`, `docker compose up -d`,
+  `podman run -d`, `screen -dm` or `tmux new -d`. Docker work belongs to the soak procedure, which runs a
+  container in the foreground with `--rm` or stops it by name before its deadline. No
+  Bash call holds an unbounded wait (`while true`, `while :`, `until false`, `sleep infinity`, `tail -f`,
+  `yes`): a sampler loops on the work's pid (`while kill -0 $W`), and a stream belongs in Monitor, whose timeout_ms bounds it. The guard refuses any
+  other shape, for every agent in every folder, and names the rewrite: `timeout <2x expected> sh -c '<work> > run.log 2>&1 & W=$!; while kill -0 $W 2>/dev/null; do <sample>; sleep 20; done; wait $W'`.

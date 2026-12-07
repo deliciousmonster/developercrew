@@ -111,16 +111,9 @@ workspace records under `account:`; `acting-account.md` says what is public and 
   source, not run", "expected, not measured".
 - A decision that is the owner's goes to them as a survey with concrete options, recommended first, as
   soon as it blocks. Decisions left as prose at the end of reports went unanswered across a night.
-- A background command ends with its work. Every Bash call made with run_in_background starts with
-  `timeout <duration>`, at most 24h, and so does every command in its list, each side of a pipe and each
-  `$(...)` included; or the whole call runs as one `timeout <duration> sh -c '...'`. No Bash call detaches:
-  no `nohup`, `setsid`, `disown`, `coproc` or `at`, no `&` without a later `wait` in the same command, scripts
-  run by `sh -c`, `eval` or a here-document included, and no `docker run -d`, `docker compose up -d`,
-  `podman run -d`, `screen -dm` or `tmux new -d`. Docker work belongs to the soak procedure, which runs a
-  container in the foreground with `--rm` or stops it by name before its deadline. No
-  Bash call holds an unbounded wait (`while true`, `while :`, `until false`, `sleep infinity`, `tail -f`,
-  `yes`): a sampler loops on the work's pid (`while kill -0 $W`), and a stream belongs in Monitor, whose timeout_ms bounds it. The guard refuses any
-  other shape, for every agent in every folder, and names the rewrite: `timeout <2x expected> sh -c '<work> > run.log 2>&1 & W=$!; while kill -0 $W 2>/dev/null; do <sample>; sleep 20; done; wait $W'`.
+- crewkit's rules for background work (`crewkit.agents.BACKGROUND`) close every role's prompt; `developer render`
+  appends them, so they aren't repeated here.
+
 - The machine can be shared with work whose timing matters, so before a round of builds or suites,
   check for a peer mid-measurement and hold while one is; the build slots, the disk floor and
   quiet-box holds are in `shared-box.md`.
@@ -360,3 +353,16 @@ Drive open-model so a stall shows as latency: Gatling `constantUsersPerSec` or k
 - RSS rising over a flat heap is native: `jcmd <pid> VM.native_memory baseline`, later `summary.diff`. A climbing `VM.metaspace` is a class loader leak.
 - Threads (`jcmd <pid> Thread.print`; `Thread.dump_to_file -format=json <file>` for virtual, JDK 21+) and handles (`lsof -p <pid> | wc -l`) stay flat.
 - GC: `jcmd <pid> JFR.dump name=soak filename=soak.jfr`, then `jfr view gc-pauses` and `memory-leaks-by-class` (JDK 21+; `jfr print --events jdk.GarbageCollection` on 17).
+
+## Background work
+
+- A background command ends with its work. Every Bash call made with run_in_background starts with
+  `timeout <duration>`, at most 24h, and so does every command in its list, each side of a pipe and each
+  `$(...)` included; or the whole call runs as one `timeout <duration> sh -c '...'`. No Bash call detaches:
+  no `nohup`, `setsid`, `disown`, `coproc` or `at`, no `&` without a later `wait` in the same command, scripts
+  run by `sh -c`, `eval` or a here-document included, and no `docker run -d`, `docker compose up -d`,
+  `podman run -d`, `screen -dm` or `tmux new -d`. Docker work belongs to the soak procedure, which runs a
+  container in the foreground with `--rm` or stops it by name before its deadline. No
+  Bash call holds an unbounded wait (`while true`, `while :`, `until false`, `sleep infinity`, `tail -f`,
+  `yes`): a sampler loops on the work's pid (`while kill -0 $W`), and a stream belongs in Monitor, whose timeout_ms bounds it. The guard refuses any
+  other shape, for every agent in every folder, and names the rewrite: `timeout <2x expected> sh -c '<work> > run.log 2>&1 & W=$!; while kill -0 $W 2>/dev/null; do <sample>; sleep 20; done; wait $W'`.

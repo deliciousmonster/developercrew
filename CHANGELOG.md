@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.16.2 (2026-12-07)
+
+- crewkit's background-work rules are appended to every role prompt by the renderer, and the copies in knowledge/rules.md and procedure-subagents.md are gone. On crewkit 0.45.2.
+
 ## 0.16.1 (2026-12-07)
 
 - The README and docs revised for length and plainness, with no fact or command changed; on crewkit 0.45.1.

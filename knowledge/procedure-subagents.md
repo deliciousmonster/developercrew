@@ -38,19 +38,8 @@ session start and after every `/compact`.
 ## Waits and wake-ups
 
 A Lead once ended its turn while a soak agent's work ran on, and nothing woke it for hours.
-These are crewkit's rules for the Lead (`crewkit.agents.LEAD_WAKE`), which `lead.md` and
-`developer memory state` carry:
-
-- Never end a turn with background work in flight and no wake armed. In flight means an Agent, Task, Bash or
-  Workflow launched with run_in_background, or an agent resumed by SendMessage, with no final task-notification
-  or TaskStop yet; a notification saying the agent is waiting on its own background work is not final. The
-  wake is one recurring CronCreate, cron `4,19,34,49 * * * *` (every 15 minutes), whose prompt is
-  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.wake Stop
-  hook blocks the end of a turn once when the wake is missing, and names the exact CronCreate to arm.
-- At each wake, act on every row `<crew> wake check` flags and report each to the owner. An agent silent for
-  30 minutes (no write to its transcript) gets a SendMessage asking for status. A background shell past
-  its `timeout` deadline gets a TaskStop, and its output file is read. `wake check` exits 1 while any row is
-  flagged. This replaces every rule to ask for status after some minutes without a report.
+crewkit's rules for the Lead (`crewkit.agents.LEAD_WAKE`) say what counts as in flight and how the wake is
+armed; `lead.md` and `developer memory state` carry them, so they aren't repeated here.
 
 Triage for each row `developer wake check --session <id>` flags:
 

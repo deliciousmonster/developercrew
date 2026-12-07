@@ -202,7 +202,8 @@ def role_file(c, role, language=None):
     lines += ["## Your tasks", "", task_section(c, role), "",
               *([model_refs.bridge(choice), ""] if choice.provider != "anthropic" else []),
               *ck.capabilities_section(c.tools, role), "",
-              "## Knowledge", "", knowledge_section(c, role, language), ""]
+              "## Knowledge", "", knowledge_section(c, role, language), "",
+              "## Background work", "", kit.BACKGROUND]
     return "\n".join(lines)
 
 

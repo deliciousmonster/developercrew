@@ -276,13 +276,13 @@ class Background(unittest.TestCase):
     def test_every_role_carries_the_background_rule_and_the_lead_the_wake(self):
         from crewkit.agents import BACKGROUND, LEAD_WAKE
 
-        rules = (ROOT / "knowledge/rules.md").read_text()
-        self.assertIn(BACKGROUND, rules)
-        self.assertNotIn("Long commands run in the background.", rules)
         roles = [p for p in files if p.startswith("skills/developer/roles/")]
         self.assertEqual([p for p in roles if BACKGROUND not in files[p]], [])
         self.assertIn(LEAD_WAKE, files["skills/developer/roles/lead.md"])
-        self.assertIn(LEAD_WAKE, (ROOT / "knowledge/procedure-subagents.md").read_text())
+        for name in ("rules", "procedure-subagents"):  # rendered from crewkit, never copied into the crew's knowledge
+            text = (ROOT / f"knowledge/{name}.md").read_text()
+            self.assertNotIn(BACKGROUND.splitlines()[0], text)
+            self.assertNotIn(LEAD_WAKE.splitlines()[0], text)
 
     def test_the_skill_waits_under_timeout_and_resumes_by_the_wake_check(self):
         skill = " ".join((skill_dir / "SKILL.md").read_text().split())
