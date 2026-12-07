@@ -121,9 +121,15 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
     root = clone_root(ws, home)
     target = clone(*repo, root, dry) if repo else {"kind": "workdir", "dir": workdir, "folder": None, "pull": {"ran": False, "note": "dry run"} if dry else pull(workdir)}
     target["record"] = ws / PATHS["targets"] / target["folder"] if repo else ws
-    return {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "created": created,
-            "found": [] if exists or created else workspace.find_records(workdir, DIR),
-            "vcs": workspace.policy(workdir, ws / PATHS["settings"].parent), "account": account(workdir), "target": target}
+    from crewkit import browser, knowledge
+
+    found = {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "created": created,
+             "found": [] if exists or created else workspace.find_records(workdir, DIR),
+             "vcs": workspace.policy(workdir, ws / PATHS["settings"].parent), "account": account(workdir), "target": target}
+    if (known := knowledge.summary(ws, ws / PATHS["knowledge"])) is not None:
+        found["knowledge"] = known  # {sources, stale, behind}: the Lead offers `knowledge sync` or the ingest flow
+    found["browser"] = browser.summary(ws / PATHS["settings"], "developer")  # {agent, check}: every session
+    return found
 
 
 def _dump(value):

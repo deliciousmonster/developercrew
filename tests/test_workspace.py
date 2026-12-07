@@ -199,6 +199,13 @@ class Sdlc(unittest.TestCase):
     def test_resolve_init_scaffolds_a_new_workspace_too(self):
         found = workspace.resolve([], cwd=self.d, home=self.d, dry=True, init=True)
         self.assertIn("sdlc/requirements.md", found["created"])
+        self.assertIsNone(found["browser"]["agent"])  # never asked: the Lead asks before any flow
+        self.assertIn("developer browser --ws <ws> set", found["browser"]["check"])
+        from crewkit import browser
+
+        browser.record(self.d / "agents/state/workspace.yaml", "claude-in-chrome")
+        again = workspace.resolve([], cwd=self.d, home=self.d, dry=True)
+        self.assertIn("tabs_context_mcp", again["browser"]["check"])
 
     def test_nothing_the_update_runs_writes_into_a_live_workspace(self):
         from developercrew.tools.state import render
