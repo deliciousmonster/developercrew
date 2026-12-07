@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.20.0 (2026-12-07)
+
+- Onboarding asks where keys are kept (`credentials`, after the knowledge sources); `developer credentials --ws <ws> list | add | remove | ask` names them, the guard keeps every role out of them, and a workspace source behind a login connects with one (`developer knowledge credential`). On crewkit 0.50.0.
+
 ## 0.19.1 (2026-12-07)
 
 - Source notes share the workspace notes' frontmatter (`type: reference`); the knowledge folder's guide says so. On crewkit 0.49.0.
