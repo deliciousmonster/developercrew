@@ -64,9 +64,9 @@ What each file holds and when to load it. The Lead reads this file, the workspac
 - `<ws>/targets/<target>/<slug>/AGENTS.md`: One issue's or product change's current state, in about 8 KB. Load: that folder is handed to you.
 - `<ws>/targets/<target>/UPSTREAM-PRACTICE.md`: How upstream builds and tests a change, with the JSON the placement gate reads. Load: designing or reviewing a product change.
 - `<ws>/archive/`: Retired copies, and each migration's list of moves: path-moves.md maps an old path to its new one. Load: a journal or evidence entry names a path that is no longer there.
-- `<ws>/brief.md`: The owner's narrative of what to deliver: informal requirements, sources, outputs, constraints. Load: `developer sdlc status` names its stage, or a task cites it.
-- `<ws>/interview.md`: The agent's questions and the owner's quoted answers, one Q-n entry each. Load: `developer sdlc status` names its stage, or a task cites it.
-- `<ws>/requirements.md`: REQ-n entries with success and acceptance, the owner's sign-off, and change requests. Load: `developer sdlc status` names its stage, or a task cites it.
-- `<ws>/design/`: The design the owner reviews as a set: index.md, one doc per component, feedback.md by round. Load: `developer sdlc status` names its stage, or a task cites it.
-- `<ws>/development.md`: TASK-n rows tracked to done, acceptance per requirement, and the delivery sign-off. Load: `developer sdlc status` names its stage, or a task cites it.
-- `<ws>/projects/<slug>/`: The same five deliverables for each project when a workspace holds several. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/brief.md`: The owner's narrative of what to deliver: informal requirements, sources, outputs, constraints. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/interview.md`: The agent's questions and the owner's quoted answers, one Q-n entry each. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/requirements.md`: REQ-n entries with success and acceptance, the owner's sign-off, and change requests. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/design/`: The design the owner reviews as a set: index.md, one doc per component, feedback.md by round. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/development.md`: TASK-n rows tracked to done, acceptance per requirement, and the delivery sign-off. Load: `developer sdlc status` names its stage, or a task cites it.
+- `<ws>/sdlc/<slug>/`: The same five deliverables for each project when a workspace holds several. Load: `developer sdlc status` names its stage, or a task cites it.

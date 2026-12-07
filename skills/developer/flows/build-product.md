@@ -1,7 +1,7 @@
 # Build a product
 
 Starts at G2: `developer sdlc status` shows the project's design approved, and each slug is a TASK
-row in `development.md`. Before that, the stage's own task runs (`draft_requirements`,
+row in `sdlc/development.md`. Before that, the stage's own task runs (`draft_requirements`,
 `solution_design`, `plan_development`). Follow `<crew>/src/developercrew/config/tasks.yaml` along the product track: `product_intake`, `soak_harness`,
 `context_brief`, `design`, `design_review`, `framing_review`, `catalog_lookup`, `build_change`,
 `break_change`, `quality_lens`, `operator_experience_lens`, `reproduce_must_fix`,

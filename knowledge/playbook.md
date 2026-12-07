@@ -165,8 +165,8 @@ What the target's users need, from upstream's issues, discussions and documentat
 the account's own soaks and products ran into: each need with its sources, who it serves, the
 upstream APIs a product would call, the licences of anything it would ship, and what exists already.
 
-- **Recorded:** draft questions for `interview.md`; the Lead runs the interview and drafts
-  `requirements.md` (`draft_requirements`), then `design/` and `development.md` once each gate
+- **Recorded:** draft questions for `sdlc/interview.md`; the Lead runs the interview and drafts
+  `sdlc/requirements.md` (`draft_requirements`), then `sdlc/design/` and `sdlc/development.md` once each gate
   before is approved. `developer sdlc guide` has the process; no dated plan or `PLAN.md` is kept.
 - **Exit:** the owner has chosen what to build, in order, and approved the requirements (G1).
 

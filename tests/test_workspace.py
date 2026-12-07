@@ -165,7 +165,8 @@ class Gather(unittest.TestCase):
 class Sdlc(unittest.TestCase):
     """A new workspace gets crewkit's SDLC deliverables; an existing one, a live record, gets nothing from an update
     until `migrate --sdlc` moves it on purpose."""
-    DELIVERABLES = ["brief.md", "design/feedback.md", "design/index.md", "development.md", "interview.md", "requirements.md"]
+    DELIVERABLES = ["sdlc/brief.md", "sdlc/design/feedback.md", "sdlc/design/index.md", "sdlc/development.md",
+                    "sdlc/interview.md", "sdlc/requirements.md"]
 
     def setUp(self):
         self.run = Ran
@@ -189,16 +190,15 @@ class Sdlc(unittest.TestCase):
         out = self.run("init", self.d)
         self.assertEqual(out.exit_code, 0, out.output)
         ws = self.d / "agents"
-        self.assertEqual(sorted(str(p.relative_to(ws)) for p in [*ws.glob("*.md"), *ws.glob("design/*.md")]
-                                if p.name not in ("AGENTS.md", "CLAUDE.md")), self.DELIVERABLES)
-        self.assertIn("`brief.md`", (ws / "AGENTS.md").read_text())
+        self.assertEqual(sorted(str(p.relative_to(ws)) for p in (ws / "sdlc").rglob("*.md")), self.DELIVERABLES)
+        self.assertIn("`sdlc/brief.md`", (ws / "AGENTS.md").read_text())
         self.assertNotIn("| Item | State |", (ws / "state/state.md").read_text(), "task status lives in development.md")
         found = workspace.resolve([], cwd=self.d, home=self.d, dry=True)
         self.assertTrue(found["exists"])
 
     def test_resolve_init_scaffolds_a_new_workspace_too(self):
         found = workspace.resolve([], cwd=self.d, home=self.d, dry=True, init=True)
-        self.assertIn("requirements.md", found["created"])
+        self.assertIn("sdlc/requirements.md", found["created"])
 
     def test_nothing_the_update_runs_writes_into_a_live_workspace(self):
         from developercrew.tools.state import render
@@ -206,7 +206,7 @@ class Sdlc(unittest.TestCase):
         before = self.live()
         found = workspace.resolve([], cwd=self.d / "agents/targets", home=self.d, dry=True, init=True)
         self.assertEqual((found["exists"], found["created"]), (True, None))
-        self.assertIn("sdlc: no brief.md", render(self.d))
+        self.assertIn("sdlc: no sdlc/brief.md", render(self.d))
         plan = self.run("migrate", self.d)
         self.assertEqual(plan.exit_code, 0, plan.output)
         self.assertNotIn("scaffold", plan.output)
@@ -235,7 +235,7 @@ class Sdlc(unittest.TestCase):
         before = self.live()
         dry = self.run("migrate", self.d, "--sdlc")
         self.assertEqual(dry.exit_code, 0, dry.output)
-        self.assertIn("targets/example/PLAN.md: draft source for design/index.md", dry.output)
+        self.assertIn("targets/example/PLAN.md: draft source for sdlc/design/index.md", dry.output)
         self.assertEqual(self.files(), before, "a plan writes nothing")
         out = self.run("migrate", self.d, "--sdlc", "--apply")
         self.assertEqual(out.exit_code, 0, out.output)
@@ -249,7 +249,7 @@ class Sdlc(unittest.TestCase):
         for out in plans:
             self.assertEqual(out.exit_code, 0, out.output)
             self.assertNotIn("agents/agents", out.output)
-            self.assertIn("targets/example/PLAN.md: draft source for design/index.md", out.output)
+            self.assertIn("targets/example/PLAN.md: draft source for sdlc/design/index.md", out.output)
         self.assertEqual(plans[0].output, plans[1].output)
         applied = self.run("migrate", self.d / "agents", "--sdlc", "--apply")
         self.assertIn("applied 6 steps", applied.output)

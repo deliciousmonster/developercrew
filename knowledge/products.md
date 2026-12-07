@@ -14,13 +14,13 @@ procedure.
 ## Where the work lives
 
 What the owner wants delivered, its requirements, design and tasks live in the workspace's SDLC
-deliverables, `brief.md` to `development.md`; `developer sdlc guide` prints the process and
+deliverables, `sdlc/brief.md` to `sdlc/development.md`; `developer sdlc guide` prints the process and
 `developer sdlc status` the stage. Each product is its own repository, read as an ordinary
 open-source package, so each change's plans, reviews and evidence stay in the workspace under
 `<target>/products/<slug>/`: `context.md`, `plan.md`, `framing.md`, `parity.md` and a `check.json`
-with `designVerdict`, `parityPatchId` and `reviewRounds`. `design/` says what the components are
+with `designVerdict`, `parityPatchId` and `reviewRounds`. `sdlc/design/` says what the components are
 and how they meet, reviewed by the owner; a slug's `plan.md` says how one change is made safe,
-reviewed by the Engineer's peers, and cites its `design/<component>.md` and REQ ids without
+reviewed by the Engineer's peers, and cites its `sdlc/design/<component>.md` and REQ ids without
 restating them. A change is a branch in a worktree of the product's repository, cut from its `main`
 and merged only after the release gates pass, so the gates have a base to fail on.
 

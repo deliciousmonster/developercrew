@@ -178,7 +178,7 @@ only what running under Claude Code needs.
 
 At each stage close the Lead rewrites the record's state (`<ws>/state/state.md`, or the target record's
 `AGENTS.md` State), appends the day's history to its `journal/<date>.md`, and writes each task's
-status in `development.md`, never in `state/state.md`, whose Now names the work by TASK id. It keeps those changes as `state/workspace.yaml`'s `vcs` says. After that the
+status in `sdlc/development.md`, never in `state/state.md`, whose Now names the work by TASK id. It keeps those changes as `state/workspace.yaml`'s `vcs` says. After that the
 operator may `/compact` safely: the `SessionStart` hook, `uv run --project <crew> developer memory state`,
 prints the Lead's standing rules (delegate past a handful of tool calls; work only in worktrees; the
 stage comes from `developer sdlc status`), the nearest `agents/state/state.md` and the SDLC line into
@@ -189,7 +189,7 @@ restarts in a fresh session from that state, not from the old transcript.
 
 Lead with the claim and keep the measured apart from the expected. After each stage, report a
 compact status table of what ran, what passed and what is next, with task status kept in
-`development.md`. Each ticket row carries Tokens and API price columns, read from
+`sdlc/development.md`. Each ticket row carries Tokens and API price columns, read from
 `uv run --project <crew> developer usage --dir <workdir>` (the folder the session runs in; `--key`
 narrows it to the board's keys, such as `'ABC-\d+'`), which totals
 every subagent whose label names the ticket's key, so a ticket's agents are spawned with the key in

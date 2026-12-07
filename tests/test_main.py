@@ -109,9 +109,9 @@ class Sdlc(unittest.TestCase):
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:
             run = lambda *a: subprocess.run([developer, "sdlc", "--ws", tmp, *a], capture_output=True, text=True)  # noqa: E731
-            self.assertEqual((run("status").returncode, run("status").stdout), (0, "sdlc: no brief.md in this workspace; `sdlc init` starts one.\n"))
+            self.assertEqual((run("status").returncode, run("status").stdout), (0, "sdlc: no sdlc/brief.md in this workspace; `sdlc init` starts one.\n"))
             self.assertEqual(run("init").returncode, 0)
-            self.assertTrue((Path(tmp) / "agents/requirements.md").is_file(), "a folder names its agents/")
+            self.assertTrue((Path(tmp) / "agents/sdlc/requirements.md").is_file(), "a folder names its agents/")
             self.assertIn("stage brief", run("status").stdout)
             self.assertEqual(run("approve", "requirements", "--words", "yes").returncode, 1, "refused: nothing to approve yet")
             self.assertEqual(run("nonsense").returncode, 2)

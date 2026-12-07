@@ -12,11 +12,11 @@ intake:
     from the target's manifests and record it in the target's guide as {language}. Say which track
     the request is on, issues or products, and name the slugs it needs, one worktree each. Put the
     choice of target, and anything else that is the owner's, to them as a survey. For a goal or a
-    product, draft the workspace's brief.md from the answers (`developer sdlc guide`).
+    product, draft the workspace's sdlc/brief.md from the answers (`developer sdlc guide`).
   expected_output: >
     The target folder with its CLAUDE.md, AGENTS.md and INTAKE.md, every intake answer sourced or
     marked unknown, the language profile named, the track, and the slugs listed; for a goal or a
-    product, brief.md drafted. Exit (playbook,
+    product, sdlc/brief.md drafted. Exit (playbook,
     Identify): the target folder has its CLAUDE.md, AGENTS.md and sourced INTAKE.md.
   track: both
 
@@ -276,24 +276,24 @@ product_intake:
     upstream APIs a product would call, the licence of anything it would ship, what exists already,
     and a rough size marked as an estimate. A defect found on the way goes to identify_and_reproduce.
   expected_output: >
-    Draft Q-n entries for interview.md, one per need, each with its sources and a proposed answer
+    Draft Q-n entries for sdlc/interview.md, one per need, each with its sources and a proposed answer
     marked unverified, the pages read kept under evidence/<date>/. No question goes to the owner
     from here; the Lead runs the interview in draft_requirements. Exit (playbook, Product intake):
-    the owner has chosen what to build, in order, as answers in interview.md.
+    the owner has chosen what to build, in order, as answers in sdlc/interview.md.
   agent: scout
   track: products
   context: [engineering_intake]
 
 draft_requirements:
   description: >
-    Run the interview for the project brief.md describes: put each open Q-n in interview.md to the
+    Run the interview for the project sdlc/brief.md describes: put each open Q-n in sdlc/interview.md to the
     owner as a survey with concrete options, recommended first, and its proposed answer, and record
     their words quoted with the date. Once no question is open and the interview is complete, draft
-    requirements.md: REQ-n entries each with a Source, a Priority, a measurable Success and an
+    sdlc/requirements.md: REQ-n entries each with a Source, a Priority, a measurable Success and an
     Acceptance check, and every inference marked `assumed` and listed under Assumptions and open
     items. Run `developer sdlc lint`.
   expected_output: >
-    interview.md complete, requirements.md drafted with lint clean, and G1 put to the owner as a
+    sdlc/interview.md complete, sdlc/requirements.md drafted with lint clean, and G1 put to the owner as a
     survey; on their answer the Lead records `developer sdlc approve requirements` with their words.
   tier: deep
   track: both
@@ -301,13 +301,13 @@ draft_requirements:
 
 solution_design:
   description: >
-    From the approved requirements and the Cartographer's context brief, write design/index.md and
-    one design/<component>.md per component, each serving REQ ids: how the components meet, the
+    From the approved requirements and the Cartographer's context brief, write sdlc/design/index.md and
+    one sdlc/design/<component>.md per component, each serving REQ ids: how the components meet, the
     data contracts, the infrastructure, the order of development, how each requirement is verified
     and where its tests live. Cite knowledge/, UPSTREAM-PRACTICE.md and context.md; do not restate
-    them. Each review round goes into design/feedback.md as FB-n entries.
+    them. Each review round goes into sdlc/design/feedback.md as FB-n entries.
   expected_output: >
-    design/ with every required heading, lint clean, its feedback rounds disposed, and G2 put to
+    sdlc/design/ with every required heading, lint clean, its feedback rounds disposed, and G2 put to
     the owner as a survey; on their answer the Lead records `developer sdlc approve design`.
   tier: deep
   track: both
@@ -315,12 +315,12 @@ solution_design:
 
 plan_development:
   description: >
-    Turn the approved design's order of development into development.md: waves, then TASK-n rows
+    Turn the approved design's order of development into sdlc/development.md: waves, then TASK-n rows
     each serving REQ ids with a role, a status, its slug or branch and, when `tracker` is set, its
     ticket; and one Acceptance row per must requirement. A product slug's plan.md is then the
     change-level plan for its task.
   expected_output: >
-    development.md with every must requirement cited by a task and an Acceptance row, lint clean;
+    sdlc/development.md with every must requirement cited by a task and an Acceptance row, lint clean;
     state.md's Now names the work by TASK id.
   tier: deep
   track: both
@@ -356,7 +356,7 @@ design:
     ties between designs and never sets the bar.
   expected_output: >
     plan.md with its sections and front matter, citing context.md, the parity items by number, and
-    the design/<component>.md and REQ ids it serves without restating them. No code yet.
+    the sdlc/design/<component>.md and REQ ids it serves without restating them. No code yet.
   agent: engineer
   track: products
   context: [product_intake, context_brief, plan_development]
@@ -385,7 +385,7 @@ framing_review:
     alternatives with its clauses weighed, that the test table fits the change, and the parity items
     in knowledge/maintainer-parity.md that a plan can meet. Write framing.md, set designVerdict in
     the folder's check.json, and append the verdict with a link to framing.md as an FB-n entry in
-    the open round of the project's design/feedback.md.
+    the open round of the project's sdlc/design/feedback.md.
   expected_output: >
     framing.md ending on the line Verdict: sound, better-alternative or too-narrow, each finding
     with its source; the model family that reviewed. Code starts only on sound or the owner's
@@ -973,7 +973,7 @@ file_ticket:
     File the ticket the Lead names on the target's board. Search the board for a duplicate first by
     the title's key terms and the code paths it names; if one exists, report it and file nothing.
     Otherwise file under the parent and labels the brief gives, with the record's own wording and
-    evidence paths, never a paraphrase that changes a claim. When development.md sets `tracker`,
+    evidence paths, never a paraphrase that changes a claim. When sdlc/development.md sets `tracker`,
     mirror its TASK rows and write each ticket id back into the row.
   expected_output: >
     The duplicate search's terms and results, and the filed ticket's id and link, or the duplicate's.
@@ -985,7 +985,7 @@ update_ticket_or_pr:
     Make the board or pull request write the Lead names: a ticket's status in the board's order, a
     comment carrying a proof's evidence path, or a pull request's title and body. Re-read the acting
     account first, and make no write unless the owner named it or a standing rule in the record
-    covers it; cite which. When development.md sets `tracker`, mirror its rows' statuses, from the
+    covers it; cite which. When sdlc/development.md sets `tracker`, mirror its rows' statuses, from the
     file unless its front matter makes the board the authority.
   expected_output: >
     Each write made, with the ticket or pull request and its new state, and each refused with the

@@ -11,5 +11,5 @@ The goal is the work order, such as validating every replication mode or measuri
 3. **Exercise each item**, one Workflow stage at a time: an item is done when a run shows it working
    or failing, with its command, output and the commit it ran at. A failure gets a reproduction that
    a second agent confirms (`confirm_reproduction`) before it counts.
-4. **Report** a table, REQ by REQ, written as `development.md`'s Acceptance rows: what ran, the result, the evidence path. Confirmed defects then
+4. **Report** a table, REQ by REQ, written as `sdlc/development.md`'s Acceptance rows: what ran, the result, the evidence path. Confirmed defects then
    go to **Carry an issue** (`flows/carry-issue.md`) for a public repository, or to the owner's report for a local target.

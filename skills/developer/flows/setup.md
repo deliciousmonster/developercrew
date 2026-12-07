@@ -54,7 +54,7 @@ per folder, before any other mode.
      soak, a launchd job, a hook) reads from it, and never before the owner says so.
    - Keep the change as `state/workspace.yaml` says.
    - Start the brief: the workspace now holds the SDLC deliverables, and `developer sdlc status` names
-     the stage. Draft `brief.md` with the owner from what they asked for (`developer sdlc guide`).
+     the stage. Draft `sdlc/brief.md` with the owner from what they asked for (`developer sdlc guide`).
 
 ## Guarded acts
 

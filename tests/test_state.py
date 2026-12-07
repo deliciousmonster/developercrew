@@ -131,13 +131,13 @@ class State(unittest.TestCase):
         self.assertRegex(text, r"a line of state é\n\n\[cut")
 
     def test_it_prints_the_sdlc_line_after_the_state(self):
-        from crewkit.sdlc import scaffold
+        from crewkit.sdlc import FOLDER, scaffold
 
         d = repo()
         ws = init(d)
         text = render(d)
-        self.assertLess(text.index("Nothing recorded yet."), text.index("## SDLC\n\nsdlc: no brief.md"))
-        scaffold(ws)
+        self.assertLess(text.index("Nothing recorded yet."), text.index("## SDLC\n\nsdlc: no sdlc/brief.md"))
+        scaffold(ws / FOLDER)
         out = json.loads(hook("--cwd", str(d / "src")).stdout)["hookSpecificOutput"]["additionalContext"]
         self.assertRegex(out, r"## SDLC\n\nsdlc project: brief; next: .+\n$")
 
