@@ -3,6 +3,11 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.22.3 (2026-12-07)
+
+- crewkit 0.55.1: the generated crew's map names every folder a workspace keeps, onboarding records the
+  folder's vcs kind, and the vcs defaults keep what a workspace records.
+
 ## 0.22.2 (2026-12-07)
 
 - crewkit 0.53.2: a project's own repository, as a source, reads its documentation; outlines index documents only.
