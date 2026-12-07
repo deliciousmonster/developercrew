@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.16.1 (2026-12-07)
+
+- The README and docs revised for length and plainness, with no fact or command changed; on crewkit 0.45.1.
+
 ## 0.16.0 (2026-12-06)
 
 - On crewkit 0.45.0, and in its standard: README.md in the standard's sections, with the reference (guard, gates,
