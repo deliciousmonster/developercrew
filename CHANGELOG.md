@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.21.2 (2026-12-07)
+
+- `developer knowledge outline` indexes every source, each page and section linked to the original, and the ingest guide's notes link each key point there. On crewkit 0.52.0.
+
 ## 0.21.1 (2026-12-07)
 
 - `developer workspace resolve` carries the `knowledge` and `browser` fields the skill reads; its own resolve had neither.
