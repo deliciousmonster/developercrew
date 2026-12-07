@@ -1,0 +1,80 @@
+# Changelog
+
+Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
+the release tags' own messages.
+
+## 0.16.0 (2026-12-06)
+
+- On crewkit 0.45.0, and in its standard: README.md in the standard's sections, with the reference (guard, gates,
+  second opinion, catalog, language profiles, CrewAI) moved to `docs/`; AGENTS.md renders the hand-written brief
+  from `src/developercrew/render/agents_brief.md` ahead of the index; a CHANGELOG.
+- The workspace layout drops its `*.md`, `deck/`, `deployments/` and `**/.gitignore` rules: the SDLC deliverables
+  live in `sdlc/`, deployments under `targets/<target>/deployments/`, and crewkit's base names `.gitignore`.
+
+## 0.15.2 (2026-12-06)
+
+- The rendered index is AGENTS.md, with CLAUDE.md pointing at it.
+
+## 0.15.1 (2026-12-06)
+
+- On crewkit 0.44.2.
+
+## 0.15.0 (2026-12-06)
+
+- SDLC deliverables in sdlc/.
+
+## 0.14.0 (2026-12-06)
+
+- On crewkit 0.43.0.
+
+## 0.13.0 (2026-12-06)
+
+- On crewkit 0.42.0.
+
+## 0.12.0 (2026-12-06)
+
+- On crewkit 0.41.0.
+
+## 0.11.0 (2026-12-06)
+
+- On crewkit 0.40.0.
+
+## 0.10.0 (2026-12-06)
+
+- On crewkit 0.39.0.
+
+## 0.9.0 (2026-12-06)
+
+- On crewkit 0.38.0.
+
+## 0.8.0 (2026-12-06)
+
+- On crewkit 0.37.0.
+
+## 0.7.1 (2026-12-05)
+
+- On crewkit 0.36.0.
+
+## 0.7.0 (2026-12-05)
+
+- On crewkit 0.34.0.
+
+## 0.6.0 (2026-12-05)
+
+- On crewkit 0.32.0.
+
+## 0.5.0 (2026-12-05)
+
+- Built from crew.spec.yaml on crewkit 0.31.0; workspaces rebuild to a fixed point; onboarding settings as an interview.
+
+## 0.4.0 (2026-12-04)
+
+- Models per role and task, crewkit v0.25.0.
+
+## 0.3.0 (2026-12-04)
+
+- Worktrees beside their repository, crewkit v0.24.0.
+
+## 0.2.0 (2026-12-04)
+
+- On crewkit v0.22.0.

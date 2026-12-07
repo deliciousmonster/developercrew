@@ -245,28 +245,32 @@ def roles_file(c):
                           parallel={role: 0 for role in c.agents})
 
 
+BRIEF = Path(__file__).with_name("agents_brief.md")
+
+
 def index_file(c):
-    """AGENTS.md: one line per knowledge file, language profile, config file and workspace file."""
+    """AGENTS.md: the hand-written brief, then one line per knowledge file, language profile, config file and workspace file."""
     line = lambda path, holds, when: f"- `{path}`: {clean(holds)} Load: {clean(when)}."  # noqa: E731
     inline, index = c.crew.get("inline_knowledge") or [], c.crew["index"]
-    lines = ["# developercrew: agent index", "", NOTICE.replace("src/developercrew/config/ and knowledge/",
-                                          "src/developercrew/config/crew.yaml and the frontmatter of knowledge/"), "",
+    notice = NOTICE.replace("src/developercrew/config/ and knowledge/", "src/developercrew/render/agents_brief.md, "
+                            "src/developercrew/config/crew.yaml and the frontmatter of knowledge/")
+    lines = ["# developercrew: agent brief", "", notice, "", BRIEF.read_text().rstrip("\n"), "", "## Index", "",
              "What each file holds and when to load it. The Lead reads this file, the workspace's `state/state.md` and"
              " `state/workspace.yaml`, and a target's `AGENTS.md` and `INTAKE.md` at the start of work, and every other file"
              " only on its trigger. `uv run developer render task <task>` prints one task's brief with the knowledge"
-             " it names.", "", "## Knowledge, in this repository", ""]
+             " it names.", "", "### Knowledge, in this repository", ""]
     lines += [line(f"knowledge/{n}.md", f"{title(c, n)}. {clean(m['summary'])}"
                    f"{' Inlined in every agent.' if n in inline else ''}", m["load_when"]) for n, m in c.meta.items()]
     lines += [line(f"knowledge/languages/{n}.md", f"Language profile, {d['name']}: what selects it, and how its code"
                    " is built, tested and gated. Inlined in its Engineer.",
                    f"intake picks {d['name']}, or a gate runs with this profile") for n, (d, _) in c.languages.items()]
-    lines += ["", "## Config, in this repository", ""]
+    lines += ["", "### Config, in this repository", ""]
     for file in c.config_files:
         key = file if index["config"].get(file) else f"{file}/"
         if not index["config"].get(key):
             raise Error(f"{CONFIG}/crew.yaml: index.config has no entry for {CONFIG}/{file}")
         lines.append(line(f"{CONFIG}/{key}", index["config"][key]["holds"], index["config"][key]["load_when"]))
-    lines += ["", "## The workspace, `<ws>`", ""]
+    lines += ["", "### The workspace, `<ws>`", ""]
     lines += [line(f"<ws>/{p}", e["holds"], e["load_when"]) for p, e in layout.MAP.items()]
     return "\n".join(lines) + "\n"
 
