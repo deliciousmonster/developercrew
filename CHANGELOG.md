@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.23.4 (2026-12-08)
+
+- crewkit 0.60.1: `crewkit install` lints the crew again.
+
 ## 0.23.3 (2026-12-08)
 
 - crewkit 0.60.0: crewkit modules moved into folders (`crewkit.hooks.usage`, `crewkit.workspace.rebuild`, ...); every import, `cli.commands` entry and hook command follows. Reinstall the crew so `~/.claude/settings.json` runs the new hook paths.
