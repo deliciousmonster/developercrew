@@ -135,8 +135,7 @@ developer sdlc --ws <folder> status              # where a project stands, and i
 ```
 
 Setup's answers land in `state/workspace.yaml` with its comments kept, and `workspace extract` reads them back out of
-any record. To grow the crew itself, `crewkit tool add`, `crewkit flow add` and `crewkit onboard add` each work
-through `crew.spec.yaml`.
+any record. To grow the crew itself, edit `crew.spec.yaml` and run `crewkit spec generate`.
 
 ## Development
 

@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.23.2 (2026-12-08)
+
+- crewkit 0.58.0: Claude Code only, fewer lines. The README says to grow the crew by editing `crew.spec.yaml` and running `crewkit spec generate`, since `crewkit tool|flow|onboard add` are gone.
+
 ## 0.23.1 (2026-12-08)
 
 - crewkit 0.57.0. Imports sit at the top of each module, except where the CLI or the guard keeps CrewAI off its path.
