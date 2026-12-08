@@ -8,7 +8,8 @@ from pathlib import Path
 
 import click
 import yaml
-from crewkit import workspace
+from crewkit import browser, knowledge, workspace
+from crewkit.rebuild import Spec
 
 from developercrew.tools import layout
 
@@ -121,7 +122,6 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
     root = clone_root(ws, home)
     target = clone(*repo, root, dry) if repo else {"kind": "workdir", "dir": workdir, "folder": None, "pull": {"ran": False, "note": "dry run"} if dry else pull(workdir)}
     target["record"] = ws / PATHS["targets"] / target["folder"] if repo else ws
-    from crewkit import browser, knowledge
 
     found = {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "created": created,
              "vcs": workspace.policy(workdir, ws / PATHS["settings"].parent), "account": account(workdir), "target": target}
@@ -165,7 +165,6 @@ def clone_default(ctx) -> str:
 
 
 def spec():
-    from crewkit.rebuild import Spec
     return Spec(layout.LAYOUT_FILE, TEMPLATE, "developercrew")
 
 

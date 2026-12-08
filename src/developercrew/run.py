@@ -3,14 +3,17 @@
 import os
 import sys
 
+from crewkit.cli import main as kickoff
+
+from developercrew.crew import TOOLS, config
+from developercrew.tools import workspace
+
 
 def resolve(args: list[str], dry: bool) -> list[str]:
     """The target argument as /developer takes it: `.` or `-` the current directory, a path, or a GitHub
     repository cloned under the workspace's clone root, each pulled when it has a github.com remote. `{target}`
     becomes the target's record in its workspace, and a folder already inside a workspace passes as it is.
     The working directory and the clone root join DEVELOPER_ROOTS."""
-    from developercrew.tools import workspace
-
     if not args or args[0].startswith("-") and args[0] != "-":
         return args
     word = "" if args[0] in (".", "-") else args[0]
@@ -32,10 +35,6 @@ def resolve(args: list[str], dry: bool) -> list[str]:
 
 def entry(args: list, dry: bool = False) -> None:
     """`run_crew|dry_run <target> <slug> <language> "<request>" <task> ...`: the headless CrewAI run."""
-    from crewkit.cli import main as kickoff
-
-    from developercrew.crew import TOOLS, config
-
     args = list(args)
     dry = dry or args[:1] == ["--dry-run"]
     args = args[1:] if args[:1] == ["--dry-run"] else args

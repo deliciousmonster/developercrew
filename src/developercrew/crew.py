@@ -2,6 +2,7 @@
 # config/ and the repository's knowledge/, with the tools custom_tool.py registers.
 from pathlib import Path
 
+from crewkit.builder import build_crew
 from crewkit.config import CrewConfig
 
 from developercrew.tools.custom_tool import TOOLS
@@ -20,6 +21,4 @@ class DeveloperCrew:
         self.config = config()
 
     def crew(self, tasks: list, inputs: dict):
-        from crewkit.builder import build_crew
-
         return build_crew(self.config, tasks, inputs, TOOLS, {})

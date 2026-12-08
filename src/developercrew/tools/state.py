@@ -8,6 +8,7 @@ from pathlib import Path
 import click
 import yaml
 from crewkit.agents import LEAD_WAKE, edicts
+from crewkit.sdlc import line
 
 from developercrew.tools import layout
 
@@ -34,8 +35,6 @@ def find_repo(cwd) -> Path | None:
 
 def sdlc_line(ws: Path) -> str:
     """crewkit's stage and next gate for the workspace's projects, after the state."""
-    from crewkit.sdlc import line
-
     try:
         return f"\n## SDLC\n\n{line(ws)}\n"
     except (OSError, ValueError) as e:  # a half-written deliverable must not cost the session its state
