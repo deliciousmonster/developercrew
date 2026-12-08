@@ -1,6 +1,5 @@
 # developercrew's crew spec: the one source of its config. Edit it, then `crewkit spec generate`, which writes
 # src/developercrew/config/ from it; `crewkit spec generate --check` (and the crew's tests) fail when they differ.
-version: 2
 name: developercrew
 skill: developer
 command: developer
@@ -32,7 +31,9 @@ guard:
 # nearest agents/state/state.md, compaction included.
 install:
   repo: deliciousmonster/developercrew
-  hook: uv run --no-sync --project {crew_path} developer memory state
+  hooks:
+    - event: SessionStart
+      command: uv run --no-sync --project {crew_path} developer memory state
 config:
   agents:
     # CrewAI agents. `tier` is this repository's addition: src/developercrew/config/models.yaml maps it to a model per
@@ -2494,16 +2495,15 @@ config:
     # sdlc/ and archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
     # `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
     # load it, rendered into AGENTS.md (between its <!-- map --> markers, by `developer workspace init`
-    # and `migrate`) and into the crew's own AGENTS.md, its workspace section (by `developer render`).
+    # and `apply`) and into the crew's own AGENTS.md, its workspace section (by `developer render`).
     # templates/workspace/ seeds a new record with the files this names. The SDLC deliverables in sdlc/ come from crewkit's templates and their map
-    # lines from crewkit.sdlc.SDLC_MAP, merged after `map` with `sdlc.load_when`; `sdlc.sources` are the
-    # files `migrate --sdlc` lists as draft sources (`crewkit sdlc guide` has the process).
+    # lines from crewkit.sdlc.SDLC_MAP, merged after `map` with `sdlc.load_when` (`crewkit sdlc guide` has the process).
 
     root: agents
 
     # crewkit.rebuild runs `developer workspace`: a path names the record in agents/ (crewkit's lookup: the folder
     # holding agents/state/workspace.yaml), and the crew's own resolve (a folder or a repository to clone) is its word
-    # on it; init and migrate are crewkit's.
+    # on it; init, import and apply are crewkit's.
     workspace:
       commands: {resolve: 'developercrew.tools.workspace:resolve_command'}
 
@@ -2515,9 +2515,6 @@ config:
 
     sdlc:
       load_when: "`developer sdlc status` names its stage, or a task cites it"
-      sources:
-        "**/PLAN.md": sdlc/design/index.md
-        "**/plan-*.md": sdlc/design/index.md
 
     map:
       "state/state.md":

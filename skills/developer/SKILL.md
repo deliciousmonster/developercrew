@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Run the developer crew in a working directory, with this session as the Lead. Use when the user types /developer, /developer <path>, /developer @org/repo or a GitHub URL, optionally followed by an issue number, URL, quoted description, a goal in plain words such as "validate all replication modes", or "import <dir>". The crew works in the folder it is started in (or the path given) and keeps its record there in agents/ (AGENTS.md maps it), versioned however that folder is; a folder without one is set up after a survey: start fresh, rebuild from agent files found in the project, or regenerate from a named directory. With an issue, the crew verifies and analyzes it and carries it to a filed issue a maintainer's agent can fix from. Without one, it gets the repository running and analyzes it from cartography to leaks to performance. With "import <dir>", it folds another knowledge base into the existing workspace.
+description: Run the developer crew in a working directory, with this session as the Lead. Use when the user types /developer, /developer <path>, /developer @org/repo or a GitHub URL, optionally followed by an issue number, URL, quoted description, a goal in plain words such as "validate all replication modes", or "import <dir>". The crew works in the folder it is started in (or the path given) and keeps its record there in agents/ (AGENTS.md maps it), versioned however that folder is; a folder without one is set up after a survey: start fresh, or regenerate from a named directory. With an issue, the crew verifies and analyzes it and carries it to a filed issue a maintainer's agent can fix from. Without one, it gets the repository running and analyzes it from cartography to leaks to performance. With "import <dir>", it folds another knowledge base into the existing workspace.
 argument-hint: "[<path>] [@org/repo] [issue number, URL, \"description\", goal, or import <dir>] (no path: the current directory)"
 ---
 
@@ -65,7 +65,7 @@ This file names the order of work and what to load when.
 Resolve them next, after the update check in **Before any work**, with `uv run --project <crew> developer workspace resolve [<path>] [<repo>]`,
 which clones a repository that is not checked out yet and, wherever the target has a github.com
 remote, runs `git pull --ff-only` and nothing more. Its JSON gives `workdir`, `ws`, `exists`,
-`found`, `vcs`, `account` (the GitHub login gh acts as, or null, and the git author) and `target` (its `dir`, `record` and the pull's outcome); a pull that
+`vcs`, `account` (the GitHub login gh acts as, or null, and the git author) and `target` (its `dir`, `record` and the pull's outcome); a pull that
 could not fast-forward leaves the tree as it was, so say so and work on what is there. Exit 2 means
 a word is not a path or a repository: ask with AskUserQuestion, do nothing else.
 
@@ -98,8 +98,7 @@ its trigger.
    `behind` their notes; offer `developer knowledge --ws <ws> sync` for the first and the ingest flow (`developer
    knowledge guide`) for the second. Name `agents/knowledge/sources.md` in a role's brief when the work touches
    what the sources cover. When `exists` is false, run **Set up the workspace** (`flows/setup.md`) before any
-   other mode: it asks the owner to start fresh, rebuild from the agent files `found` lists, or regenerate from a directory they
-   name. Then say the acting account: `account` from resolve,
+   other mode: it asks the owner to start fresh or regenerate from a directory they name. Then say the acting account: `account` from resolve,
    with the remote URLs, read with the folder's own environment. When `state/workspace.yaml` has no
    `account:` record, or it differs, ask the owner once to confirm and record the answer there
    (the login, the git author, and the date with the owner's words, values quoted).

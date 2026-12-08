@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.22.4"
+version = "0.23.0"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.55.2" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.56.0" }
 
 [build-system]
 requires = ["hatchling"]
@@ -36,7 +36,6 @@ skills = ["developer"]
 repo = "deliciousmonster/developercrew"
 bin = ["developer"]
 agents_dir = ".claude/agents"
-hook = "uv run --no-sync --project {crew_path} developer memory state"
 
 # `crewkit lint`: each flow a role runs declares its tools on a **Tools:** line, held to tools.yaml.
 [tool.crewkit.flows]
@@ -48,7 +47,7 @@ path = "skills/developer/flows/{flow}.md"
 # the spec's `guard:` checks.
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
-matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Task|Workflow|CronCreate|CronList|CronDelete|TaskStop"
+matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Workflow|CronCreate|CronList|CronDelete|TaskStop"
 command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py pre"
 
 # Send a subagent back when the spec's `guard: stop` finds its work unfinished.
@@ -65,6 +64,11 @@ command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline developer || true
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop developer --workspace agents/state/workspace.yaml || true"
+
+# The crew's own.
+[[tool.crewkit.hooks]]
+event = "SessionStart"
+command = "uv run --no-sync --project {crew_path} developer memory state"
 
 [tool.crewai]
 type = "crew"

@@ -4,13 +4,9 @@ Read when `developer workspace resolve` reports `exists: false`: the working dir
 `agents/state/state.md`. A folder that has one is used as it is, with nothing asked. This runs once
 per folder, before any other mode.
 
-1. **Ask.** Say which folder the workspace will go in, list what `found` holds (folders under the
-   working directory that look like agent records: an `agents/<name>/`, a folder with a `state.md` or an `AGENTS.md` and journal), and ask with
-   AskUserQuestion. Recommend **Search the project** when `found` is not empty, and **Start fresh**
-   when it is.
+1. **Ask.** Say which folder the workspace will go in, and ask with AskUserQuestion, recommending
+   **Start fresh**.
    - **Start fresh**: an empty workspace from the template.
-   - **Search the project**: rebuild from what `found` lists; a second question picks which of
-     them, several allowed, when there is more than one.
    - **Regenerate from a directory**: the owner names a folder, inside the project or not, such as
      an older record of this folder kept elsewhere.
 2. **Check who else is working there.** Run ListAgents. A peer session whose working directory is
@@ -20,16 +16,11 @@ per folder, before any other mode.
    into those folders.
 3. **Start fresh** runs `uv run --project <crew> developer workspace init <workdir>`, which commits
    nothing.
-4. **Search** and **Regenerate** plan dry first:
-   `uv run --project <crew> developer workspace migrate <workdir> --sdlc [--from <dir>[=<into>]]...`, a `--from` for
-   each chosen folder. `<into>` is empty for a record of this folder itself and `targets/<name>` for another repository's.
-   - `aggregate` and `append` copy each `--from` folder in; a day's journal joins the day's file
-     under "From <source>", and any other collision is kept beside the original as
-     `<stem>.from-<source>.md`.
-   - `add` writes the template files the workspace lacks; `organize` moves `evidence-<date>/` and
-     loose logs into `evidence/<date>/`, leaving a link at each dated folder's old name; `format`
-     gives each knowledge file a kebab-case name and `name`, `description`, `metadata.type`
-     frontmatter.
+4. **Regenerate** runs `workspace init` the same way, then plans the import dry:
+   `uv run --project <crew> developer workspace import <workdir> --from <dir>[=<into>]`, a `--from` for each
+   folder. `<into>` is empty for a record of this folder itself and `targets/<name>` for another repository's.
+   Each `--from` folder is copied in; a day's journal joins the day's file under "From <source>", and any
+   other collision is kept beside the original as `<stem>.from-<source>.md`.
    Show the owner the counts and the review list, and ask: apply or stop. Then rerun with `--apply`.
 5. **After either:**
    - Reconcile each `.from-<source>` file by hand, and write a description for each knowledge file
@@ -49,9 +40,8 @@ per folder, before any other mode.
    - `developer workspace verify <workdir>` rebuilds the record twice in a scratch folder: every file is
      either derived (the map in `AGENTS.md`), from the template, or what a role wrote under a rule in
      `config/layout.yaml`'s `files:`. It fails on a file no rule names; add the rule in the same change
-     as the role that writes it. `workspace apply <workdir>` refreshes the derived files in place, and
-     `workspace upgrade <workdir>` brings a record an older release built (its `state/build.yaml`) up to
-     this one.
+     as the role that writes it. `workspace apply <workdir>` refreshes the derived files in place and
+     brings a record an older release built up to this one.
    - Append a `journal/<date>.md` entry naming each source and what was reconciled.
    - A source outside the workspace is left where it was; offer to remove it only once nothing (a
      soak, a launchd job, a hook) reads from it, and never before the owner says so.

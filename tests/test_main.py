@@ -10,7 +10,7 @@ from unittest import mock
 
 from crewkit import app
 
-from developercrew.main import COMMANDS, INSTALLER, ROOT, main
+from developercrew.main import COMMANDS, ROOT, main
 from developercrew.run import resolve
 
 AREAS, DISPATCH = COMMANDS, app.CREWKIT
@@ -71,7 +71,7 @@ class Update(unittest.TestCase):
     """/developer checks for updates first, through crewkit's `update`, which reports and changes nothing."""
 
     def test_update_is_an_installer_command_and_reaches_crewkits_check(self):
-        self.assertIn("update", INSTALLER)
+        self.assertIn("update", app.INSTALLER)
         with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"HOME": home}), \
                 mock.patch("crewkit.update.check", return_value=["update: something is behind", "pull"]) as check:
             out = io.StringIO()
@@ -90,7 +90,7 @@ class Update(unittest.TestCase):
         self.assertIn("update: something is behind", before)
         text = "\n".join(p.read_text() for p in (ROOT / "skills").rglob("*.md"))
         named = set(re.findall(r"`(?:uv run (?:--project <crew> )?)?developer ([a-z][\w-]*)", text))
-        self.assertLessEqual(named, set(AREAS) | set(INSTALLER) | set(DISPATCH))
+        self.assertLessEqual(named, set(AREAS) | set(app.INSTALLER) | set(DISPATCH))
         self.assertIn("update", named)
 
 

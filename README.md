@@ -27,7 +27,7 @@ type this in Claude Code:
 
 crewkit clones the crew at its newest release and shows you everything it would add to your agent. It installs
 only on your yes, after the crew's tests pass. Restart Claude Code, then run `/developer <folder>`.
-`/crewkit upgrade developercrew` and `/crewkit uninstall developercrew` manage it from there. It's built and tested
+`/crewkit upgrade developercrew` and `/crewkit remove developercrew` manage it from there. It's built and tested
 on Claude Code; on Codex, Cursor, opencode or Gemini CLI it installs with its guard advisory (crewkit's
 [Agents](https://github.com/deliciousmonster/crewkit#agents)).
 
@@ -120,8 +120,8 @@ CrewAI reads the same YAML as a slower, secondary runtime ([docs/crewai.md](docs
 In the folder it serves, the record keeps to `agents/`, since a repository's root belongs to its project. Inside it
 sits the standard workspace ([crewkit's standard](https://github.com/deliciousmonster/crewkit/blob/main/docs/standard.md)): `AGENTS.md` (the map) and `CLAUDE.md` at its
 top, with `state/` for state, settings, decisions and findings, and `journal/`, `knowledge/`, `evidence/`, `tools/`,
-`targets/`, `archive/` and `sdlc/` beside it. `config/layout.yaml` declares it once, and `developer workspace migrate
-<folder> [--from <dir>] [--apply]` gathers agent files kept elsewhere into it.
+`targets/`, `archive/` and `sdlc/` beside it. `config/layout.yaml` declares it once, and `developer workspace import
+<folder> --from <dir> [--apply]` folds agent files kept elsewhere into it.
 
 A record rebuilds from what made it. For the one derived file (the map) the layout names the function that computes
 it, and for every other file, the role that writes it. So `developer workspace verify <folder>` rebuilds the record
@@ -131,7 +131,6 @@ twice in a scratch folder and passes only when every file has a rule and the sec
 developer workspace verify <folder>              # rebuild twice in scratch; passes when nothing moves
 developer workspace apply <folder>               # refresh the map in place
 developer workspace interview <folder> next      # setup's account and versioning questions, one at a time
-developer workspace upgrade <folder>             # bring a record an older release built up to this one
 developer sdlc --ws <folder> status              # where a project stands, and its next gate
 ```
 

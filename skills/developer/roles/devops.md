@@ -176,8 +176,8 @@ These are not in this prompt. `<crew>` is the crew repository: `$DEVELOPERCREW_H
   `$(...)` included; or the whole call runs as one `timeout <duration> sh -c '...'`. No Bash call detaches:
   no `nohup`, `setsid`, `disown`, `coproc` or `at`, no `&` without a later `wait` in the same command, scripts
   run by `sh -c`, `eval` or a here-document included, and no `docker run -d`, `docker compose up -d`,
-  `podman run -d`, `screen -dm` or `tmux new -d`. Docker work belongs to the soak procedure, which runs a
-  container in the foreground with `--rm` or stops it by name before its deadline. No
+  `podman run -d`, `screen -dm` or `tmux new -d`. Run a container in the foreground with
+  `--rm`, or stop it by name before its deadline. No
   Bash call holds an unbounded wait (`while true`, `while :`, `until false`, `sleep infinity`, `tail -f`,
   `yes`): a sampler loops on the work's pid (`while kill -0 $W`), and a stream belongs in Monitor, whose timeout_ms bounds it. The guard refuses any
   other shape, for every agent in every folder, and names the rewrite: `timeout <2x expected> sh -c '<work> > run.log 2>&1 & W=$!; while kill -0 $W 2>/dev/null; do <sample>; sleep 20; done; wait $W'`.

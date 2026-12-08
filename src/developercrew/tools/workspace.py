@@ -124,7 +124,6 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
     from crewkit import browser, knowledge
 
     found = {"workdir": workdir, "ws": ws, "clone_root": root, "exists": exists or bool(created), "created": created,
-             "found": [] if exists or created else workspace.find_records(workdir, DIR),
              "vcs": workspace.policy(workdir, ws / PATHS["settings"].parent), "account": account(workdir), "target": target}
     if (known := knowledge.summary(ws, ws / PATHS["knowledge"])) is not None:
         found["knowledge"] = known  # {sources, stale, behind}: the Lead offers `knowledge sync` or the ingest flow

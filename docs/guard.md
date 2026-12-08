@@ -38,7 +38,7 @@ shows it, commented out), read on every call:
 
 It is a seatbelt, not a boundary. A rule meets each simple command as the shell runs it: split at its
 operators outside quotes, with comments and heredoc bodies left out, each command substitution run
-as its own command, `env`, `nohup`, `time`, `timeout`, `command`, `xargs`, `doppler run --` and `sh -c`
+as its own command, `env`, `nohup`, `time`, `timeout`, `command`, `xargs`, a launcher's `run ... --` and `sh -c`
 peeled off, git's global options (`-C`, `-c`) dropped and an output redirect read as `> <path>`. It fails
 open if it cannot read its input. The rules in `knowledge/` still bind.
 

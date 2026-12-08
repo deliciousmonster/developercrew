@@ -3,6 +3,11 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.23.0 (2026-12-08)
+
+- crewkit 0.56.0: `workspace import` replaces `workspace migrate`, and `workspace apply` replaces `upgrade`; setup offers a fresh workspace or a regenerated one, and `resolve` no longer lists `found` records.
+- The SessionStart hook is declared under `install.hooks`; the spec drops `version: 2` and `sdlc.sources`.
+
 ## 0.22.4 (2026-12-08)
 
 - crewkit 0.55.2: the onboard interview's `found_sources` default lists the folders the workspace holds, and

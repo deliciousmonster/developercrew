@@ -8,7 +8,7 @@ workspace. Without a workspace, run **Set up the workspace** (`flows/setup.md`) 
 1. Choose where it lands: the workspace's top for a record of this folder, `knowledge` for a folder
    of facts, or `targets/<name>` for another repository's record. Ask with AskUserQuestion when the
    owner did not say, recommending the one the folder's contents fit.
-2. Plan dry: `uv run --project <crew> developer workspace migrate <workdir> --from <dir>=<into>`. Show the owner
+2. Plan dry: `uv run --project <crew> developer workspace import <workdir> --from <dir>=<into>`. Show the owner
    the counts and the review list, and ask before rerunning it with `--apply`.
 3. Reconcile each `.from-<source>` file, describe each knowledge file the review named, fold what
    matters into `state/state.md`, and append a journal entry naming the source. The source is

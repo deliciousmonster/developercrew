@@ -102,11 +102,9 @@ class Target(unittest.TestCase):
         self.assertEqual(self.resolve(cwd=self.home)["target"]["pull"], {"ran": False, "note": "not a git repository"})
         self.assertEqual(self.resolve(str(self.seed))["target"]["pull"], {"ran": False, "note": "no github.com remote"})
 
-    def test_7_a_missing_workspace_lists_older_records_and_init_makes_it(self):
-        (self.seed / "agents/older").mkdir(parents=True)
-        (self.seed / "agents/older/state.md").write_text("s")
+    def test_7_a_missing_workspace_is_named_and_init_makes_it(self):
         found = self.resolve(str(self.seed), init=False, dry=True)
-        self.assertEqual((found["exists"], found["found"]), (False, ["agents/older"]))
+        self.assertFalse(found["exists"])
         found = self.resolve(str(self.seed), init=True, dry=True)
         self.assertTrue(found["exists"])
         self.assertIn("state/workspace.yaml", found["created"])
@@ -142,29 +140,27 @@ class Gather(unittest.TestCase):
             (self.d / rel).parent.mkdir(parents=True, exist_ok=True)
             (self.d / rel).write_text(text)
 
-    def test_resolve_names_it_and_migrate_gathers_it_once(self):
+    def test_resolve_names_it_and_import_gathers_it_once(self):
         from developercrew.tools import layout
         found = workspace.resolve([], cwd=self.d, home=self.d, dry=True)
         self.assertEqual((found["workdir"], found["exists"]), (self.d, False))
-        self.assertIn("notes", found["found"])
         self.assertEqual(Ran("init", self.d).exit_code, 0)
-        out = Ran("migrate", self.d, "--from", self.d / "notes", "--apply")
+        out = Ran("import", self.d, "--from", self.d / "notes", "--apply")
         self.assertEqual(out.exit_code, 0, out.output)
         ws = self.d / "agents"
         self.assertEqual((ws / "state.md").read_text(), "Where it stands.\n")
         self.assertEqual((ws / "journal/2026-10-27.md").read_text(), "# 2026-10-27\n\nran\n")
         self.assertIn(layout.render_map(), (ws / "AGENTS.md").read_text())
         before = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
-        out = Ran("migrate", self.d, "--apply")
-        self.assertIn("already in this layout", out.output)
-        self.assertIn("applied 0 steps", out.output)
+        out = Ran("apply", self.d)
+        self.assertEqual(out.exit_code, 0, out.output)
         after = {str(p.relative_to(self.d)): p.read_bytes() for p in sorted(self.d.rglob("*")) if p.is_file() and ".git" not in p.parts}
         self.assertEqual(after, before, "a rerun changes no byte")
 
 
 class Sdlc(unittest.TestCase):
-    """A new workspace gets crewkit's SDLC deliverables; an existing one, a live record, gets nothing from an update
-    until `migrate --sdlc` moves it on purpose."""
+    """A new workspace gets crewkit's SDLC deliverables; an existing one, a live record, gets nothing from a second
+    init."""
     DELIVERABLES = ["sdlc/brief.md", "sdlc/design/feedback.md", "sdlc/design/index.md", "sdlc/development.md",
                     "sdlc/interview.md", "sdlc/requirements.md"]
 
@@ -214,10 +210,6 @@ class Sdlc(unittest.TestCase):
         found = workspace.resolve([], cwd=self.d / "agents/targets", home=self.d, dry=True, init=True)
         self.assertEqual((found["exists"], found["created"]), (True, None))
         self.assertIn("sdlc: no sdlc/brief.md", render(self.d))
-        plan = self.run("migrate", self.d)
-        self.assertEqual(plan.exit_code, 0, plan.output)
-        self.assertNotIn("scaffold", plan.output)
-        self.assertIn("applied 0 steps", self.run("migrate", self.d, "--apply").output)
         self.assertEqual(self.files(), before, "no byte of the live workspace changed")
 
     def test_init_on_a_live_workspace_overwrites_nothing_and_adds_no_deliverable(self):
@@ -231,48 +223,12 @@ class Sdlc(unittest.TestCase):
         self.assertEqual(out.exit_code, 0, out.output)
         after = self.files()
         self.assertEqual(agents.read_text(), "# Ours\n\n" + layout.render_map() + "\n\ntail\n")
-        self.assertFalse(any((self.d / "agents" / rel).exists() for rel in self.DELIVERABLES), "deliverables: `migrate --sdlc`")
+        self.assertFalse(any((self.d / "agents" / rel).exists() for rel in self.DELIVERABLES), "init adds no deliverables to a live record")
         self.assertEqual({k: v for k, v in after.items() if k in before and k != "agents/AGENTS.md"},
                          {k: v for k, v in before.items() if k != "agents/AGENTS.md"}, "it overwrites nothing")
         again = self.files()
         self.run("init", self.d)
         self.assertEqual(self.files(), again, "a second init changes nothing")
-
-    def test_migrate_sdlc_scaffolds_on_purpose_and_names_a_plan_as_a_draft_source(self):
-        before = self.live()
-        dry = self.run("migrate", self.d, "--sdlc")
-        self.assertEqual(dry.exit_code, 0, dry.output)
-        self.assertIn("targets/example/PLAN.md: draft source for sdlc/design/index.md", dry.output)
-        self.assertEqual(self.files(), before, "a plan writes nothing")
-        out = self.run("migrate", self.d, "--sdlc", "--apply")
-        self.assertEqual(out.exit_code, 0, out.output)
-        added = sorted(set(self.files()) - set(before))
-        self.assertEqual(added, [f"agents/{rel}" for rel in self.DELIVERABLES])
-        self.assertEqual({k: v for k, v in self.files().items() if k in before}, before, "it overwrites nothing")
-
-    def test_migrate_sdlc_plans_the_same_from_the_project_or_its_agents_folder(self):
-        self.live()
-        plans = [self.run("migrate", d, "--sdlc") for d in (self.d, self.d / "agents")]
-        for out in plans:
-            self.assertEqual(out.exit_code, 0, out.output)
-            self.assertNotIn("agents/agents", out.output)
-            self.assertIn("targets/example/PLAN.md: draft source for sdlc/design/index.md", out.output)
-        self.assertEqual(plans[0].output, plans[1].output)
-        applied = self.run("migrate", self.d / "agents", "--sdlc", "--apply")
-        self.assertIn("applied 6 steps", applied.output)
-        self.assertFalse((self.d / "agents/agents").exists())
-        self.assertTrue(all((self.d / "agents" / rel).is_file() for rel in self.DELIVERABLES))
-
-    def test_migrate_from_a_folder_inside_the_workspace_plans_for_the_workspace(self):
-        before = self.live()
-        out = self.run("migrate", self.d / "agents/targets", "--sdlc")
-        self.assertEqual(out.exit_code, 0, out.output)
-        self.assertEqual(out.output, self.run("migrate", self.d, "--sdlc").output)
-        self.assertEqual(self.files(), before)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class Layout(unittest.TestCase):
@@ -298,3 +254,7 @@ class Layout(unittest.TestCase):
             self.assertIn(layout.render_map(), f.read_text())
             self.assertTrue(f.read_text().endswith("tail\n"))
             self.assertFalse(layout.write_map(Path(tmp)))
+
+
+if __name__ == "__main__":
+    unittest.main()
