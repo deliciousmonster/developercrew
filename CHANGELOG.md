@@ -3,6 +3,11 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.22.4 (2026-12-08)
+
+- crewkit 0.55.2: the onboard interview's `found_sources` default lists the folders the workspace holds, and
+  a role's `model:` reaches the headless run.
+
 ## 0.22.3 (2026-12-07)
 
 - crewkit 0.55.1: the generated crew's map names every folder a workspace keeps, onboarding records the
