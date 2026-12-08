@@ -17,7 +17,7 @@ class Ran:
         import contextlib
         import io
 
-        from crewkit import rebuild
+        from crewkit.workspace import rebuild
 
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -197,7 +197,7 @@ class Sdlc(unittest.TestCase):
         self.assertIn("sdlc/requirements.md", found["created"])
         self.assertIsNone(found["browser"]["agent"])  # never asked: the Lead asks before any flow
         self.assertIn("developer browser --ws <ws> set", found["browser"]["check"])
-        from crewkit import browser
+        from crewkit.workspace import browser
 
         browser.record(self.d / "agents/state/workspace.yaml", "claude-in-chrome")
         again = workspace.resolve([], cwd=self.d, home=self.d, dry=True)

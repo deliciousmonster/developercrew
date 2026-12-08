@@ -38,7 +38,7 @@ session start and after every `/compact`.
 ## Waits and wake-ups
 
 A Lead once ended its turn while a soak agent's work ran on, and nothing woke it for hours.
-crewkit's rules for the Lead (`crewkit.agents.LEAD_WAKE`) say what counts as in flight and how the wake is
+crewkit's rules for the Lead (`crewkit.crew.agents.LEAD_WAKE`) say what counts as in flight and how the wake is
 armed; `lead.md` and `developer memory state` carry them, so they aren't repeated here.
 
 Triage for each row `developer wake check --session <id>` flags:

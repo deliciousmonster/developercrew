@@ -7,7 +7,7 @@ from pathlib import Path
 
 import click
 import yaml
-from crewkit.agents import LEAD_WAKE, edicts
+from crewkit.crew.agents import LEAD_WAKE, edicts
 from crewkit.sdlc import line
 
 from developercrew.tools import layout

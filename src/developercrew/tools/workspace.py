@@ -8,8 +8,8 @@ from pathlib import Path
 
 import click
 import yaml
-from crewkit import browser, knowledge, workspace
-from crewkit.rebuild import Spec
+from crewkit.workspace import browser, knowledge, workspace
+from crewkit.workspace.rebuild import Spec
 
 from developercrew.tools import layout
 
@@ -117,7 +117,7 @@ def resolve(words: list[str], cwd: Path | None = None, home: Path | None = None,
     exists = (ws / PATHS["settings"]).is_file()
     created = workspace.init(workdir, ws, TEMPLATE, sdlc=True) if init and not exists else None
     if created:
-        from crewkit import rebuild
+        from crewkit.workspace import rebuild
         rebuild.apply(ws, spec())
     root = clone_root(ws, home)
     target = clone(*repo, root, dry) if repo else {"kind": "workdir", "dir": workdir, "folder": None, "pull": {"ran": False, "note": "dry run"} if dry else pull(workdir)}

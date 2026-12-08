@@ -8,7 +8,8 @@ import unittest
 from pathlib import Path
 
 import yaml
-from crewkit import onboard, rebuild
+from crewkit.interview import onboard
+from crewkit.workspace import rebuild
 
 from developercrew.tools import workspace
 
@@ -84,7 +85,7 @@ class Rebuild(unittest.TestCase):
             from crewkit import app
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                code = app.run("developer", "workspace", "crewkit.rebuild", ["verify", t], root=Path(__file__).resolve().parents[1])
+                code = app.run("developer", "workspace", "crewkit.workspace.rebuild", ["verify", t], root=Path(__file__).resolve().parents[1])
             self.assertEqual(code, 0, out.getvalue())
             self.assertIn("fixed point", out.getvalue())
             self.assertEqual(workspace.spec().root_of(t), Path(t).resolve() / workspace.DIR)

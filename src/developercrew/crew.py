@@ -2,8 +2,8 @@
 # config/ and the repository's knowledge/, with the tools custom_tool.py registers.
 from pathlib import Path
 
-from crewkit.builder import build_crew
-from crewkit.config import CrewConfig
+from crewkit.inference.builder import build_crew
+from crewkit.crew.config import CrewConfig
 
 from developercrew.tools.custom_tool import TOOLS
 

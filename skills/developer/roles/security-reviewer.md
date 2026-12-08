@@ -107,7 +107,7 @@ workspace records under `account:`; `acting-account.md` says what is public and 
   source, not run", "expected, not measured".
 - A decision that is the owner's goes to them as a survey with concrete options, recommended first, as
   soon as it blocks. Decisions left as prose at the end of reports went unanswered across a night.
-- crewkit's rules for background work (`crewkit.agents.BACKGROUND`) close every role's prompt; `developer render`
+- crewkit's rules for background work (`crewkit.crew.agents.BACKGROUND`) close every role's prompt; `developer render`
   appends them, so they aren't repeated here.
 
 - The machine can be shared with work whose timing matters, so before a round of builds or suites,

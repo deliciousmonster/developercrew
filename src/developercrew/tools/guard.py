@@ -1,13 +1,13 @@
 # Hooks holding the roles to .claude/roles.json and the workspace's `roles:` in any permission mode: `pre`
-# (PreToolUse) and `stop` (SubagentStop). crewkit.hook holds the guard every crew shares (the shell reader, the
+# (PreToolUse) and `stop` (SubagentStop). crewkit.hooks.hook holds the guard every crew shares (the shell reader, the
 # workspace's grants and guarded acts, the never-lists); this crew adds the gate it holds an Engineer to.
 import sys
 from pathlib import Path
 
-from crewkit import hook
-from crewkit.guard import rule_matches  # noqa: F401  (the tests match rules through this module)
-from crewkit.shell import commands  # noqa: F401
-from crewkit.hook import pre  # noqa: F401
+from crewkit.hooks import hook
+from crewkit.hooks.guard import rule_matches  # noqa: F401  (the tests match rules through this module)
+from crewkit.hooks.shell import commands  # noqa: F401
+from crewkit.hooks.hook import pre  # noqa: F401
 
 ROLES = Path(__file__).resolve().parents[3] / ".claude" / "roles.json"
 GATE = "uv run --project <crew> developer gates all --profile <language> --dir <worktree> --base <base>"

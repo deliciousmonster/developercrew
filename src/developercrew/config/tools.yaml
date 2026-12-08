@@ -418,7 +418,7 @@ capabilities:
 
   timer:
     summary: >
-      Keep the three-hourly drift check and the wake check (crewkit.wake) scheduled while background
+      Keep the three-hourly drift check and the wake check (crewkit.hooks.wake) scheduled while background
       work is in flight, and stop a background task past its deadline.
     outbound: false
     roles: [lead]

@@ -8,9 +8,9 @@ from types import SimpleNamespace
 
 import click
 import yaml
-from crewkit import agents as kit
-from crewkit import models as model_refs
-from crewkit import render as ck
+from crewkit.crew import agents as kit
+from crewkit.inference import models as model_refs
+from crewkit.crew import render as ck
 
 from developercrew.tools import layout
 from developercrew.tools.state import lead_rules
@@ -239,7 +239,7 @@ def guarded_rules(c):
 
 
 def roles_file(c):
-    """.claude/roles.json, the policy tools/guard.py enforces from Claude Code's hooks (crewkit.agents.policy)."""
+    """.claude/roles.json, the policy tools/guard.py enforces from Claude Code's hooks (crewkit.crew.agents.policy)."""
     names = {PREFIX + role_name(role, language): role for role, language in roles(c, subagents=True)}
     # Every role runs as one copy and spawns nothing: the Lead fans out by Workflow (crewkit 0.10's `parallel`).
     return ck.role_policy(c.tools, names, layout.LAYOUT, command=COMMAND, source=f"{CONFIG}/tools.yaml", gated="gates",

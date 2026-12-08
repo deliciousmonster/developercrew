@@ -18,7 +18,7 @@ cli:
   run: developercrew.run:entry
 # Its briefs follow each role's language track (src/developercrew/render/), so `render` is one of its commands.
 render: command
-# `developer usage` (crewkit.usage): the cycle a /developer prompt starts; a bare call totals each Linear ticket's
+# `developer usage` (crewkit.hooks.usage): the cycle a /developer prompt starts; a bare call totals each Linear ticket's
 # agents (by the key in their labels) across the folder's sessions.
 usage:
   default: keys
@@ -27,7 +27,7 @@ render_check: [run, --check]
 # `developer gates` (src/developercrew/tools/guard.py).
 guard:
   stop: developercrew.tools.guard:stop
-# What install adds beyond what every crew has (crewkit.generate.install_toml): the SessionStart hook that prints the
+# What install adds beyond what every crew has (crewkit.crew.generate.install_toml): the SessionStart hook that prints the
 # nearest agents/state/state.md, compaction included.
 install:
   repo: deliciousmonster/developercrew
@@ -2215,7 +2215,7 @@ config:
 
       timer:
         summary: >
-          Keep the three-hourly drift check and the wake check (crewkit.wake) scheduled while background
+          Keep the three-hourly drift check and the wake check (crewkit.hooks.wake) scheduled while background
           work is in flight, and stop a background task past its deadline.
         outbound: false
         roles: [lead]
@@ -2490,7 +2490,7 @@ config:
     # the folder it serves, since a repository's own root belongs to its project, and the crew is the
     # folder's only one, so `root` is agents/ itself, in the employment crew's shape: AGENTS.md (the map)
     # and CLAUDE.md (@AGENTS.md) at its root and everything else in the folders below.
-    # It is read over crewkit's base (crewkit.layout.BASE: the map file, state, settings, decisions, journal,
+    # It is read over crewkit's base (crewkit.crew.layout.BASE: the map file, state, settings, decisions, journal,
     # evidence, knowledge, archive and sdlc/ paths, the build-output junk rules, and the rules for
     # sdlc/ and archive/). tools/workspace.py and tools/state.py read it and nothing else spells the paths out:
     # `paths` are the names code uses, relative to `root`; `map` is what each file holds and when to
@@ -2501,7 +2501,7 @@ config:
 
     root: agents
 
-    # crewkit.rebuild runs `developer workspace`: a path names the record in agents/ (crewkit's lookup: the folder
+    # crewkit.workspace.rebuild runs `developer workspace`: a path names the record in agents/ (crewkit's lookup: the folder
     # holding agents/state/workspace.yaml), and the crew's own resolve (a folder or a repository to clone) is its word
     # on it; init, import and apply are crewkit's.
     workspace:
@@ -2557,7 +2557,7 @@ config:
         holds: "Retired copies, and each migration's list of moves: path-moves.md maps an old path to its new one."
         load_when: "a journal or evidence entry names a path that is no longer there"
 
-    # What rebuilds a record (`developer workspace files|verify|rebuild|apply`, crewkit.rebuild): `generate` names
+    # What rebuilds a record (`developer workspace files|verify|rebuild|apply`, crewkit.workspace.rebuild): `generate` names
     # the functions that compute the derived files, in order; `files` names who writes every other file, first match
     # wins after the junk rules, then crewkit's base rules. A file templates/workspace/ holds needs no rule. A file no
     # rule names fails `developer workspace verify`, so a role that starts writing a new kind of file adds its rule here.
@@ -2572,7 +2572,7 @@ config:
       - {path: "tools/", kind: source, by: "the roles: scripts kept for this folder's work"}
       - {path: "evidence/", kind: source, by: "every role: raw output, logs and pages read, a folder a day"}
 
-    # Onboarding as an interview (crewkit.onboard): interviews/onboard.yaml asks for the account and how the record is
+    # Onboarding as an interview (crewkit.interview.onboard): interviews/onboard.yaml asks for the account and how the record is
     # kept, its output is `answers` in the record, and `developer workspace onboard` writes each answer into the field
     # `writes` names (file -> {field in the file: field in the answers}), keeping every comment; `workspace extract`
     # reads them back. vcs.base has no question: setup records it when a lane first needs one.

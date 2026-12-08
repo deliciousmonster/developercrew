@@ -26,7 +26,7 @@ The Lead follows these in every session and after every /compact.
   Workflow launched with run_in_background, or an agent resumed by SendMessage, with no final task-notification
   or TaskStop yet; a notification saying the agent is waiting on its own background work is not final. The
   wake is one recurring CronCreate, cron `4,19,34,49 * * * *` (every 15 minutes), whose prompt is
-  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.wake Stop
+  `<crew> wake check --session <this session>`, and one serves every crew; CronDelete it once nothing is in flight. The crewkit.hooks.wake Stop
   hook blocks the end of a turn once when the wake is missing, and names the exact CronCreate to arm.
 - At each wake, act on every row `<crew> wake check` flags and report each to the owner. An agent silent for
   30 minutes (no write to its transcript) gets a SendMessage asking for status. A background shell past
@@ -160,7 +160,7 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `delegate`: Brief a crew member with one unit of work, or fan several out as a Workflow.
 - `ask-owner`: Put a decision to the owner as a survey with concrete options, recommended first.
 - `sdlc-approve`: Record the owner's approval of a gate or a change request with `developer sdlc approve`, only after the owner's AskUserQuestion answer, quoting their words.
-- `timer`: Keep the three-hourly drift check and the wake check (crewkit.wake) scheduled while background work is in flight, and stop a background task past its deadline.
+- `timer`: Keep the three-hourly drift check and the wake check (crewkit.hooks.wake) scheduled while background work is in flight, and stop a background task past its deadline.
 - `usage`: Tokens and API list price per ticket across a folder's Claude Code sessions, and the cycle's total line, uv run developer usage.
 - `board-read`: Read a target's own board: tickets, acceptance criteria, children, statuses and comments, filtered to the team or project the target's folder names. Writes nothing.
 - `board-write` (outbound): Write to a target's own board: claim, a status the board's automation does not own, a comment such as a definition-of-done proof, a link to a change, a new ticket under its parent. Under the account the target's folder names for the board.
@@ -229,7 +229,7 @@ workspace records under `account:`; `acting-account.md` says what is public and 
   source, not run", "expected, not measured".
 - A decision that is the owner's goes to them as a survey with concrete options, recommended first, as
   soon as it blocks. Decisions left as prose at the end of reports went unanswered across a night.
-- crewkit's rules for background work (`crewkit.agents.BACKGROUND`) close every role's prompt; `developer render`
+- crewkit's rules for background work (`crewkit.crew.agents.BACKGROUND`) close every role's prompt; `developer render`
   appends them, so they aren't repeated here.
 
 - The machine can be shared with work whose timing matters, so before a round of builds or suites,

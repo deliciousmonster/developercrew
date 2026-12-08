@@ -274,7 +274,7 @@ class Background(unittest.TestCase):
     agents.LEAD_WAKE, and the skill's waits are bounded by `timeout`."""
 
     def test_every_role_carries_the_background_rule_and_the_lead_the_wake(self):
-        from crewkit.agents import BACKGROUND, LEAD_WAKE
+        from crewkit.crew.agents import BACKGROUND, LEAD_WAKE
 
         roles = [p for p in files if p.startswith("skills/developer/roles/")]
         self.assertEqual([p for p in roles if BACKGROUND not in files[p]], [])
@@ -301,7 +301,7 @@ class Background(unittest.TestCase):
 
 class Commands(unittest.TestCase):
     def test_the_skill_and_knowledge_never_alias_a_command(self):
-        from crewkit.lint import check_skills
+        from crewkit.crew.lint import check_skills
 
         root = Path(__file__).resolve().parents[1]
         self.assertEqual(check_skills(root / "skills") + check_skills(root / "knowledge"), [])

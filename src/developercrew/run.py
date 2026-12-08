@@ -3,7 +3,7 @@
 import os
 import sys
 
-from crewkit.cli import main as kickoff
+from crewkit.inference.cli import main as kickoff
 
 from developercrew.crew import TOOLS, config
 from developercrew.tools import workspace

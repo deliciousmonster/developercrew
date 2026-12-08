@@ -8,12 +8,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from crewkit import usage as ck
+from crewkit.hooks import usage as ck
 
 from crewkit import app
 
 ROOT = Path(__file__).resolve().parents[1]
-cli = None  # `developer usage` is crewkit.usage, read through the crew's spec
+cli = None  # `developer usage` is crewkit.hooks.usage, read through the crew's spec
 
 
 def invoke(_cli, *args):
@@ -21,7 +21,7 @@ def invoke(_cli, *args):
     import io
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-        code = app.run("developer", "usage", "crewkit.usage", [str(a) for a in args], root=ROOT)
+        code = app.run("developer", "usage", "crewkit.hooks.usage", [str(a) for a in args], root=ROOT)
     return code, out.getvalue().splitlines()
 
 MODEL = "claude-sonnet-4-6"  # $3 in, $15 out per million

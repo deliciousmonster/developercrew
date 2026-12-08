@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.23.2"
+version = "0.23.3"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.58.0" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.60.0" }
 
 [build-system]
 requires = ["hatchling"]
@@ -43,8 +43,8 @@ tools = "src/developercrew/config/tools.yaml"
 crew = "src/developercrew/config/crew.yaml"
 path = "skills/developer/flows/{flow}.md"
 
-# Hold each role to tools.yaml in any permission mode: crewkit.hook over the .claude/roles.json render writes, then
-# the spec's `guard:` checks.
+# Hold each role to tools.yaml in any permission mode: crewkit.hooks.hook over the .claude/roles.json render writes,
+# then the spec's `guard:` checks.
 [[tool.crewkit.hooks]]
 event = "PreToolUse"
 matcher = "Bash|Monitor|mcp__.*|WebFetch|WebSearch|Edit|Write|NotebookEdit|Agent|Workflow|CronCreate|CronList|CronDelete|TaskStop"
@@ -55,15 +55,16 @@ command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py p
 event = "SubagentStop"
 command = "{crew_path}/.venv/bin/python {crew_path}/src/developercrew/guard.py stop"
 
-# The cycle's tokens and API price after each reply (crewkit.stopline).
+# The cycle's tokens and API price after each reply (crewkit.hooks.stopline).
 [[tool.crewkit.hooks]]
 event = "Stop"
-command = "{crew_path}/.venv/bin/python -I -m crewkit.stopline developer || true"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.stopline developer || true"
 
-# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed (crewkit.wake).
+# Block the end of a Lead's turn once while background work is in flight and no wake cron is armed
+# (crewkit.hooks.wake).
 [[tool.crewkit.hooks]]
 event = "Stop"
-command = "{crew_path}/.venv/bin/python -I -m crewkit.wake stop developer --workspace agents/state/workspace.yaml || true"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.wake stop developer --workspace agents/state/workspace.yaml || true"
 
 # The crew's own.
 [[tool.crewkit.hooks]]

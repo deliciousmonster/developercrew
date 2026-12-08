@@ -1,8 +1,8 @@
 # The record's layout, read from config/layout.yaml: where it sits in a working folder, the paths code
-# names and the map rendered into its AGENTS.md. Read by crewkit.layout.
+# names and the map rendered into its AGENTS.md. Read by crewkit.crew.layout.
 from pathlib import Path
 
-from crewkit.layout import WorkspaceLayout
+from crewkit.crew.layout import WorkspaceLayout
 
 LAYOUT_FILE = WorkspaceLayout.load(Path(__file__).resolve().parents[1] / "config" / "layout.yaml",
                                    by="developer workspace init")

@@ -57,7 +57,7 @@ class Target(unittest.TestCase):
 
 class Agents(unittest.TestCase):
     def test_roles_that_build_have_room_past_crewais_25_turns(self):
-        from crewkit.builder import build_agent
+        from crewkit.inference.builder import build_agent
 
         from developercrew.crew import config
 
@@ -73,7 +73,7 @@ class Update(unittest.TestCase):
     def test_update_is_an_installer_command_and_reaches_crewkits_check(self):
         self.assertIn("update", app.INSTALLER)
         with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"HOME": home}), \
-                mock.patch("crewkit.update.check", return_value=["update: something is behind", "pull"]) as check:
+                mock.patch("crewkit.machine.update.check", return_value=["update: something is behind", "pull"]) as check:
             out = io.StringIO()
             with contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as e:
                 main(["update", "--force"])
@@ -101,7 +101,7 @@ class Sdlc(unittest.TestCase):
         import subprocess
         import sys
 
-        self.assertEqual((app.table(COMMANDS)["usage"], app.table(COMMANDS)["workspace"]), ("crewkit.usage", "crewkit.rebuild"))
+        self.assertEqual((app.table(COMMANDS)["usage"], app.table(COMMANDS)["workspace"]), ("crewkit.hooks.usage", "crewkit.workspace.rebuild"))
         self.assertIn("sdlc", app.table(COMMANDS))
         developer = str(Path(sys.executable).with_name("developer"))
         with tempfile.TemporaryDirectory() as tmp:
@@ -116,7 +116,7 @@ class Sdlc(unittest.TestCase):
 
 
 class Wake(unittest.TestCase):
-    """`developer wake check --session <id>` is crewkit.wake's own check, reached through DISPATCH, on the
+    """`developer wake check --session <id>` is crewkit.hooks.wake's own check, reached through DISPATCH, on the
     transcript under ~/.claude/projects that the id names. Fixtures are cut from crewkit's, outputs redacted."""
 
     SID = "0b7e6c1e-5f43-4d0a-9c1e-2d4b8a6f0e11"

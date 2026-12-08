@@ -37,7 +37,7 @@ class Install(unittest.TestCase):
         hooks = json.loads(settings.read_text())["hooks"]["SessionStart"]
         self.assertEqual(hooks, [{"hooks": [{"type": "command", "command": HOOK}]}])
         stops = [h["command"] for g in json.loads(settings.read_text())["hooks"]["Stop"] for h in g["hooks"]]
-        [wake] = [c for c in stops if "crewkit.wake" in c]
+        [wake] = [c for c in stops if "crewkit.hooks.wake" in c]
         self.assertIn(f" --workspace {MARKER} ", wake)
         self.assertIn("already linked", self.developer("install"))
         self.assertEqual(len(json.loads(settings.read_text())["hooks"]["SessionStart"]), 1)
@@ -54,10 +54,10 @@ class StopHook(unittest.TestCase):
 
     def test_c1_the_stopline_and_wake_stop_hooks_in_crewkits_form_and_none_in_the_skill(self):
         import tomllib
-        from crewkit import stopline
+        from crewkit.hooks import stopline
         hooks = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["crewkit"]["hooks"]
         stops = [h for h in hooks if h["event"] == "Stop"]
-        from crewkit import wake
+        from crewkit.hooks import wake
         self.assertEqual(stops, [{"event": "Stop", "command": stopline.COMMAND.replace("{skill}", "developer")},
                                  {"event": "Stop", "command": wake.COMMAND.replace("{crew}", f"developer --workspace {MARKER}")}])
         front = (ROOT / "skills/developer/SKILL.md").read_text().split("---")[1]
@@ -66,7 +66,7 @@ class StopHook(unittest.TestCase):
     def test_the_declared_wake_hook_blocks_a_stop_with_an_agent_in_flight_and_no_cron(self):
         import tomllib
         hooks = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["crewkit"]["hooks"]
-        [cmd] = [h["command"] for h in hooks if "crewkit.wake" in h["command"]]
+        [cmd] = [h["command"] for h in hooks if "crewkit.hooks.wake" in h["command"]]
         sid = "0b7e6c1e-5f43-4d0a-9c1e-2d4b8a6f0e11"
         ours = Path(tempfile.mkdtemp(prefix="developer-ws-")).resolve()
         (ours / MARKER).parent.mkdir(parents=True)

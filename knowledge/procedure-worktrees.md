@@ -16,7 +16,7 @@ owner gives), is where the account's code is written now, and each change gets a
 it, cut from its `main`.
 
 Since the owner's ruling of 2026-12-04, which replaces that of 2026-11-20, a worktree lives beside
-its repository, at `<repo>.worktrees/<name>` (crewkit 0.24.0, `crewkit.worktrees`). Never inside the
+its repository, at `<repo>.worktrees/<name>` (crewkit 0.24.0, `crewkit.machine.worktrees`). Never inside the
 repository (`.claude/worktrees/`, `.worktrees/`): there linters, test runners and indexers read it as
 a second copy of the code, Node resolves packages through it, and deleting the repository deletes it.
 Never in a folder shared across repositories (one `wt/` for everything): there nothing says whose it is, and

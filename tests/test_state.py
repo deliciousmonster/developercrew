@@ -8,7 +8,7 @@ import time
 import unittest
 from pathlib import Path
 
-from crewkit.workspace import init as ws_init
+from crewkit.workspace.workspace import init as ws_init
 
 from developercrew.tools import workspace
 from developercrew.tools.state import CAP, find_repo, lead_rules, read_stdin, render
@@ -118,7 +118,7 @@ class State(unittest.TestCase):
         self.assertEqual(hook("--cwd", str(scratch("none"))).stdout, "", "no record, no rules")
         lead = (Path(__file__).resolve().parents[1] / "skills/developer/roles/lead.md").read_text()
         self.assertIn(lead_rules(), lead, "lead.md carries the same rules the hook prints")
-        from crewkit.agents import LEAD_WAKE
+        from crewkit.crew.agents import LEAD_WAKE
         self.assertIn(LEAD_WAKE, lead_rules(), "crewkit's wake rules follow the Lead's own")
         self.assertIn(LEAD_WAKE, out, "and the hook prints them at start and after /compact")
 

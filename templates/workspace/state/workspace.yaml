@@ -10,7 +10,7 @@ account:
   decided:
 
 # How this folder is versioned, and what the crew does with its own changes to agents/, in the shape
-# crewkit.workspace.SETTINGS fixes (`developer workspace verify` names a value outside it).
+# crewkit.workspace.workspace.SETTINGS fixes (`developer workspace verify` names a value outside it).
 # kind is found at bootstrap: git, drive (a cloud-synced folder, kept by the sync alone) or none;
 # commit and push are yes, no or ask; the owner's words, and any condition, go in decided.
 vcs:

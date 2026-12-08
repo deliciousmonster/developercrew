@@ -156,7 +156,7 @@ only what running under Claude Code needs.
   sleep 60; done'`), never an agent kept alive to watch and never a loop beside the work.
 - While anything runs in the background the wake cron is armed: CronCreate `4,19,34,49 * * * *` with
   the prompt `developer wake check --session <this session>`, deleted once nothing is in flight. The
-  crewkit.wake Stop hook blocks a turn's end once when it is missing and names the exact call. At
+  crewkit.hooks.wake Stop hook blocks a turn's end once when it is missing and names the exact call. At
   each wake, an agent `silent` for 30 minutes gets a SendMessage for status and a shell `overdue`
   past its `timeout` gets a TaskStop, each reported to the owner (`procedure-subagents.md`).
 - Fan-outs run as Workflows: this skill is the opt-in. Keep each workflow to one stage, and read

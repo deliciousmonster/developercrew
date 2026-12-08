@@ -2,7 +2,7 @@
 import unittest
 from pathlib import Path
 
-from crewkit import denylist
+from crewkit.machine import denylist
 
 ROOT = Path(__file__).resolve().parents[1]
 

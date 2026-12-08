@@ -4,7 +4,7 @@ import re
 
 import click
 
-from crewkit import render as ck
+from crewkit.crew import render as ck
 
 from developercrew.render.agents import AGENTS, COMMAND, CONFIG, PREFIX, ROLES, ROOT, describe, load, render, role_name, tasks
 
