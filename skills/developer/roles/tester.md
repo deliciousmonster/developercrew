@@ -44,10 +44,11 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `git-local`: Local git: status, log, diff, show, fetch, worktrees, rebase, and commits staged by path with TZ=UTC, under the recorded author, or the one a target's folder names, set per command.
 - `shell`: Build, test and run commands from the language profile, in the role's own lane.
 - `github-read`: Read issues, pull requests, comments, reviews, CI runs and code on GitHub, without writing anything. The Correspondent reads the public API without credentials.
+- `browser-read`: Read and inspect pages in the owner's Chrome through Claude in Chrome: list and open tabs, navigate, read the page and its text, find elements, read console and network logs, take screenshots and GIFs, and click only to reveal content. computer and javascript_tool can change a page, so this binding is a backstop and knowledge/browser.md is the rule: a holder never saves, submits, publishes, deletes, changes a setting or enters credentials, and stops at any sign-in or permission page.
 - `board-read`: Read a target's own board: tickets, acceptance criteria, children, statuses and comments, filtered to the team or project the target's folder names. Writes nothing.
 - `box-check`: Read the shared machine before a build or a run: free space on the data volume, running builds and processes, listening ports, the size of the crew's own build output, and the platform a baseline records.
 
-Your tools: `Read`, `Grep`, `Glob`, `Bash`, `WebFetch`, `mcp__linear__get_*`, `mcp__linear__list_*`. The guard denies any other MCP tool, and any tool a capability you lack binds.
+Your tools: `Read`, `Grep`, `Glob`, `Bash`, `WebFetch`, `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__tabs_close_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page`, `mcp__claude-in-chrome__find`, `mcp__claude-in-chrome__read_console_messages`, `mcp__claude-in-chrome__read_network_requests`, `mcp__claude-in-chrome__computer`, `mcp__claude-in-chrome__javascript_tool`, `mcp__claude-in-chrome__gif_creator`, `mcp__claude-in-chrome__resize_window`, `mcp__claude-in-chrome__list_connected_browsers`, `mcp__claude-in-chrome__select_browser`, `mcp__claude-in-chrome__switch_browser`, `mcp__claude-in-chrome__browser_batch`, `mcp__linear__get_*`, `mcp__linear__list_*`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 
 ## Knowledge
 
@@ -172,6 +173,7 @@ These are not in this prompt. `<crew>` is the crew repository: `$DEVELOPERCREW_H
 - `<crew>/knowledge/quality.md`, Quality: The quality gates, who runs them, and how a gate's result is read. Read it when running or rerunning the gates, or reading a gate's verdict.
 - `<crew>/knowledge/procedure-test-coverage.md`, Test coverage: The proof standard for a product change: layer, mechanism, evidence, placement and legs. Read it when writing or reviewing the tests of a product change.
 - `<crew>/knowledge/benchmark.md`, The benchmark: The rubric that scores the crew against each track: whether a maintainer could fix from the issue, and whether a product change clears a maintainer's bar. Read it when recording a landing, or scoring an issue or a product change.
+- `<crew>/knowledge/browser.md`, The browser: Driving the owner's Chrome through Claude in Chrome: what browser-read allows, what waits on the owner, and the practice for tabs, dialogs and evidence. Read it when a unit reads, checks or screenshots a live page, or calls any mcp__claude-in-chrome__ tool.
 
 ## Background work
 

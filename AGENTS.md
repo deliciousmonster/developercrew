@@ -58,6 +58,7 @@ What each file holds and when to load it. The Lead reads this file, the workspac
 
 - `knowledge/acting-account.md`: The acting account. Who the crew acts as in public, the re-check before every outward act, the guarded acts a project allows, and what a publish shows. Load: writing anything public, or preparing an outward act.
 - `knowledge/benchmark.md`: The benchmark. The rubric that scores the crew against each track: whether a maintainer could fix from the issue, and whether a product change clears a maintainer's bar. Load: recording a landing, or scoring an issue or a product change.
+- `knowledge/browser.md`: The browser. Driving the owner's Chrome through Claude in Chrome: what browser-read allows, what waits on the owner, and the practice for tabs, dialogs and evidence. Load: a unit reads, checks or screenshots a live page, or calls any mcp__claude-in-chrome__ tool.
 - `knowledge/catalog.md`: The catalog. How the Cartographer builds, searches and sweeps the catalog so no helper is written twice. Load: about to write a new helper, writing a context brief, or sweeping for consolidation.
 - `knowledge/customer-engagement.md`: Customer engagement. How the Customer engineer drafts every customer message, access request, change notice and handover for the owner to send. Load: drafting anything a customer will read, or reading what a customer sent.
 - `knowledge/deployments.md`: Deployments. The deployments track: a self-hosted runtime on a customer's servers, its stages, and what waits on the owner naming a host. Load: working a deployments-track task.

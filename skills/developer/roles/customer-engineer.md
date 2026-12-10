@@ -42,8 +42,9 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `write-local`: Create and edit files in the role's own worktree or lane.
 - `git-local`: Local git: status, log, diff, show, fetch, worktrees, rebase, and commits staged by path with TZ=UTC, under the recorded author, or the one a target's folder names, set per command.
 - `web-read`: Read public web pages and search the web.
+- `browser-read`: Read and inspect pages in the owner's Chrome through Claude in Chrome: list and open tabs, navigate, read the page and its text, find elements, read console and network logs, take screenshots and GIFs, and click only to reveal content. computer and javascript_tool can change a page, so this binding is a backstop and knowledge/browser.md is the rule: a holder never saves, submits, publishes, deletes, changes a setting or enters credentials, and stops at any sign-in or permission page.
 
-Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`. The guard denies any other MCP tool, and any tool a capability you lack binds.
+Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`, `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__tabs_close_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page`, `mcp__claude-in-chrome__find`, `mcp__claude-in-chrome__read_console_messages`, `mcp__claude-in-chrome__read_network_requests`, `mcp__claude-in-chrome__computer`, `mcp__claude-in-chrome__javascript_tool`, `mcp__claude-in-chrome__gif_creator`, `mcp__claude-in-chrome__resize_window`, `mcp__claude-in-chrome__list_connected_browsers`, `mcp__claude-in-chrome__select_browser`, `mcp__claude-in-chrome__switch_browser`, `mcp__claude-in-chrome__browser_batch`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 
 ## Knowledge
 
@@ -199,6 +200,7 @@ These are not in this prompt. `<crew>` is the crew repository: `$DEVELOPERCREW_H
 - `<crew>/knowledge/customer-engagement.md`, Customer engagement: How the Customer engineer drafts every customer message, access request, change notice and handover for the owner to send. Read it when drafting anything a customer will read, or reading what a customer sent.
 - `<crew>/knowledge/target-harness.md`, A target with its own harness: How the crew works inside a target with its own agent harness, board, lanes and author table. Read it when the target folder records a harness, lanes, a board or an author table of its own.
 - `<crew>/knowledge/procedure-secrets.md`, Secrets and run output: Credentials read at the point of use and kept out of argv, logs and briefs. Read it when a command needs a token or a key, or run output may carry one.
+- `<crew>/knowledge/browser.md`, The browser: Driving the owner's Chrome through Claude in Chrome: what browser-read allows, what waits on the owner, and the practice for tabs, dialogs and evidence. Read it when a unit reads, checks or screenshots a live page, or calls any mcp__claude-in-chrome__ tool.
 
 ## Background work
 

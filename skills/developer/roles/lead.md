@@ -157,6 +157,8 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `npm-read`: Read the registry, pack without publishing, list outdated and vulnerable dependencies.
 - `npm-publish-ci` (outbound): Release the account's packages: the tag push that makes CI publish, and any dist-tag, owner, deprecate or unpublish change the owner names.
 - `web-read`: Read public web pages and search the web.
+- `browser-read`: Read and inspect pages in the owner's Chrome through Claude in Chrome: list and open tabs, navigate, read the page and its text, find elements, read console and network logs, take screenshots and GIFs, and click only to reveal content. computer and javascript_tool can change a page, so this binding is a backstop and knowledge/browser.md is the rule: a holder never saves, submits, publishes, deletes, changes a setting or enters credentials, and stops at any sign-in or permission page.
+- `browser-act` (outbound): Fill a form field and upload a file or an image in the owner's Chrome through Claude in Chrome. What it enters can reach a site's owner once the page is submitted, so each act waits on the owner naming it, as gmail-draft does.
 - `delegate`: Brief a crew member with one unit of work, or fan several out as a Workflow.
 - `ask-owner`: Put a decision to the owner as a survey with concrete options, recommended first.
 - `sdlc-approve`: Record the owner's approval of a gate or a change request with `developer sdlc approve`, only after the owner's AskUserQuestion answer, quoting their words.
@@ -169,7 +171,7 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `remote-host` (outbound): Act on a host other than this machine: a login, a copy, a command, a service restart, a DNS or certificate change, a probe. Bound to no host until the owner authorizes that act on that host by name in the same sitting; a target's own rule against touching a host outranks the owner.
 - `secrets-store`: Read one secret by name from the store the target names, at the point of use, into the environment of the one command that needs it. Never printed, logged, written to a file or put in argv or a brief.
 
-Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `LSP`, `WebFetch`, `WebSearch`, `Agent`, `Workflow`, `AskUserQuestion`, `CronCreate`, `CronList`, `CronDelete`, `TaskStop`, `mcp__linear__get_*`, `mcp__linear__list_*`, `mcp__linear__save_*`, `ListAgents`, `SendMessage`. The guard denies any other MCP tool, and any tool a capability you lack binds.
+Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `LSP`, `WebFetch`, `WebSearch`, `mcp__claude-in-chrome__tabs_context_mcp`, `mcp__claude-in-chrome__tabs_create_mcp`, `mcp__claude-in-chrome__tabs_close_mcp`, `mcp__claude-in-chrome__navigate`, `mcp__claude-in-chrome__get_page_text`, `mcp__claude-in-chrome__read_page`, `mcp__claude-in-chrome__find`, `mcp__claude-in-chrome__read_console_messages`, `mcp__claude-in-chrome__read_network_requests`, `mcp__claude-in-chrome__computer`, `mcp__claude-in-chrome__javascript_tool`, `mcp__claude-in-chrome__gif_creator`, `mcp__claude-in-chrome__resize_window`, `mcp__claude-in-chrome__list_connected_browsers`, `mcp__claude-in-chrome__select_browser`, `mcp__claude-in-chrome__switch_browser`, `mcp__claude-in-chrome__browser_batch`, `mcp__claude-in-chrome__form_input`, `mcp__claude-in-chrome__file_upload`, `mcp__claude-in-chrome__upload_image`, `Agent`, `Workflow`, `AskUserQuestion`, `CronCreate`, `CronList`, `CronDelete`, `TaskStop`, `mcp__linear__get_*`, `mcp__linear__list_*`, `mcp__linear__save_*`, `ListAgents`, `SendMessage`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 
 ## Knowledge
 
@@ -331,6 +333,7 @@ These are not in this prompt. `<crew>` is the crew repository: `$DEVELOPERCREW_H
 - `<crew>/knowledge/target-harness.md`, A target with its own harness: How the crew works inside a target with its own agent harness, board, lanes and author table. Read it when the target folder records a harness, lanes, a board or an author table of its own.
 - `<crew>/knowledge/deployments.md`, Deployments: The deployments track: a self-hosted runtime on a customer's servers, its stages, and what waits on the owner naming a host. Read it when working a deployments-track task.
 - `<crew>/knowledge/shared-box.md`, A shared box: Rules for a machine shared with other sessions: peers asked first, build slots, the disk floor, quiet-box holds and ports. Read it when starting a build, a suite, a soak or anything that binds a port.
+- `<crew>/knowledge/browser.md`, The browser: Driving the owner's Chrome through Claude in Chrome: what browser-read allows, what waits on the owner, and the practice for tabs, dialogs and evidence. Read it when a unit reads, checks or screenshots a live page, or calls any mcp__claude-in-chrome__ tool.
 
 ## Background work
 

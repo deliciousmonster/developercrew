@@ -97,6 +97,34 @@ class Pre(unittest.TestCase):
         self.assertEqual(set(POLICY["agents"]), agents)
 
 
+CHROME = "mcp__claude-in-chrome__"
+
+
+class Browser(unittest.TestCase):
+    """The guard refused tabs_context_mcp to the Tester on 2026-12-10, so a live-site check fell back to the Lead."""
+
+    def test_the_tester_reads_a_page_and_cannot_fill_a_form(self):
+        for tool in ("tabs_context_mcp", "navigate", "get_page_text", "computer", "tabs_close_mcp"):
+            self.assertIsNone(pre("developer-tester", "", tool=CHROME + tool), tool)
+        for tool in ("form_input", "file_upload", "upload_image"):
+            self.assertIn("holds no capability that binds", pre("developer-tester", "", tool=CHROME + tool) or "", tool)
+        self.assertIn("holds no capability that binds", pre("developer-engineer-go", "", tool=CHROME + "navigate") or "")
+
+    def test_tools_yaml_carries_the_specs_browser_capabilities(self):
+        import yaml
+
+        root = Path(__file__).resolve().parents[1]
+        spec = yaml.safe_load((root / "crew.spec.yaml").read_text())["config"]["tools"]["capabilities"]
+        made = yaml.safe_load((root / "src/developercrew/config/tools.yaml").read_text())["capabilities"]
+        for name in ("browser-read", "browser-act"):
+            self.assertIn(name, spec)
+            self.assertEqual(made.get(name), spec[name], name)
+        self.assertIn("tester", spec["browser-read"]["roles"])
+        self.assertNotIn("tester", spec["browser-act"]["roles"])
+        self.assertFalse(spec["browser-read"]["outbound"])
+        self.assertTrue(spec["browser-act"]["outbound"])
+
+
 def record(d: Path, text: str = "") -> str:
     (d / "agents/state").mkdir(parents=True, exist_ok=True)
     (d / "agents/state/state.md").write_text("# state\n")

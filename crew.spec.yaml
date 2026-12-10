@@ -1527,7 +1527,7 @@ config:
     roles:
       lead:
         tracks: [issues, products, deployments]
-        knowledge: [rules, voice-and-claims, acting-account, playbook, procedure-subagents, procedure-secrets, procedure-checker, quality, benchmark, target-harness, deployments, shared-box]
+        knowledge: [rules, voice-and-claims, acting-account, playbook, procedure-subagents, procedure-secrets, procedure-checker, quality, benchmark, target-harness, deployments, shared-box, browser]
         claude_code:
           main_session: true
           description: >
@@ -1560,7 +1560,7 @@ config:
             Lead runs `developer sdlc approve`, after the owner's AskUserQuestion answer, quoting their words.
       scout:
         tracks: [issues, products]
-        knowledge: [rules, voice-and-claims, playbook, issue-body, upstream-practice, procedure-worktrees, procedure-checker, procedure-citations, benchmark, target-harness, shared-box]
+        knowledge: [rules, voice-and-claims, playbook, issue-body, upstream-practice, procedure-worktrees, procedure-checker, procedure-citations, benchmark, target-harness, shared-box, browser]
         claude_code:
           description: >
             Use for intake reading, the clone-build-run baseline, the engineering intake, finding and
@@ -1579,7 +1579,7 @@ config:
             Writes no fix for upstream.
       reviewer:
         tracks: [products]
-        knowledge: [rules, voice-and-claims, products, procedure-worktrees, procedure-test-coverage, procedure-citations, quality, operator-experience, benchmark, target-harness, shared-box]
+        knowledge: [rules, voice-and-claims, products, procedure-worktrees, procedure-test-coverage, procedure-citations, quality, operator-experience, benchmark, target-harness, shared-box, browser]
         claude_code:
           description: >
             Use to try to break a product design or change on a scratch copy, for the quality and
@@ -1647,7 +1647,7 @@ config:
             keeps, with run notes for the owner. Never sends, never writes to GitHub.
       deployment_engineer:
         tracks: [deployments]
-        knowledge: [rules, voice-and-claims, deployments, target-harness, procedure-soak, procedure-secrets, procedure-worktrees, procedure-citations, shared-box]
+        knowledge: [rules, voice-and-claims, deployments, target-harness, procedure-soak, procedure-secrets, procedure-worktrees, procedure-citations, shared-box, browser]
         claude_code:
           description: >
             Use for a customer deployment of a self-hosted target: provisioning, the install, TLS and
@@ -1656,7 +1656,7 @@ config:
             owner has authorized that act on that host in the same sitting.
       devops:
         tracks: [deployments]
-        knowledge: [rules, voice-and-claims, target-harness, procedure-secrets, shared-box]
+        knowledge: [rules, voice-and-claims, target-harness, procedure-secrets, shared-box, browser]
         inline_sections:
           voice-and-claims: [Every piece of prose]
         claude_code:
@@ -1666,7 +1666,7 @@ config:
             launch the owner has named; every remote cluster carries a TTL and is scaled to zero at expiry.
       customer_engineer:
         tracks: [deployments]
-        knowledge: [rules, voice-and-claims, deployments, customer-engagement, target-harness, procedure-secrets]
+        knowledge: [rules, voice-and-claims, deployments, customer-engagement, target-harness, procedure-secrets, browser]
         claude_code:
           description: >
             Use for the customer side of a deployment: environment intake, access requests, change
@@ -1694,7 +1694,7 @@ config:
             it, kills nothing, and reports free space before and after.
       tester:
         tracks: [issues, products, deployments]
-        knowledge: [rules, voice-and-claims, target-harness, shared-box, quality, procedure-test-coverage, benchmark]
+        knowledge: [rules, voice-and-claims, target-harness, shared-box, quality, procedure-test-coverage, benchmark, browser]
         inline_sections:
           voice-and-claims: [Every piece of prose]
         claude_code:
@@ -2175,6 +2175,74 @@ config:
         crewai:
           - class: ScrapeWebsiteTool
             from: crewai_tools
+
+      # The owner's Chrome through the Claude in Chrome extension (knowledge/browser.md), where the
+      # workspace records `browser: agent: claude-in-chrome`. The guard refused tabs_context_mcp to the
+      # Tester on 2026-12-10 during a read-only check of a live site, so browser units fell to the Lead.
+      browser-read:
+        summary: >
+          Read and inspect pages in the owner's Chrome through Claude in Chrome: list and open tabs,
+          navigate, read the page and its text, find elements, read console and network logs, take
+          screenshots and GIFs, and click only to reveal content. computer and javascript_tool can change
+          a page, so this binding is a backstop and knowledge/browser.md is the rule: a holder never saves,
+          submits, publishes, deletes, changes a setting or enters credentials, and stops at any sign-in or
+          permission page.
+        outbound: false
+        roles: [lead, scout, reviewer, devops, deployment_engineer, customer_engineer, tester]
+        claude_code:
+          tools:
+            - mcp__claude-in-chrome__tabs_context_mcp
+            - mcp__claude-in-chrome__tabs_create_mcp
+            - mcp__claude-in-chrome__tabs_close_mcp
+            - mcp__claude-in-chrome__navigate
+            - mcp__claude-in-chrome__get_page_text
+            - mcp__claude-in-chrome__read_page
+            - mcp__claude-in-chrome__find
+            - mcp__claude-in-chrome__read_console_messages
+            - mcp__claude-in-chrome__read_network_requests
+            - mcp__claude-in-chrome__computer
+            - mcp__claude-in-chrome__javascript_tool
+            - mcp__claude-in-chrome__gif_creator
+            - mcp__claude-in-chrome__resize_window
+            - mcp__claude-in-chrome__list_connected_browsers
+            - mcp__claude-in-chrome__select_browser
+            - mcp__claude-in-chrome__switch_browser
+            - mcp__claude-in-chrome__browser_batch
+          allow:
+            - mcp__claude-in-chrome__tabs_context_mcp
+            - mcp__claude-in-chrome__tabs_create_mcp
+            - mcp__claude-in-chrome__tabs_close_mcp
+            - mcp__claude-in-chrome__navigate
+            - mcp__claude-in-chrome__get_page_text
+            - mcp__claude-in-chrome__read_page
+            - mcp__claude-in-chrome__find
+            - mcp__claude-in-chrome__read_console_messages
+            - mcp__claude-in-chrome__read_network_requests
+            - mcp__claude-in-chrome__list_connected_browsers
+        crewai: []
+        crewai_note: >
+          No binding. The tools are the Claude in Chrome extension's, reached through the Claude Code
+          session it is signed in to; no MCP server a CrewAI run could connect to exists, so browser
+          units stay under Claude Code.
+
+      browser-act:
+        summary: >
+          Fill a form field and upload a file or an image in the owner's Chrome through Claude in Chrome.
+          What it enters can reach a site's owner once the page is submitted, so each act waits on the
+          owner naming it, as gmail-draft does.
+        outbound: true
+        roles: [lead]
+        claude_code:
+          tools:
+            - mcp__claude-in-chrome__form_input
+            - mcp__claude-in-chrome__file_upload
+            - mcp__claude-in-chrome__upload_image
+          ask:
+            - mcp__claude-in-chrome__form_input
+            - mcp__claude-in-chrome__file_upload
+            - mcp__claude-in-chrome__upload_image
+        crewai: []
+        crewai_note: No binding, for the same reason as browser-read.
 
       delegate:
         summary: Brief a crew member with one unit of work, or fan several out as a Workflow.
