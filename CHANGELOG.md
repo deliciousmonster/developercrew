@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.24.0 (2026-12-10)
+
+- `browser-read` and `browser-act`: crew roles can drive Claude in Chrome. `browser-read` (lead, scout, reviewer, devops, deployment_engineer, customer_engineer, tester) reads, inspects and screenshots pages; `browser-act` (form_input and uploads, behind ask) is the Lead's alone. `knowledge/browser.md` holds the rule: click only to reveal, never save, submit, publish or sign in. Reinstall the crew so the agents pick it up.
+
 ## 0.23.4 (2026-12-08)
 
 - crewkit 0.60.1: `crewkit install` lints the crew again.
