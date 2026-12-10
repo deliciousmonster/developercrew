@@ -103,12 +103,25 @@ CHROME = "mcp__claude-in-chrome__"
 class Browser(unittest.TestCase):
     """The guard refused tabs_context_mcp to the Tester on 2026-12-10, so a live-site check fell back to the Lead."""
 
+    def workspace(self, browser):
+        cwd = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        state = cwd / "agents" / "state"
+        state.mkdir(parents=True)
+        (state / "workspace.yaml").write_text(f"browser:\n  agent: {browser}\n" if browser else "vcs:\n  kind: none\n")
+        return str(cwd)
+
     def test_the_tester_reads_a_page_and_cannot_fill_a_form(self):
+        cwd = self.workspace("claude-in-chrome")
         for tool in ("tabs_context_mcp", "navigate", "get_page_text", "computer", "tabs_close_mcp"):
-            self.assertIsNone(pre("developer-tester", "", tool=CHROME + tool), tool)
+            self.assertIsNone(pre("developer-tester", "", cwd=cwd, tool=CHROME + tool), tool)
         for tool in ("form_input", "file_upload", "upload_image"):
-            self.assertIn("holds no capability that binds", pre("developer-tester", "", tool=CHROME + tool) or "", tool)
-        self.assertIn("holds no capability that binds", pre("developer-engineer-go", "", tool=CHROME + "navigate") or "")
+            self.assertIn("holds no capability that binds", pre("developer-tester", "", cwd=cwd, tool=CHROME + tool) or "", tool)
+        self.assertIn("holds no capability that binds", pre("developer-engineer-go", "", cwd=cwd, tool=CHROME + "navigate") or "")
+
+    def test_browser_tools_need_the_workspaces_browser_record(self):
+        for browser in (None, "none"):
+            reason = pre("developer-tester", "", cwd=self.workspace(browser), tool=CHROME + "navigate") or ""
+            self.assertIn("needs `browser: agent: claude-in-chrome`", reason, browser)
 
     def test_tools_yaml_carries_the_specs_browser_capabilities(self):
         import yaml

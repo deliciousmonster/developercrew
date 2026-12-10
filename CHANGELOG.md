@@ -3,6 +3,10 @@
 Each release is an annotated git tag, `vX.Y.Z`, with an entry here, newest first. Entries before 0.16.0 are
 the release tags' own messages.
 
+## 0.25.0 (2026-12-10)
+
+- crewkit 0.61.0. The crew installs `crewkit.hooks.survey`, a Stop hook scoped to crew workspaces: a turn that leaves the owner a call in prose without an AskUserQuestion is blocked once and told to survey. `browser-read` and `browser-act` now carry `requires: {browser: claude-in-chrome}`, so the guard allows the Chrome tools only where the workspace records `browser: agent: claude-in-chrome`. Reinstall the crew.
+
 ## 0.24.0 (2026-12-10)
 
 - `browser-read` and `browser-act`: crew roles can drive Claude in Chrome. `browser-read` (lead, scout, reviewer, devops, deployment_engineer, customer_engineer, tester) reads, inspects and screenshots pages; `browser-act` (form_input and uploads, behind ask) is the Lead's alone. `knowledge/browser.md` holds the rule: click only to reveal, never save, submit, publish or sign in. Reinstall the crew so the agents pick it up.

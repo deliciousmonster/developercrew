@@ -57,9 +57,10 @@ class StopHook(unittest.TestCase):
         from crewkit.hooks import stopline
         hooks = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["crewkit"]["hooks"]
         stops = [h for h in hooks if h["event"] == "Stop"]
-        from crewkit.hooks import wake
+        from crewkit.hooks import survey, wake
         self.assertEqual(stops, [{"event": "Stop", "command": stopline.COMMAND.replace("{skill}", "developer")},
-                                 {"event": "Stop", "command": wake.COMMAND.replace("{crew}", f"developer --workspace {MARKER}")}])
+                                 {"event": "Stop", "command": wake.COMMAND.replace("{crew}", f"developer --workspace {MARKER}")},
+                                 {"event": "Stop", "command": survey.COMMAND.replace("stop", f"stop --workspace {MARKER}")}])
         front = (ROOT / "skills/developer/SKILL.md").read_text().split("---")[1]
         self.assertNotIn("hooks", front)
 

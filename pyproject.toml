@@ -1,6 +1,6 @@
 [project]
 name = "developercrew"
-version = "0.24.0"
+version = "0.25.0"
 description = "A software crew for issues, products and deployments, as a CrewAI crew billed to an API key or the Claude plan."
 license = "MIT"
 license-files = ["LICENSE"]
@@ -19,7 +19,7 @@ dry_run = "developercrew.main:dry_run"
 developer = "developercrew.main:main"
 
 [tool.uv.sources]
-crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.60.1" }
+crewkit = { git = "https://github.com/deliciousmonster/crewkit", tag = "v0.61.0" }
 
 [build-system]
 requires = ["hatchling"]
@@ -65,6 +65,12 @@ command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.stopline developer |
 [[tool.crewkit.hooks]]
 event = "Stop"
 command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.wake stop developer --workspace agents/state/workspace.yaml || true"
+
+# Block the end of a turn once when its reply leaves the owner a call in prose and the turn asked no AskUserQuestion
+# (crewkit.hooks.survey).
+[[tool.crewkit.hooks]]
+event = "Stop"
+command = "{crew_path}/.venv/bin/python -I -m crewkit.hooks.survey stop --workspace agents/state/workspace.yaml || true"
 
 # The crew's own.
 [[tool.crewkit.hooks]]

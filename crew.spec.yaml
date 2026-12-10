@@ -2187,6 +2187,7 @@ config:
           a page, so this binding is a backstop and knowledge/browser.md is the rule: a holder never saves,
           submits, publishes, deletes, changes a setting or enters credentials, and stops at any sign-in or
           permission page.
+        requires: {browser: claude-in-chrome}
         outbound: false
         roles: [lead, scout, reviewer, devops, deployment_engineer, customer_engineer, tester]
         claude_code:
@@ -2230,6 +2231,7 @@ config:
           Fill a form field and upload a file or an image in the owner's Chrome through Claude in Chrome.
           What it enters can reach a site's owner once the page is submitted, so each act waits on the
           owner naming it, as gmail-draft does.
+        requires: {browser: claude-in-chrome}
         outbound: true
         roles: [lead]
         claude_code:
