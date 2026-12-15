@@ -586,7 +586,7 @@ capabilities:
   box-cleanup:
     summary: >
       Reclaim disk on a shared build box: a lane's build output, a finished lane's node_modules, a
-      merged clean worktree removed without --force, the oldest entries of the shared compiler cache
+      merged clean worktree removed without --force, a lower cap on the shared compiler cache
       and stale tool temp dirs, each checked for a running process and for uncommitted or unpushed
       work immediately before it is deleted. Kills no process; on a target with its own harness,
       that harness's disk command and floor bind.
@@ -596,7 +596,6 @@ capabilities:
       tools: [Bash]
       allow:
         - "Bash(sccache --show-stats *)"
-        - "Bash(lsof +D *)"
         - "Bash(lsof -nP *)"
     crewai:
       - class: BoxCleanupTool

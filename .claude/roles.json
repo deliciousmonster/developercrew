@@ -2259,7 +2259,6 @@
    ],
    "rules": [
     "Bash(sccache --show-stats *)",
-    "Bash(lsof +D *)",
     "Bash(lsof -nP *)"
    ]
   },

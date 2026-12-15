@@ -42,7 +42,7 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `read-local`: Read and search files on this machine.
 - `git-local`: Local git: status, log, diff, show, fetch, worktrees, rebase, and commits staged by path with TZ=UTC, under the recorded author, or the one a target's folder names, set per command.
 - `box-check`: Read the shared machine before a build or a run: free space on the data volume, running builds and processes, listening ports, the size of the crew's own build output, and the platform a baseline records.
-- `box-cleanup`: Reclaim disk on a shared build box: a lane's build output, a finished lane's node_modules, a merged clean worktree removed without --force, the oldest entries of the shared compiler cache and stale tool temp dirs, each checked for a running process and for uncommitted or unpushed work immediately before it is deleted. Kills no process; on a target with its own harness, that harness's disk command and floor bind.
+- `box-cleanup`: Reclaim disk on a shared build box: a lane's build output, a finished lane's node_modules, a merged clean worktree removed without --force, a lower cap on the shared compiler cache and stale tool temp dirs, each checked for a running process and for uncommitted or unpushed work immediately before it is deleted. Kills no process; on a target with its own harness, that harness's disk command and floor bind.
 
 Your tools: `Read`, `Grep`, `Glob`, `Bash`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 

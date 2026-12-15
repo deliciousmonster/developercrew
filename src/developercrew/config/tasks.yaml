@@ -888,20 +888,65 @@ clean_after_gate:
     never-touch checks run immediately before the delete; the tree is renamed on the same volume and
     the renamed path deleted; and the lane's source, .git and evidence directory stay. Read free
     space before and after with the target's disk command where it has one. The Lead starts no
-    build in the lane until this task reports.
+    build in the lane until this task reports. The brief also lists the lanes whose pull requests
+    merged through this gate; each one's build output goes too, under the same checks: every
+    CACHEDIR.TAG parent at depth 4 or less, not under .git, plus the generated paths the target's
+    record lists. Lanes come from git worktree list --porcelain with its first entry, the main
+    checkout, skipped every time, and the target's never-touch list wins over the build-output rule.
+    A lane is merged only when, after a fetch, its HEAD is an ancestor of the integration branch, the
+    branch has no commit the integration branch lacks, its HEAD reflog is over 24 hours old, no open
+    pull request heads the branch, and its status is clean; otherwise a lane just opened at the
+    integration tip reads as merged. A merged lane whose ignored files (git ls-files -o -i
+    --exclude-standard, never status --ignored) are all build output is then removed as a worktree
+    with git worktree remove, never --force, taking a refusal as the answer. A lane with a process
+    whose cwd or argv is inside it, such as a long-lived preview server, is in use and stays; the ps
+    check excludes the Janitor's own ancestors and descendants, so a timeout sh -c wrapper never
+    matches itself. Every snapshot and pipeline fails closed: one that exits nonzero, times out or
+    comes back empty refuses the delete it guards. Build output is anchored: build directory names
+    count from the worktree root or from a directory holding a tracked package manifest, never as a
+    name at any depth, so an ignored captured/build/run.log or docs/dist/results.txt is kept, and
+    any *.log outside a known build directory keeps the lane. Any path with a component that begins
+    with evidence ((^|/)evidence[^/]*(/|$), evidence-2026/ included) is kept. A dirty lane keeps its
+    build output and its shell. A path deleted from a worktree that stays goes only when git
+    check-ignore -q exits 0 on it, git ls-files on it prints nothing, so a tracked fixture never
+    goes, and git ls-files -o -i --exclude-standard -- <path> exits 0 inside its timeout and lists
+    a non-empty set with no evidence* component and no *.log, .env*, *.pem or *.key, so an ignored
+    dist/ holding dist/evidence-2026/proof.log or dist/.env stays whole. The target's gate worktree is in use while the target's gate script, named in its record,
+    runs: pgrep -f on that script's path, with one character bracketed so the pattern never matches
+    the Janitor's own shell, must exit 1 before the gate worktree's drop, since a gate launched by a
+    relative path escapes the absolute-path ps check.
   expected_output: >
-    Free space before and after, the path deleted with its size, each keep-list path moved or kept,
-    or the check that refused the delete.
+    Free space before and after, each path deleted with its size, each keep-list path moved or kept,
+    each merged lane removed as a worktree, or the check that refused the delete or the removal.
   agent: janitor
   track: both
 
 reclaim_under_floor:
   description: >
     Free space reads under the floor. Reclaim in knowledge/janitor.md's order, cheapest first, and
-    stop once free space is back above the floor: stale tool temp dirs, finished lanes' build output
-    and node_modules, merged clean worktrees without --force, queued lanes' build output, then the
-    oldest entries of the shared compiler cache while no build runs. Every check runs immediately
-    before the delete it guards; nothing is killed and no server is stopped.
+    stop once free space is back above the floor: stale tool temp dirs (a browser's code_sign_clone
+    dirs are reported with their sizes and deleted only with the operator's approval of the exact
+    path and the browser quit), finished lanes' build output and node_modules, merged clean
+    worktrees without --force, queued lanes' build output, then a lower size cap on the shared
+    compiler cache, where the target's record allows it, so the cache's own LRU evicts (never find
+    -atime, which picks entries in use where atime does not move). The cap is the size the target
+    names; where it names none, the Janitor proposes one and changes nothing until the operator
+    approves it. Lanes are enumerated with git
+    worktree list --porcelain, which covers a sibling <repo>.worktrees/, skipping its first entry,
+    the main checkout, every time; the target's never-touch list wins over the build-output rule. A
+    lane is merged only when its HEAD is an ancestor of the integration branch after a fetch, the
+    branch has no commit the integration branch lacks, its HEAD reflog is over 24 hours old, no open
+    pull request heads the branch, and its status is clean. Build output is every CACHEDIR.TAG parent
+    plus the target's listed generated paths, anchored at the worktree root or a package manifest's
+    directory, and keepable files are found with git ls-files -o -i --exclude-standard, never status
+    --ignored; any evidence* path component or stray *.log keeps the lane, and a dirty lane keeps
+    everything. A process whose cwd or argv is in a lane makes it in use, proved idle only by one
+    lsof -nP snapshot that exits 0 and is non-empty, grepped for the path (never lsof +D), and the
+    ps check excludes the Janitor's own ancestors and descendants. The gate worktree waits while the
+    target's gate script runs. Every snapshot and
+    pipeline fails closed: one that exits nonzero, times out or comes back empty refuses the delete it
+    guards. Every check runs immediately before the delete it guards; nothing is killed and no server
+    is stopped.
   expected_output: >
     Free space before and after; each path deleted with its size and why it qualified; each path
     skipped with its reason; and each queued lane whose build output went, so its next build is
@@ -913,8 +958,9 @@ sweep_box:
   description: >
     The general sweep of the box, as knowledge/janitor.md lays it out, whether or not free space is
     under the floor: build output and node_modules of finished lanes, merged clean worktrees removed
-    without --force, and stale tool temp dirs such as a browser's old code_sign_clone dirs under
-    $TMPDIR/../X. Queued lanes and the compiler cache are left alone unless free space is under the
+    without --force, and stale tool temp dirs; a browser's code_sign_clone dirs under $TMPDIR/../X
+    are reported with their sizes and deleted only with the operator's approval of the exact path
+    and the browser quit. Queued lanes and the compiler cache are left alone unless free space is under the
     floor. Hold while a peer is measuring.
   expected_output: >
     Free space before and after, each path deleted with its size, and each skipped with its reason.

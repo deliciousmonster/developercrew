@@ -71,7 +71,6 @@
 			"Bash(uname *)",
 			"Bash(sw_vers)",
 			"Bash(sccache --show-stats *)",
-			"Bash(lsof +D *)",
 			"Bash(lsof -nP *)"
 		],
 		"ask": [
