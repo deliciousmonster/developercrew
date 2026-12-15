@@ -1,6 +1,7 @@
-# Hooks holding the roles to .claude/roles.json and the workspace's `roles:` in any permission mode: `pre`
-# (PreToolUse) and `stop` (SubagentStop). crewkit.hooks.hook holds the guard every crew shares (the shell reader, the
-# workspace's grants and guarded acts, the never-lists); this crew adds the gate it holds an Engineer to.
+"""Hooks holding the roles to .claude/roles.json and the workspace's `roles:` in any permission mode: `pre`
+(PreToolUse) and `stop` (SubagentStop). crewkit.hooks.hook holds the guard every crew shares (the shell reader, the
+workspace's grants and guarded acts, the never-lists); this crew adds the gate it holds an Engineer to."""
+
 import sys
 from pathlib import Path
 

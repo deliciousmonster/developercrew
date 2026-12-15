@@ -615,8 +615,8 @@ wheels = [
 
 [[package]]
 name = "crewkit"
-version = "0.61.0"
-source = { git = "https://github.com/deliciousmonster/crewkit?tag=v0.61.0#396befbad56812796470a4286f515cfabae7276c" }
+version = "0.61.1"
+source = { git = "https://github.com/deliciousmonster/crewkit?tag=v0.61.1#85167e136c3c5a32d248b5f619e8d1c01e06e02c" }
 dependencies = [
     { name = "pyyaml" },
 ]
@@ -715,7 +715,7 @@ requires-dist = [
     { name = "click", specifier = ">=8" },
     { name = "crewai", extras = ["anthropic"], specifier = "==1.15.28" },
     { name = "crewai-tools", specifier = "==1.15.28" },
-    { name = "crewkit", git = "https://github.com/deliciousmonster/crewkit?tag=v0.61.0" },
+    { name = "crewkit", git = "https://github.com/deliciousmonster/crewkit?tag=v0.61.1" },
     { name = "pyyaml", specifier = ">=6" },
 ]
 

@@ -1,6 +1,7 @@
 # Generated from crew.spec.yaml by `crewkit spec generate`; edit the spec, then generate.
-# `developer <command>`: crewkit's installer, `sdlc`, `wake` and `console`, then this crew's commands
-# (crewkit.app).
+"""`developer <command>`: crewkit's installer, `sdlc`, `wake` and `console`, then this crew's commands
+(crewkit.app)."""
+
 import sys
 from pathlib import Path
 
