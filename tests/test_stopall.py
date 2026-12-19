@@ -49,16 +49,16 @@ TABLE = [
     p(403, 400, "node nested-session-server.js", marker=OTHER),  # another session's id under one of our shells
     p(500, 1, "node /w/node_modules/.bin/vite preview"),  # orphaned, still marked
     p(600, 1, "node /w/vite preview", marker=OTHER),
-    p(700, 1, "/r/bin/yeti start --root /r", marker=None),
-    p(701, 1, "/r/bin/yeti start --root /r2", marker=OTHER),
-    p(702, 1, "/r/bin/yeti start --root /r3", env={}),
-    p(703, 1, "/r/bin/yeti start --root /r4", env=None),
+    p(700, 1, "/r/bin/mynode start --root /r", marker=None),
+    p(701, 1, "/r/bin/mynode start --root /r2", marker=OTHER),
+    p(702, 1, "/r/bin/mynode start --root /r3", env={}),
+    p(703, 1, "/r/bin/mynode start --root /r4", env=None),
     p(510, 1, "/bin/sleep 900", env=None),  # orphaned, env unreadable: unknown
     p(800, 1, "python -m http.server 9999"),
     p(850, 1, "/opt/homebrew/bin/sccache"),
-    p(900, 1, "spin up --listen 127.0.0.1:3000", uid=777),
+    p(900, 1, "myserver --listen 127.0.0.1:3000", uid=777),
 ]
-YETI = Service(name="yeti", match=r"/yeti start\b")
+MYNODE = Service(name="mynode", match=r"/mynode start\b")
 
 
 def verdicts(cfg, table=TABLE):
@@ -66,7 +66,7 @@ def verdicts(cfg, table=TABLE):
 
 
 def cfg(**kw):
-    base = {"session": S, "self_pid": 202, "claude_pid": 100, "uid": ME, "services": (YETI,), "keep": (r"http\.server",)}
+    base = {"session": S, "self_pid": 202, "claude_pid": 100, "uid": ME, "services": (MYNODE,), "keep": (r"http\.server",)}
     return Config(**(base | kw))
 
 
@@ -97,20 +97,20 @@ class Selection(unittest.TestCase):
         self.assertNotIn(403, self.got)
 
     def test_service_without_marker_selected(self):
-        self.assertEqual(self.got[700], ("service:yeti", "target"))
-        self.assertEqual(self.got[702], ("service:yeti", "target"))
+        self.assertEqual(self.got[700], ("service:mynode", "target"))
+        self.assertEqual(self.got[702], ("service:mynode", "target"))
 
     def test_service_of_another_session_reported_not_stopped(self):
-        self.assertEqual(self.got[701], ("service:yeti", "another session's"))
-        self.assertEqual(verdicts(cfg(all_sessions=True))[701], ("service:yeti", "target"))
+        self.assertEqual(self.got[701], ("service:mynode", "another session's"))
+        self.assertEqual(verdicts(cfg(all_sessions=True))[701], ("service:mynode", "target"))
 
     def test_unreadable_env_never_authorizes_a_signal(self):
-        self.assertEqual(self.got[703], ("service:yeti", "env unreadable"))
+        self.assertEqual(self.got[703], ("service:mynode", "env unreadable"))
 
     def test_keep_wins_even_when_marked(self):
         self.assertEqual(self.got[800], ("session", "keep"))
         self.assertEqual(self.got[850], ("session", "keep"))
-        self.assertEqual(verdicts(cfg(keep=(r"/yeti start",)))[700], ("service:yeti", "keep"))
+        self.assertEqual(verdicts(cfg(keep=(r"/mynode start",)))[700], ("service:mynode", "keep"))
 
     def test_other_users_untouched(self):
         self.assertNotIn(900, self.got)
