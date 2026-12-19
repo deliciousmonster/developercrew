@@ -14,6 +14,7 @@ COMMANDS = {
     "memory": "developercrew.tools.state:cli",
     "catalog": "developercrew.tools.catalog:cli",
     "second-opinion": "developercrew.tools.second_opinion:cli",
+    "stopall": "developercrew.tools.stopall:cli",
     "path": "developercrew.main:path",
 }
 

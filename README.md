@@ -68,6 +68,7 @@ The roles' own tools are commands too, and each has a page:
     uv run developer catalog find --catalog <catalog.json> <words...>                     # docs/catalog.md
     uv run developer second-opinion --diff <file|-> [--plan <file>]                       # docs/second-opinion.md
     uv run developer usage                                                                # tokens and API price per ticket
+    uv run developer stopall [--dry-run] [--json]                                         # the Lead's stop; knowledge/procedure-subagents.md
 
 ## How it works
 

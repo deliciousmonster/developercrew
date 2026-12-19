@@ -177,6 +177,16 @@ only what running under Claude Code needs.
   a workspace is ever written into it. This exception does not reach
   targets, forks, workspaces or the account's products.
 
+## Stopping
+
+When the owner says stop, now or at the next reasonable break, the stop covers every process the
+session started, not only its agents: let each agent in flight finish its unit or TaskStop it, stop
+the workflows, CronDelete every cron this session armed, TaskStop every background shell, then run
+`uv run --project <crew> developer stopall --dry-run` and `developer stopall`. The stop is done only
+when `stopall` exits 0; report what it stopped and what it left (another session's, or held by
+`keep:`), and write the resume point in `state/state.md` with the declared services it stopped.
+`<crew>/knowledge/procedure-subagents.md`, Stopping, has the procedure and what `stopall` finds.
+
 ## Stage close and compaction
 
 At each stage close the Lead rewrites the record's state (`<ws>/state/state.md`, or the target record's

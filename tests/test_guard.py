@@ -286,8 +286,9 @@ class Seatbelt(unittest.TestCase):
             self.assertIsNone(pre(None, typed, cwd=self.wt), "the Lead, the main session, runs it")
         self.assertIsNone(sub(self.wt, "uv run --project /crew developer sdlc status"))
         self.assertIsNone(sub(self.wt, "python -m crewkit.sdlc status"))
-        self.assertEqual(POLICY["subagents_never"], ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)",
-                                                     "Bash(* crewkit.sdlc approve*)", "Bash(* crewkit.sdlc * approve*)"])
+        self.assertEqual(POLICY["subagents_never"][:4], ["Bash(* sdlc approve*)", "Bash(* sdlc * approve*)",
+                                                         "Bash(* crewkit.sdlc approve*)", "Bash(* crewkit.sdlc * approve*)"])
+
 
     def test_a_bare_mcp_rule_names_its_whole_server(self):
         self.assertIn("never-list", sub(self.ws, tool="mcp__acme__query"))

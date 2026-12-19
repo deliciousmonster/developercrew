@@ -65,6 +65,48 @@ asks for the cron even while a Monitor runs.
   filename in a shared location, and one overwrote the other.
 - Before a round of builds or suites, check for a peer mid-measurement and hold while one is.
 
+## Stopping
+
+On 2026-12-19 a Lead told to stop ended its subagents, crons and background shells and left demo
+nodes, `spin up` cells, `docker run` clients with their containers, and a `vite preview` twelve days
+old running, because nothing in the procedure named long-running processes. When the owner says
+stop, now or at the next reasonable break, the Lead:
+
+1. Lets each agent in flight finish its unit, or TaskStops it, and stops every workflow.
+2. CronDeletes every cron this session armed: the wake, the status table and any other.
+3. TaskStops every background shell.
+4. Runs `developer stopall --dry-run`, reads the list, then runs `developer stopall`.
+5. Calls the stop done only when `stopall` exits 0, and reports what it stopped and what it left:
+   another session's processes, and anything a `keep:` rule holds.
+6. Writes the resume point in `state/state.md`, naming each declared service it stopped, so a resume
+   restarts them.
+
+`developer stopall` finds two kinds of process and signals only exact pids, never by name:
+
+- The session's own. Claude Code sets `CLAUDE_CODE_SESSION_ID` in every shell its Bash tool starts,
+  subagents' and workflows' included, and a process keeps it after its parent dies. Under the
+  session's Claude Code process (`$CLAUDE_PID`) the tree decides: a child that is a Bash-tool shell
+  (a shell run with `-c` over `.claude/shell-snapshots/snapshot-...` or the tool's `claude-<id>-cwd`
+  file) is the session's with everything under it, and any other child (an MCP server, an LSP) is
+  kept with everything under it. An orphan is the session's only when its environment, read from the
+  kernel, carries the id. macOS hides the environment of its own platform binaries (`/bin/zsh`,
+  `/bin/sleep`), and a wrapper that rewrites its title (`npm exec`) hides its own, so such an orphan
+  is unknown and left alone.
+- The workspace's declared services: `services:` in `state/workspace.yaml`, each a `name`, a `match`
+  regex over the command line, an optional `stop` argv run first, and optional `cidfiles` (a glob of
+  docker cidfiles) and `containers` (`docker ps` filters). A match with no id or this session's is
+  stopped; one carrying another session's id is reported and left unless `--all-sessions`. A
+  `keep:` regex wins over everything, and a shared `sccache` server is always kept, since stopping
+  it fails a peer's compile.
+
+It never signals another user's process, pid 1, the Claude Code process, its own ancestors or its
+own children. For a `docker run` client it runs `docker stop` on the container its `--cidfile` or
+`--name` names, since killing the client leaves the container running. It runs the services' `stop`
+commands, stops containers with `docker stop -t <grace>`, sends SIGTERM deepest first, waits
+`--grace` seconds (20 by default) and sends SIGKILL to what is left; then it rescans and exits 1 if
+anything of the session or a declared service remains. Only the Lead runs it: the guard denies it
+inside a subagent.
+
 ## Verify, debate and judge
 
 A design, or a change past its first round, is verified by refuters, not by one reviewer. The Lead

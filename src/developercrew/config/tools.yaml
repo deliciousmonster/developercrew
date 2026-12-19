@@ -656,6 +656,11 @@ never:
     - "Bash(* sdlc * approve*)"
     - "Bash(* crewkit.sdlc approve*)"
     - "Bash(* crewkit.sdlc * approve*)"
+    # Stopping the session's processes and services is the Lead's act at the owner's word (procedure-subagents.md).
+    - "Bash(developer stopall*)"
+    - "Bash(* developer stopall*)"
+    - "Bash(* developercrew.main stopall*)"
+    - "Bash(* developercrew.tools.stopall*)"
   claude_code:
     deny:
       - "Bash(git add -A *)"

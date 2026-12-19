@@ -1650,7 +1650,11 @@
   "Bash(* sdlc approve*)",
   "Bash(* sdlc * approve*)",
   "Bash(* crewkit.sdlc approve*)",
-  "Bash(* crewkit.sdlc * approve*)"
+  "Bash(* crewkit.sdlc * approve*)",
+  "Bash(developer stopall*)",
+  "Bash(* developer stopall*)",
+  "Bash(* developercrew.main stopall*)",
+  "Bash(* developercrew.tools.stopall*)"
  ],
  "guarded": {
   "repo-create": {
