@@ -14,6 +14,7 @@ import re
 import shlex
 import subprocess
 import sys
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -35,6 +36,8 @@ class Proc:
     argv: tuple = ()
     env: dict | None = None  # None when unreadable: unknown, so never a reason to signal
     zombie: bool = False
+    pgid: int | None = None
+    started: float | None = None  # epoch seconds, to the second ps reports
 
     @property
     def marker(self) -> str | None:
@@ -55,6 +58,7 @@ class Config:
     session: str
     self_pid: int
     claude_pid: int | None = None
+    self_pgid: int | None = None  # stopall's process group: the pipeline it runs in, e.g. `stopall | tail`
     uid: int = field(default_factory=os.getuid)
     services: tuple = ()
     keep: tuple = ()
@@ -87,8 +91,10 @@ def chain(table: dict, pid: int) -> list[int]:
 
 
 def protected(table: dict, cfg: Config, roots: set) -> set:
-    """pid 0 and 1, every Claude root and its ancestors, stopall and its ancestors and descendants."""
+    """pid 0 and 1, every Claude root and its ancestors, stopall and its ancestors, descendants and process group."""
     keep = {0, 1, *chain(table, cfg.self_pid)}
+    if cfg.self_pgid and cfg.self_pgid > 1:
+        keep.update(pid for pid, p in table.items() if p.pgid == cfg.self_pgid)
     for root in roots:
         keep.update([root, *chain(table, root)])
     keep.update(p for p in table if cfg.self_pid in chain(table, p))
@@ -144,12 +150,13 @@ def select(procs, cfg: Config) -> list[Row]:
     roots = roots_of(table, cfg)
     guard = protected(table, cfg, roots)
     keep = [re.compile(k) for k in (*DEFAULT_KEEP, *cfg.keep)]
+    kept = {pid for pid, p in table.items() if any(k.search(p.command) for k in keep)}
     rows = []
     for proc in table.values():
         if proc.uid != cfg.uid or proc.pid in guard:
             continue
         row = classify(proc, cfg, table, roots)
-        if row and any(k.search(proc.command) for k in keep):
+        if row and kept.intersection(chain(table, proc.pid)):  # a kept process's workers are kept with it
             row = Row(row.pid, row.what, row.source, "keep")
         if row:
             rows.append(row)
@@ -219,19 +226,32 @@ def procargs(pid: int):
     return _darwin_procargs(pid) if sys.platform == "darwin" else _linux_procargs(pid)
 
 
+def elapsed(etime: str) -> int | None:
+    """Seconds from ps's etime, [[dd-]hh:]mm:ss, or None when ps printed none."""
+    days, _, clock = etime.rpartition("-")
+    parts = clock.split(":")
+    if not all(x.isdigit() for x in parts) or not days.isdigit() and days:
+        return None
+    secs = 0
+    for x in parts:
+        secs = secs * 60 + int(x)
+    return secs + int(days or 0) * 86400
+
+
 def scan() -> list[Proc]:
     """Every process: ps for the table, the kernel for argv and env of the caller's own."""
-    out = subprocess.run(["ps", "-A", "-ww", "-o", "pid=,ppid=,uid=,stat=,command="],
+    out = subprocess.run(["ps", "-A", "-ww", "-o", "pid=,ppid=,pgid=,uid=,stat=,etime=,command="],
                          capture_output=True, text=True, check=True).stdout
-    me, procs = os.getuid(), []
+    me, now, procs = os.getuid(), time.time(), []
     for line in out.splitlines():
-        bits = line.split(None, 4)
-        if len(bits) < 4:
+        bits = line.split(None, 6)
+        if len(bits) < 6:
             continue
-        pid, ppid, uid, stat = int(bits[0]), int(bits[1]), int(bits[2]), bits[3]
-        command = bits[4] if len(bits) > 4 else ""
+        pid, ppid, pgid, uid, stat = int(bits[0]), int(bits[1]), int(bits[2]), int(bits[3]), bits[4]
+        age, command = elapsed(bits[5]), bits[6] if len(bits) > 6 else ""
         argv, env = procargs(pid) if uid == me else (None, None)
-        procs.append(Proc(pid, ppid, uid, command, argv or tuple(_split(command)), env, stat.startswith("Z")))
+        procs.append(Proc(pid, ppid, uid, command, argv or tuple(_split(command)), env, stat.startswith("Z"), pgid,
+                          None if age is None else now - age))
     return procs
 
 

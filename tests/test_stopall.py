@@ -27,9 +27,9 @@ SNAP = "/bin/zsh -c source /h/.claude/shell-snapshots/snapshot-zsh-1-x.sh 2>/dev
 UNSET = object()
 
 
-def p(pid, ppid, command, marker=S, uid=ME, env=UNSET, claude=100):
+def p(pid, ppid, command, marker=S, uid=ME, env=UNSET, claude=100, pgid=None):
     env = env if env is not UNSET else ({procs.MARKER: marker, procs.ROOT_VAR: str(claude)} if marker else {})
-    return Proc(pid, ppid, uid, command, tuple(command.split()), env)
+    return Proc(pid, ppid, uid, command, tuple(command.split()), env, pgid=pid if pgid is None else pgid)
 
 
 TABLE = [
@@ -37,9 +37,10 @@ TABLE = [
     p(50, 1, "-zsh", marker=None),
     p(100, 50, "claude --resume", marker=None),
     p(200, 100, SNAP),  # the Lead's shell running stopall
-    p(201, 200, "uv run developer stopall"),
-    p(202, 201, "python developer stopall"),
-    p(203, 202, "ps -A -o pid="),
+    p(201, 200, "uv run developer stopall", pgid=200),
+    p(202, 201, "python developer stopall", pgid=200),
+    p(203, 202, "ps -A -o pid=", pgid=200),
+    p(204, 200, "cat", pgid=200),  # the pipe reader of `stopall | cat`, stopall's sibling
     p(300, 100, "node /opt/mcp/server.js"),  # an MCP server
     p(301, 300, "node /opt/mcp/worker.js"),
     p(310, 100, "bash -c npx some-lsp --stdio"),  # a shell that is not the Bash tool's
@@ -66,7 +67,7 @@ def verdicts(cfg, table=TABLE):
 
 
 def cfg(**kw):
-    base = {"session": S, "self_pid": 202, "claude_pid": 100, "uid": ME, "services": (MYNODE,), "keep": (r"http\.server",)}
+    base = {"session": S, "self_pid": 202, "self_pgid": 200, "claude_pid": 100, "uid": ME, "services": (MYNODE,), "keep": (r"http\.server",)}
     return Config(**(base | kw))
 
 
@@ -77,6 +78,10 @@ class Selection(unittest.TestCase):
     def test_own_ancestors_descendants_and_claude_excluded(self):
         for pid in (1, 50, 100, 200, 201, 202, 203):
             self.assertNotIn(pid, self.got, pid)
+
+    def test_siblings_in_stopalls_process_group_excluded(self):
+        self.assertNotIn(204, self.got)  # the reader of its own report
+        self.assertEqual(self.got[402], ("session", "target"))  # another shell's group is still a target
 
     def test_mcp_and_other_non_bash_children_of_claude_kept(self):
         for pid in (300, 301, 310):
@@ -111,6 +116,14 @@ class Selection(unittest.TestCase):
         self.assertEqual(self.got[800], ("session", "keep"))
         self.assertEqual(self.got[850], ("session", "keep"))
         self.assertEqual(verdicts(cfg(keep=(r"/mynode start",)))[700], ("service:mynode", "keep"))
+
+    def test_keep_covers_a_kept_process_descendants(self):
+        table = [*TABLE, p(560, 1, "postgres -D /d"), p(561, 560, "postgres: writer process"),
+                 p(562, 560, "postgres: checkpointer"), p(563, 561, "sh -c helper")]
+        got = verdicts(cfg(keep=(r"postgres -D ",)), table)
+        for pid in (560, 561, 562, 563):
+            self.assertEqual(got[pid], ("session", "keep"), pid)
+        self.assertEqual(got[500], ("session", "target"))
 
     def test_other_users_untouched(self):
         self.assertNotIn(900, self.got)
@@ -157,6 +170,47 @@ class DockerRun(unittest.TestCase):
         self.assertEqual(plan.containers, {"abc123": "session"})
 
 
+class ServiceContainers(unittest.TestCase):
+    """A declared service's container is attributed through its live `docker run` client when there is one."""
+
+    def plan(self, client_marker, all_sessions=False):
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        (Path(d) / "db.cid").write_text("cid-db\n")
+        table = list(TABLE)
+        if client_marker is not False:
+            table.append(p(620, 1, f"docker run --cidfile {d}/db.cid img", marker=client_marker))
+            table.append(p(621, 1, "docker run --name named-db img", marker=client_marker))
+        svc = Service("db", r"^$", cidfiles=f"{d}/*.cid", containers=("label=db",))
+        c = cfg(services=(svc,), all_sessions=all_sessions)
+        plan = stopall.Plan(c, procs.select(table, c), {x.pid: x for x in table})
+        with unittest.mock.patch.object(stopall, "docker", return_value=(0, "cid-named named-db")):
+            stopall.find_containers(plan)
+        return plan
+
+    def test_another_sessions_container_left_unless_all_sessions(self):
+        plan = self.plan(OTHER)
+        self.assertEqual(plan.containers, {})
+        self.assertEqual(plan.held, {"cid-db": ("service:db", "another session's"),
+                                     "cid-named": ("service:db", "another session's")})
+        self.assertEqual(set(self.plan(OTHER, all_sessions=True).containers), {"cid-db", "cid-named"})
+
+    def test_ours_or_unclaimed_container_stopped(self):
+        for marker in (S, None, False):
+            plan = self.plan(marker)
+            want = {"cid-db", "named-db"} if marker == S else {"cid-db", "cid-named"}  # a session client's own ref
+            self.assertEqual(set(plan.containers), want, marker)
+            self.assertEqual(plan.held, {}, marker)
+
+    def test_client_with_unreadable_env_holds_its_container(self):
+        plan = self.plan(None)
+        plan.table[620] = Proc(620, 1, ME, plan.table[620].command, plan.table[620].argv, None)
+        again = stopall.Plan(plan.cfg, plan.rows, plan.table)
+        with unittest.mock.patch.object(stopall, "docker", return_value=(0, "")):
+            stopall.find_containers(again)
+        self.assertEqual(again.held, {"cid-db": ("service:db", "env unreadable")})
+
+
 class Settings(unittest.TestCase):
     def ws(self, text: str) -> str:
         d = tempfile.mkdtemp()
@@ -181,6 +235,21 @@ class Settings(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != procs.MARKER}
         with unittest.mock.patch.dict(os.environ, env, clear=True), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(stopall.cli([]), 2)
+
+
+class Outcome(unittest.TestCase):
+    def test_a_declared_service_with_unreadable_env_is_not_a_clean_stop(self):
+        c = cfg()
+        plan = stopall.Plan(c, [procs.Row(703, "mynode", "service:mynode", "env unreadable")], {})
+        self.assertTrue(stopall.unfinished(plan))
+        plan = stopall.Plan(c, [procs.Row(701, "mynode", "service:mynode", "another session's")], {})
+        self.assertFalse(stopall.unfinished(plan))
+
+    def test_elapsed_parsed(self):
+        self.assertEqual(procs.elapsed("05:07"), 307)
+        self.assertEqual(procs.elapsed("02:00:01"), 7201)
+        self.assertEqual(procs.elapsed("3-00:00:10"), 3 * 86400 + 10)
+        self.assertIsNone(procs.elapsed("-"))
 
 
 class Guard(unittest.TestCase):
@@ -244,6 +313,33 @@ class RealStop(unittest.TestCase):
         self.assertTrue(running(pid))
         self.assertEqual(self.stop(marker, [pid]), 0)
         self.assertFalse(running(pid))
+
+    def test_a_reused_pid_is_not_signalled(self):
+        marker = f"stopall-test-{uuid.uuid4()}"
+        pid = spawn(marker)
+        self.spawned.append(pid)
+        c = Config(session=marker, self_pid=os.getpid())
+        plan = stopall.plan_for(c)
+        was = plan.table[pid]
+        plan.table[pid] = Proc(was.pid, was.ppid, was.uid, was.command, was.argv, was.env, was.zombie,
+                               was.pgid, (was.started or 0) - 3600)  # same command, started an hour apart
+        stopall.signal_all(plan, signal.SIGTERM, [pid])
+        time.sleep(0.3)
+        self.assertTrue(running(pid))
+
+    def test_a_pipe_reader_of_the_report_survives(self):
+        marker = f"stopall-test-{uuid.uuid4()}"
+        out = Path(self.tmp.name) / "out"
+        # A reader whose env is readable, as cat's is on Linux; macOS hides /bin/cat's.
+        reader = f"{shlex.quote(sys.executable)} -c 'import sys, time; time.sleep(1); sys.stdout.write(sys.stdin.read())'"
+        cmd = (f"{shlex.quote(sys.executable)} -m developercrew.main stopall --session {marker} --grace 3 "
+               f"--workspace {shlex.quote(self.tmp.name)} | {reader} > {shlex.quote(str(out))}")
+        # Without CLAUDE_PID the pipeline has no Claude root, so the stop it runs reaches only its own marker.
+        env = {k: v for k, v in os.environ.items() if k != procs.ROOT_VAR} | {procs.MARKER: marker}
+        done = subprocess.run(["/bin/sh", "-c", cmd], env=env, capture_output=True, text=True, timeout=60,
+                              start_new_session=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("stopall: 0 stopped", out.read_text())
 
     def test_another_markers_sleep_survives(self):
         mine, theirs = f"stopall-test-{uuid.uuid4()}", f"stopall-test-{uuid.uuid4()}"

@@ -74,7 +74,7 @@ stop, now or at the next reasonable break, the Lead:
 
 1. Lets each agent in flight finish its unit, or TaskStops it, and stops every workflow.
 2. CronDeletes every cron this session armed: the wake, the status table and any other.
-3. TaskStops every background shell.
+3. TaskStops every background shell and every Monitor.
 4. Runs `developer stopall --dry-run`, reads the list, then runs `developer stopall`.
 5. Calls the stop done only when `stopall` exits 0, and reports what it stopped and what it left:
    another session's processes, and anything a `keep:` rule holds.
@@ -95,17 +95,33 @@ stop, now or at the next reasonable break, the Lead:
 - The workspace's declared services: `services:` in `state/workspace.yaml`, each a `name`, a `match`
   regex over the command line, an optional `stop` argv run first, and optional `cidfiles` (a glob of
   docker cidfiles) and `containers` (`docker ps` filters). A match with no id or this session's is
-  stopped; one carrying another session's id is reported and left unless `--all-sessions`. A
-  `keep:` regex wins over everything, and a shared `sccache` server is always kept, since stopping
-  it fails a peer's compile.
+  stopped, one in the owner's own terminal included, so a `match` names the workspace's path or
+  port rather than a bare tool name. One carrying another session's id is reported and left unless
+  `--all-sessions`, and so is a declared container whose live `docker run` client carries another
+  session's id; a declared container whose client has exited is stopped. A `keep:` regex wins over
+  everything and holds the kept process's descendants with it (a database's workers), and a shared
+  `sccache` server is always kept, since stopping it fails a peer's compile.
 
-It never signals another user's process, pid 1, the Claude Code process, its own ancestors or its
-own children. For a `docker run` client it runs `docker stop` on the container its `--cidfile` or
-`--name` names, since killing the client leaves the container running. It runs the services' `stop`
+It never signals another user's process, pid 1, the Claude Code process, its own ancestors, its
+own children or its own process group (the `tail` or `cat` reading its report). For a `docker run`
+client it runs `docker stop` on the container its `--cidfile` or `--name` names, since killing the
+client leaves the container running. It runs the services' `stop`
 commands, stops containers with `docker stop -t <grace>`, sends SIGTERM deepest first, waits
 `--grace` seconds (20 by default) and sends SIGKILL to what is left; then it rescans and exits 1 if
-anything of the session or a declared service remains. Only the Lead runs it: the guard denies it
-inside a subagent.
+anything of the session or a declared service remains, a declared one whose environment it cannot
+read included. Before each signal it checks that the pid still has the command, owner, id and start
+time it recorded. Only the Lead runs it: the guard denies it inside a subagent, a seatbelt rather
+than a boundary, since a subagent can still send a signal by other means.
+
+It misses, by design, what it cannot attribute; declare each as a service, or stop it by hand:
+
+- An orphan whose environment was cleared (`env -i`, a daemon that scrubs it) or is hidden, as above.
+  Under a live Bash-tool shell the tree still finds it.
+- A process started before the session, or from the owner's terminal, that no service declares.
+- A container whose `docker run` client has exited (`docker run -d`, `compose up -d`) and that no
+  service's `cidfiles` or `containers` names.
+- A direct child of the Claude Code process that is not a Bash-tool shell, such as a Monitor's or a
+  hook's: it counts as infrastructure, which is why step 3 TaskStops every Monitor first.
 
 ## Verify, debate and judge
 

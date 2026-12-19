@@ -181,11 +181,13 @@ only what running under Claude Code needs.
 
 When the owner says stop, now or at the next reasonable break, the stop covers every process the
 session started, not only its agents: let each agent in flight finish its unit or TaskStop it, stop
-the workflows, CronDelete every cron this session armed, TaskStop every background shell, then run
+the workflows, CronDelete every cron this session armed, TaskStop every background shell and Monitor, then run
 `uv run --project <crew> developer stopall --dry-run` and `developer stopall`. The stop is done only
 when `stopall` exits 0; report what it stopped and what it left (another session's, or held by
 `keep:`), and write the resume point in `state/state.md` with the declared services it stopped.
-`<crew>/knowledge/procedure-subagents.md`, Stopping, has the procedure and what `stopall` finds.
+`<crew>/knowledge/procedure-subagents.md`, Stopping, has the procedure, what `stopall` finds and what it
+misses: an orphan with a cleared env, a process started before the session, and a detached container,
+unless a service declares it.
 
 ## Stage close and compaction
 

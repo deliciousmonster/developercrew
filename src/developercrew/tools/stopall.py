@@ -30,7 +30,8 @@ class Plan:
     cfg: Config
     rows: list
     table: dict
-    containers: dict = field(default_factory=dict)  # docker ref -> source
+    containers: dict = field(default_factory=dict)  # docker ref -> source, the containers to stop
+    held: dict = field(default_factory=dict)  # docker ref -> (source, verdict), found but not this session's
     notes: list = field(default_factory=list)
 
     @property
@@ -72,6 +73,33 @@ def _cid(path: str) -> str | None:
         return None
 
 
+def clients(plan: Plan) -> list:
+    """(client, the ids and names it ran) for every live `docker run` client of the caller's."""
+    out = []
+    for proc in plan.table.values():
+        run = procs.docker_run(proc.argv) if proc.uid == plan.cfg.uid else None
+        if run:
+            out.append((proc, {run.get("cidfile") and _cid(run["cidfile"]), run.get("name")} - {None, ""}))
+    return out
+
+
+def claim(plan: Plan, ref: str, names: set, source: str) -> None:
+    """Stop a service's container unless the live client that ran it is another session's or unreadable."""
+    keys = {ref} | names
+    if keys & plan.containers.keys():
+        return  # already stopped through this session's own client
+    for proc, ran in clients(plan):
+        if not ran & keys:
+            continue
+        if proc.env is None:
+            plan.held[ref] = (source, "env unreadable")
+            return
+        if proc.marker not in (None, plan.cfg.session) and not plan.cfg.all_sessions:
+            plan.held[ref] = (source, "another session's")
+            return
+    plan.containers.setdefault(ref, source)
+
+
 def find_containers(plan: Plan) -> None:
     """The containers behind this plan's `docker run` targets and the services' cidfiles and filters."""
     for row in plan.targets:
@@ -83,12 +111,14 @@ def find_containers(plan: Plan) -> None:
     for s in plan.cfg.services:
         for path in glob.glob(os.path.expanduser(s.cidfiles)) if s.cidfiles else []:
             if cid := _cid(path):
-                plan.containers[cid] = f"service:{s.name}"
+                claim(plan, cid, set(), f"service:{s.name}")
         for flt in s.containers:
-            code, out = docker("ps", "-q", "--no-trunc", "--filter", flt)
+            code, out = docker("ps", "--no-trunc", "--filter", flt, "--format", "{{.ID}} {{.Names}}")
             if code:
                 plan.notes.append(f"docker ps --filter {flt} exited {code}; containers of {s.name} not read")
-            plan.containers.update({cid: f"service:{s.name}" for cid in out.split()})
+            for line in out.splitlines() if not code else []:
+                cid, _, names = line.partition(" ")
+                claim(plan, cid, set(names.split(",")) - {""}, f"service:{s.name}")
 
 
 def running(refs) -> set:
@@ -109,13 +139,19 @@ def alive(pids) -> set:
     return set(pids) & left
 
 
+def same(was: procs.Proc, cur: procs.Proc | None, uid: int) -> bool:
+    """cur is still the process was recorded: command, owner, marker and start time (to ps's second) unchanged."""
+    if not cur or cur.command != was.command or cur.uid != uid or (was.env is not None and cur.marker != was.marker):
+        return False
+    return was.started is None or cur.started is not None and abs(cur.started - was.started) <= 2
+
+
 def signal_all(plan: Plan, sig: int, pids) -> None:
     """Send sig to each pid that is still the process selected, deepest first; never pid 1 or a protected pid."""
     now = {p.pid: p for p in procs.scan()}
     depth = {pid: len(procs.chain(plan.table, pid)) for pid in pids}
     for pid in sorted(pids, key=lambda p: -depth[p]):
-        was, cur = plan.table[pid], now.get(pid)
-        if pid <= 1 or not cur or cur.command != was.command or cur.uid != plan.cfg.uid:
+        if pid <= 1 or not same(plan.table[pid], now.get(pid), plan.cfg.uid):
             continue  # gone, or the pid now names another process
         try:
             os.kill(pid, sig)
@@ -172,6 +208,8 @@ def table_rows(plan: Plan, outcome: dict, dry: bool) -> list[dict]:
     for ref, source in plan.containers.items():
         out = "would stop" if dry else outcome.get(ref, "left")
         rows.append({"pid": "-", "what": f"container {ref[:12]}", "source": source, "outcome": out})
+    for ref, (source, verdict) in plan.held.items():
+        rows.append({"pid": "-", "what": f"container {ref[:12]}", "source": source, "outcome": verdict})
     return rows
 
 
@@ -196,6 +234,7 @@ def config_from(args) -> Config:
     # $CLAUDE_PID is the root only of the session this shell belongs to.
     claude = os.environ.get(procs.ROOT_VAR, "") if args.session == os.environ.get(procs.MARKER) else ""
     return Config(session=args.session, self_pid=os.getpid(), claude_pid=int(claude) if claude.isdigit() else None,
+                  self_pgid=os.getpgrp(),
                   services=services_of(data), keep=tuple(data.get("keep") or ()), all_sessions=args.all_sessions)
 
 
@@ -208,6 +247,12 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", help="list the targets and signal nothing")
     p.add_argument("--json", action="store_true", help="machine output")
     return p
+
+
+def unfinished(plan: Plan) -> bool:
+    """Something of this session or a declared service remains; another session's alone does not count."""
+    return bool(plan.targets or any(r.verdict == "env unreadable" for r in plan.rows)
+                or any(v == "env unreadable" for _, v in plan.held.values()) or running(plan.containers))
 
 
 def cli(argv=None) -> int:
@@ -228,7 +273,7 @@ def cli(argv=None) -> int:
         return 0
     outcome = execute(plan, args.grace)
     after = plan_for(cfg)
-    code = 1 if after.targets or running(after.containers) else 0
+    code = 1 if unfinished(after) else 0
     rows = table_rows(plan, outcome, False)
     rows += [{"pid": r.pid, "what": r.what, "source": r.source, "outcome": "left"}
              for r in after.targets if r.pid not in outcome]

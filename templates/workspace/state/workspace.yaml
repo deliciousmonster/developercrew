@@ -31,7 +31,10 @@ clone_root:
 # Long-running processes `developer stopall` stops with the session's own (knowledge/procedure-subagents.md,
 # Stopping): dev servers, local nodes and containers. match is a regex over the full command line; stop is an
 # argv run first as the graceful stop; cidfiles is a glob of docker cidfiles; containers are `docker ps`
-# filters. A match carrying another session's id is left alone. keep holds regexes stopall never touches.
+# filters. A match with no session id is stopped even when the owner's terminal started it, so name the
+# workspace's path or port in it. A match carrying another session's id is left alone. keep holds regexes
+# stopall never touches, nor anything under a process they match. Declare here what stopall cannot
+# attribute: a detached container, a process started before the session or with its env cleared.
 # services:
 #   - name: dev-server
 #     match: 'vite (dev|preview)\b'
