@@ -91,10 +91,15 @@ def chain(table: dict, pid: int) -> list[int]:
 
 
 def protected(table: dict, cfg: Config, roots: set) -> set:
-    """pid 0 and 1, every Claude root and its ancestors, stopall and its ancestors, descendants and process group."""
-    keep = {0, 1, *chain(table, cfg.self_pid)}
+    """pid 0 and 1, every Claude root and its ancestors, stopall and its ancestors, descendants and process group,
+    and everything under the Bash-tool shell running it (`timeout stopall | tail` puts the reader in another group)."""
+    own = chain(table, cfg.self_pid)
+    keep = {0, 1, *own}
     if cfg.self_pgid and cfg.self_pgid > 1:
         keep.update(pid for pid, p in table.items() if p.pgid == cfg.self_pgid)
+    shell = next((pid for pid in own if is_bash_tool_shell(table[pid])), None)
+    if shell is not None:
+        keep.update(p for p in table if shell in chain(table, p))
     for root in roots:
         keep.update([root, *chain(table, root)])
     keep.update(p for p in table if cfg.self_pid in chain(table, p))

@@ -83,6 +83,15 @@ class Selection(unittest.TestCase):
         self.assertNotIn(204, self.got)  # the reader of its own report
         self.assertEqual(self.got[402], ("session", "target"))  # another shell's group is still a target
 
+    def test_the_whole_command_line_running_stopall_is_spared(self):
+        # `timeout 120 stopall | tail`: timeout makes its own process group, so the reader shares only the shell.
+        table = [*TABLE, p(205, 200, "timeout 120 uv run developer stopall", pgid=205),
+                 p(206, 205, "python developer stopall", pgid=205), p(207, 200, "tail -8", pgid=207)]
+        got = verdicts(cfg(self_pid=206, self_pgid=205), table)
+        for pid in (204, 205, 207):
+            self.assertNotIn(pid, got, pid)
+        self.assertEqual(got[402], ("session", "target"))  # another Bash-tool shell's work is still a target
+
     def test_mcp_and_other_non_bash_children_of_claude_kept(self):
         for pid in (300, 301, 310):
             self.assertNotIn(pid, self.got, pid)

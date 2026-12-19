@@ -103,7 +103,8 @@ stop, now or at the next reasonable break, the Lead:
   `sccache` server is always kept, since stopping it fails a peer's compile.
 
 It never signals another user's process, pid 1, the Claude Code process, its own ancestors, its
-own children or its own process group (the `tail` or `cat` reading its report). For a `docker run`
+own children, its own process group, or anything else under the Bash-tool shell running it
+(the `tail` or `cat` reading its report, even past a `timeout` that starts its own group). For a `docker run`
 client it runs `docker stop` on the container its `--cidfile` or `--name` names, since killing the
 client leaves the container running. It runs the services' `stop`
 commands, stops containers with `docker stop -t <grace>`, sends SIGTERM deepest first, waits
