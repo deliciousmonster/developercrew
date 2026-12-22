@@ -44,7 +44,7 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `board-read`: Read a target's own board: tickets, acceptance criteria, children, statuses and comments, filtered to the team or project the target's folder names. Writes nothing.
 - `board-write` (outbound): Write to a target's own board: claim, a status the board's automation does not own, a comment such as a definition-of-done proof, a link to a change, a new ticket under its parent. Under the account the target's folder names for the board.
 
-Your tools: `Read`, `Grep`, `Glob`, `WebFetch`, `Bash`, `mcp__linear__get_*`, `mcp__linear__list_*`, `mcp__linear__save_*`. The guard denies any other MCP tool, and any tool a capability you lack binds.
+Your tools: `Read`, `Grep`, `Glob`, `WebFetch`, `Bash`, `mcp__linear__List*`, `mcp__linear__Get*`, `mcp__linear__SearchEntities`, `mcp__linear__RetrieveEntities`, `mcp__linear__DescribeEntityTypes`, `mcp__linear__QueryIssueActivity`, `mcp__linear__ReadSkillGuide`, `mcp__linear__CreateIssue`, `mcp__linear__UpdateIssue`, `mcp__linear__BulkUpdateIssue`, `mcp__linear__PostComment`, `mcp__linear__EditComment`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 
 ## Knowledge
 

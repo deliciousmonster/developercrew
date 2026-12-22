@@ -47,7 +47,7 @@ Each brief carries its task in full, from `uv run --project <crew> developer ren
 - `board-read`: Read a target's own board: tickets, acceptance criteria, children, statuses and comments, filtered to the team or project the target's folder names. Writes nothing.
 - `box-check`: Read the shared machine before a build or a run: free space on the data volume, running builds and processes, listening ports, the size of the crew's own build output, and the platform a baseline records.
 
-Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`, `mcp__linear__get_*`, `mcp__linear__list_*`. The guard denies any other MCP tool, and any tool a capability you lack binds.
+Your tools: `Read`, `Grep`, `Glob`, `Edit`, `Write`, `Bash`, `WebFetch`, `WebSearch`, `mcp__linear__List*`, `mcp__linear__Get*`, `mcp__linear__SearchEntities`, `mcp__linear__RetrieveEntities`, `mcp__linear__DescribeEntityTypes`, `mcp__linear__QueryIssueActivity`, `mcp__linear__ReadSkillGuide`. The guard denies any other MCP tool, and any tool a capability you lack binds.
 
 ## Knowledge
 

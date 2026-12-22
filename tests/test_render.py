@@ -4,6 +4,8 @@ import json
 import re
 import unittest
 
+from crewkit.hooks.guard import held
+
 from developercrew.render.agents import ROOT, differences, frontmatter, load, render
 
 crew = load()
@@ -62,9 +64,12 @@ class Render(unittest.TestCase):
         tester, clerk = policy["developer-tester"], policy["developer-clerk"]
         self.assertEqual((crew.agents["tester"]["tier"], crew.agents["clerk"]["tier"]), ("standard", "chore"))
         self.assertFalse(tester["gated"] or {"Edit", "Write"} & set(tester["tools"]), "the Tester edits nothing")
-        self.assertIn("mcp__linear__get_*", tester["tools"])
         self.assertNotIn("Bash(gh pr edit *)", clerk["deny"])
-        self.assertNotIn("mcp__linear__save_*", tester["tools"])
+        reads = ("ListIssues", "ListIssueLabels", "ListTeams", "SearchEntities", "RetrieveEntities")
+        writes = ("CreateIssue", "UpdateIssue", "BulkUpdateIssue", "PostComment", "EditComment")
+        for name in reads + writes:  # the Linear connector's names, as the guard matches them
+            self.assertEqual(held(f"mcp__linear__{name}", tester["tools"]), name in reads, name)
+            self.assertTrue(held(f"mcp__linear__{name}", clerk["tools"]), name)
         self.assertEqual(set(clerk["tools"]) & {"Edit", "Write"}, set())
         for role in ("tester", "clerk"):
             self.assertTrue([n for n, task in crew.tasks.items() if task.get("agent") == role], role)

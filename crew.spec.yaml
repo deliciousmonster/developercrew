@@ -2369,7 +2369,8 @@ config:
         binding: the tracker's read tools, as the target's folder names them
         roles: [lead, scout, engineer, reviewer, maintainer, release_manager, deployment_engineer, devops, security_reviewer, tester, clerk]
         claude_code:
-          tools: [mcp__linear__get_*, mcp__linear__list_*]
+          tools: [mcp__linear__List*, mcp__linear__Get*, mcp__linear__SearchEntities, mcp__linear__RetrieveEntities,
+                mcp__linear__DescribeEntityTypes, mcp__linear__QueryIssueActivity, mcp__linear__ReadSkillGuide]
         crewai:
           - class: BoardReadTool
             custom: >
@@ -2388,7 +2389,8 @@ config:
         binding: the tracker's write tools, as the target's folder names them
         roles: [lead, clerk]
         claude_code:
-          tools: [mcp__linear__save_*]
+          tools: [mcp__linear__CreateIssue, mcp__linear__UpdateIssue, mcp__linear__BulkUpdateIssue, mcp__linear__PostComment,
+                mcp__linear__EditComment]
         crewai: []
         crewai_note: >
           No binding, as for the other outbound capabilities; the crew drafts the write and the Lead makes

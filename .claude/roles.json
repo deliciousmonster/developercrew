@@ -91,9 +91,18 @@
   "mcp__claude_ai_Gmail__get_thread",
   "mcp__claude_ai_Gmail__list_drafts",
   "mcp__claude_ai_Gmail__search_threads",
-  "mcp__linear__get_*",
-  "mcp__linear__list_*",
-  "mcp__linear__save_*"
+  "mcp__linear__BulkUpdateIssue",
+  "mcp__linear__CreateIssue",
+  "mcp__linear__DescribeEntityTypes",
+  "mcp__linear__EditComment",
+  "mcp__linear__Get*",
+  "mcp__linear__List*",
+  "mcp__linear__PostComment",
+  "mcp__linear__QueryIssueActivity",
+  "mcp__linear__ReadSkillGuide",
+  "mcp__linear__RetrieveEntities",
+  "mcp__linear__SearchEntities",
+  "mcp__linear__UpdateIssue"
  ],
  "agents": {
   "developer-scout": {
@@ -171,8 +180,13 @@
     "mcp__claude-in-chrome__select_browser",
     "mcp__claude-in-chrome__switch_browser",
     "mcp__claude-in-chrome__browser_batch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": false
@@ -236,8 +250,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -301,8 +320,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -366,8 +390,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -431,8 +460,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -496,8 +530,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -561,8 +600,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -626,8 +670,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -708,8 +757,13 @@
     "mcp__claude-in-chrome__select_browser",
     "mcp__claude-in-chrome__switch_browser",
     "mcp__claude-in-chrome__browser_batch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -773,8 +827,13 @@
     "LSP",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -1022,8 +1081,13 @@
     "Bash",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": true
@@ -1225,8 +1289,13 @@
     "mcp__claude-in-chrome__select_browser",
     "mcp__claude-in-chrome__switch_browser",
     "mcp__claude-in-chrome__browser_batch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": false
@@ -1368,8 +1437,13 @@
     "Bash",
     "WebFetch",
     "WebSearch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": false
@@ -1443,8 +1517,13 @@
     "mcp__claude-in-chrome__select_browser",
     "mcp__claude-in-chrome__switch_browser",
     "mcp__claude-in-chrome__browser_batch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": false
@@ -1579,8 +1658,13 @@
     "mcp__claude-in-chrome__select_browser",
     "mcp__claude-in-chrome__switch_browser",
     "mcp__claude-in-chrome__browser_batch",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "parallel": 0,
    "gated": false
@@ -1638,9 +1722,18 @@
     "Glob",
     "WebFetch",
     "Bash",
-    "mcp__linear__get_*",
-    "mcp__linear__list_*",
-    "mcp__linear__save_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide",
+    "mcp__linear__CreateIssue",
+    "mcp__linear__UpdateIssue",
+    "mcp__linear__BulkUpdateIssue",
+    "mcp__linear__PostComment",
+    "mcp__linear__EditComment"
    ],
    "parallel": 0,
    "gated": false
@@ -2202,8 +2295,13 @@
     "clerk"
    ],
    "tools": [
-    "mcp__linear__get_*",
-    "mcp__linear__list_*"
+    "mcp__linear__List*",
+    "mcp__linear__Get*",
+    "mcp__linear__SearchEntities",
+    "mcp__linear__RetrieveEntities",
+    "mcp__linear__DescribeEntityTypes",
+    "mcp__linear__QueryIssueActivity",
+    "mcp__linear__ReadSkillGuide"
    ],
    "rules": []
   },
@@ -2213,7 +2311,11 @@
     "clerk"
    ],
    "tools": [
-    "mcp__linear__save_*"
+    "mcp__linear__CreateIssue",
+    "mcp__linear__UpdateIssue",
+    "mcp__linear__BulkUpdateIssue",
+    "mcp__linear__PostComment",
+    "mcp__linear__EditComment"
    ],
    "rules": []
   },
